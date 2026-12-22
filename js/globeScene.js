@@ -499,7 +499,7 @@ export function buildSnowGlobe(theme) {
   fallbackTex.colorSpace = THREE.SRGBColorSpace;
   const hakimiMat = new THREE.SpriteMaterial({
     map: fallbackTex,
-    color: 0xf4f2ee, // crisp true colors safely below globe bloomPass threshold (1.12)
+    color: 0xd8d2ce, // gently warm-tinted to integrate naturally into the night-lit crystal snow globe
     toneMapped: false,
     transparent: true,
     depthWrite: false,

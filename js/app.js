@@ -199,8 +199,8 @@ const polaroidTextures = [];
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
 const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4);
-const COLOR_CARD_CRISP = new THREE.Color(1.42, 1.40, 1.37);
-const COLOR_CARD_DIM = new THREE.Color(0.56, 0.52, 0.50);
+const COLOR_CARD_CRISP = new THREE.Color(0xdfd8ce); // warm attenuated tone: rich vintage ivory & vibrant Hakimi, zero white glare!
+const COLOR_CARD_DIM = new THREE.Color(0x7c746c);
 const CARD_W = 1.14;
 const CARD_H = 1.385; // exact 1024/1244 Polaroid ratio
 let customPhotoCursor = 0;
@@ -255,7 +255,7 @@ function createPolaroidCardMesh(spec, idx) {
   const faceMat = new THREE.MeshBasicMaterial({
     map: tex,
     color: COLOR_CARD_CRISP.clone(),
-    toneMapped: false,
+    toneMapped: true,
     side: THREE.DoubleSide,
     transparent: true,
     opacity: 0,
@@ -893,10 +893,11 @@ function renderFrame(dt) {
   const pulse = 2.4 + Math.sin(t * 2.1) * 0.25;
   topper.glowSprite.scale.set(pulse, pulse, 1);
 
-  // Tune selective bloom per mode so Polaroids & Snow Globe interior stay RAZOR CRISP with zero milky haze!
-  bloomPass.threshold = state.mode === 'gesture' ? 1.48 : state.mode === 'globe' ? 1.12 : 0.78;
-  bloomPass.strength = state.mode === 'gesture'
-    ? (state.focusedPolaroid >= 0 ? 0.2 : 0.24)
+  // Tune selective bloom per mode (including full tree->nebula morph!) so Polaroids & Snow Globe stay RAZOR CRISP with zero bloom glare!
+  const polaroidsActive = state.mode === 'gesture' || state.morphNebula > 0.03;
+  bloomPass.threshold = polaroidsActive ? 1.45 : state.mode === 'globe' ? 1.15 : 0.78;
+  bloomPass.strength = polaroidsActive
+    ? (state.focusedPolaroid >= 0 ? 0.16 : 0.22)
     : state.mode === 'globe' ? 0.22 : 0.34;
 
   // Polaroid animation (Mode 2)
@@ -930,7 +931,7 @@ function renderFrame(dt) {
       focusHalo.sprite.position.copy(haloPos);
       const haloSize = targetCardW * 2.15;
       focusHalo.sprite.scale.set(haloSize, haloSize * 1.15, 1);
-      focusHalo.mat.opacity = THREE.MathUtils.lerp(focusHalo.mat.opacity, focusActive ? 0.92 : 0.0, lRate);
+      focusHalo.mat.opacity = THREE.MathUtils.lerp(focusHalo.mat.opacity, focusActive ? 0.58 : 0.0, lRate);
     }
 
     const tmpWorld = new THREE.Vector3();
@@ -949,10 +950,10 @@ function renderFrame(dt) {
       // In focus mode, part background cards cleanly outside hero card frame so zero overlap occurs
       if (focusActive && !isFocused) {
         tmpWorld.copy(baseTarget).applyAxisAngle(new THREE.Vector3(0, 1, 0), totalRot);
-        if (Math.abs(tmpWorld.x) < 3.45) {
+        if (Math.abs(tmpWorld.x) < 3.85) {
           const sign = tmpWorld.x >= 0 ? 1 : -1;
-          tmpWorld.x = sign * Math.max(3.55, Math.abs(tmpWorld.x) + 1.15);
-          tmpWorld.z -= 1.05;
+          tmpWorld.x = sign * Math.max(4.0, Math.abs(tmpWorld.x) + 1.35);
+          tmpWorld.z -= 1.25;
           baseTarget.copy(tmpWorld).applyAxisAngle(new THREE.Vector3(0, 1, 0), -totalRot);
         }
       }
