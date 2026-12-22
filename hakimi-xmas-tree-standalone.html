@@ -833,58 +833,61 @@ window.__HAKIMI_STICKERS__ = {"10":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUg
 
 // ==== js/themes.js ====
 /**
- * Curated cinema-grade winter palettes for Hakimi Xmas Tree v2.0 (4-in-1).
- * Tuned for lush overlapping Normal-blended foliage + brilliant Additive jewel fairy lights + ACES Bloom.
+ * Curated cinema-grade winter palettes for Hakimi Xmas Tree v2.1.
+ * Strictly calibrated for deep velvet night contrast, grounded twilight snow (NEVER washed-out white),
+ * deep 3D bough-shadow contrast, and non-bleached jewel fairy lights & Polaroid ornaments.
  */
 const THEMES = {
   emerald: {
     id: 'emerald',
     label: '烟花祖母绿夜',
     labelEn: 'Emerald Fireworks',
-    swatch: 'linear-gradient(135deg, #0d5e42 0%, #24b878 45%, #ffd97a 100%)',
-    // Deep sapphire-midnight starry winter sky (classic cinema contrast!)
-    bgTop: '#020714',
-    bgMid: '#071832',
-    bgHorizon: '#163a62',
-    auroraA: '#1ab088',
-    auroraB: '#448ce0',
-    // Dreamy moonlit alpine-blue & frost-white rolling snow slope
-    snowBase: '#72a4d6',
-    snowHighlight: '#c4e4fc',
-    snowShadow: '#1b3c68',
-    snowBounce: '#ffc85c',
-    snowBounceAccent: '#22b87a',
+    swatch: 'linear-gradient(135deg, #0a4d34 0%, #1da86a 45%, #ffd56b 100%)',
+    // Deep sapphire-midnight starry night sky (high cinema contrast)
+    bgTop: '#01040c',
+    bgMid: '#040e20',
+    bgHorizon: '#0b1e38',
+    auroraA: '#138262',
+    auroraB: '#2f65a8',
+    // Deep twilight midnight-blue alpine snowfield (peak capped <= 0.26 linear — NEVER whiteout plate!)
+    snowBase: '#27446b',
+    snowHighlight: '#476d99',
+    snowShadow: '#091529',
+    snowBounce: '#f5b84c',
+    snowBounceAccent: '#18885a',
     // Mode 4 Snow Globe mirror floor
     floorGlow: '#6b4f24',
     floorAccent: '#f6d892',
     globeFloorGlow: '#1b4a8c',
     globeFloorAccent: '#ffd888',
-    // Rich velvety dark-forest pine -> jewel emerald (makes ruby & 24k gold fairy lights BLAZE!)
-    coreInner: '#02120b',
-    coreMid: '#052618',
-    coreGlow: '#0d4a30',
-    needlesInner: '#032014',
-    needlesMid: '#084f30',
-    needlesTip: '#198c56',
-    frostTint: '#72dca8',
-    // Intense blazing Christmas fairy lights: warm 24k gold + glowing ruby crimson + ivory diamond + sapphire glint
-    garlandWarm: '#ffd248',
-    garlandIce: '#fff4cc',
-    garlandAccent: '#ff1e34',
-    garlandBonus: '#5cd8ff',
-    ribbonA: '#ffd052',
-    ribbonB: '#fff2c2',
-    starCore: '#fff9e0',
-    starHalo: '#ffc24a',
+    // Deep 3D sculpted pine: velvet dark forest under-boughs -> jewel emerald -> crisp sunlit tips
+    coreInner: '#010a06',
+    coreMid: '#031810',
+    coreGlow: '#0a3321',
+    needlesInner: '#02170e',
+    needlesMid: '#0a5233',
+    needlesTip: '#24a86b',
+    frostTint: '#8ce6bc',
+    // Rich warm 24k gold + deep ruby crimson + warm ivory + sapphire diamond micro-bulbs
+    garlandWarm: '#ffc848',
+    garlandIce: '#ffefc2',
+    garlandAccent: '#f22238',
+    garlandBonus: '#52c8ff',
+    // Warm-gold 3D spiral light garland
+    ribbonA: '#ffbe42',
+    ribbonB: '#fff0b8',
+    // Refined glowing star topper & cat-ear crown
+    starCore: '#fff6d6',
+    starHalo: '#ffb842',
     catAccent: '#ffbadb',
-    // Vivid golden & champagne-rose distant night-sky fireworks
-    fwPrimary: '#ffe07a',
-    fwSecondary: '#ffc8dc',
-    fwTertiary: '#8ce0ff',
-    // Glossy deep ruby, 24k satin gold & champagne pearl baubles
-    ornamentColors: ['#e01228', '#ffca3a', '#ff223a', '#f2b032', '#fff0c2', '#d61428'],
-    snowTint: '#e6f4ff',
-    bokehWarm: '#ffde82',
+    // Crisp self-luminous distant fireworks (cleanly below bloom mip-box spike!)
+    fwPrimary: '#ffd872',
+    fwSecondary: '#ffb8cc',
+    fwTertiary: '#78d2ff',
+    // Deep ruby, satin 24k gold & warm pearl ornaments
+    ornamentColors: ['#d41428', '#f2bd3a', '#e02036', '#dba030', '#f7e4b4', '#b81022'],
+    snowTint: '#cfe6ff',
+    bokehWarm: '#ffd272',
     globeGlow: '#ffcf7d',
     globeRing: '#d5a858',
     globePine: '#1d6952',
@@ -898,7 +901,7 @@ const THEMES = {
       '--accent-soft': 'rgba(243, 207, 122, 0.22)',
       '--accent-border': 'rgba(243, 207, 122, 0.56)',
       '--accent-glow': 'rgba(243, 207, 122, 0.36)',
-      '--bg-base': '#040a14',
+      '--bg-base': '#030812',
       '--glass': 'rgba(8, 19, 32, 0.56)',
       '--glass-border': 'rgba(218, 238, 244, 0.17)',
       '--text-main': '#f4f8fa',
@@ -909,48 +912,49 @@ const THEMES = {
     id: 'hakimi',
     label: '粉白冰雪猫耳',
     labelEn: 'Snowy Rose Hakimi',
-    swatch: 'linear-gradient(135deg, #ff7cc2 0%, #ffd4ec 52%, #ffffff 100%)',
-    // Deep starry velvet midnight-indigo sky so the bright frosted rose-white tree SHINES!
-    bgTop: '#04030d',
-    bgMid: '#0e0820',
-    bgHorizon: '#23133b',
-    auroraA: '#dc68c4',
-    auroraB: '#82a2ff',
-    // Dreamy twilight pearl-lavender snow slope kissed by rosy bounce glow
-    snowBase: '#9b92c8',
-    snowHighlight: '#eee4ff',
-    snowShadow: '#231942',
-    snowBounce: '#ff96d0',
-    snowBounceAccent: '#ffe6f6',
+    swatch: 'linear-gradient(135deg, #c93b84 0%, #ff9ad0 52%, #fff0f8 100%)',
+    // Deep pitch-velvet starry indigo sky for jewel-like rose-snow contrast
+    bgTop: '#020108',
+    bgMid: '#0a0518',
+    bgHorizon: '#180c2c',
+    auroraA: '#b84da8',
+    auroraB: '#6682e0',
+    // Deep twilight plum-indigo moonlit snow slope (ZERO washed-out white!)
+    snowBase: '#3a2d5c',
+    snowHighlight: '#624f8c',
+    snowShadow: '#120a24',
+    snowBounce: '#e878b8',
+    snowBounceAccent: '#b078e8',
     floorGlow: '#6e34a8',
     floorAccent: '#ff96cf',
     globeFloorGlow: '#241e66',
     globeFloorAccent: '#ffc0e6',
-    // Dazzling snowy-frost & cherry-blossom rose crystal foliage (bright & luminous like viral pink snow trees!)
-    coreInner: '#782e5c',
-    coreMid: '#be5c96',
-    coreGlow: '#f5a2d0',
-    needlesInner: '#c85296',
-    needlesMid: '#ff9ed4',
-    needlesTip: '#ffe6f4',
-    frostTint: '#ffffff',
-    // Sparkling snow-diamond, blossom-pink & warm rose-gold micro fairy bulbs
-    garlandWarm: '#ffffff',
-    garlandIce: '#ff8cc8',
-    garlandAccent: '#ffe498',
-    garlandBonus: '#c4e8ff',
-    ribbonA: '#ffb4de',
-    ribbonB: '#ffffff',
-    starCore: '#fff8fc',
-    starHalo: '#ff7ec4',
-    catAccent: '#ffd4ec',
-    // Dreamy rose-gold & pearl fireworks
-    fwPrimary: '#ffb8e0',
-    fwSecondary: '#ffe8a2',
-    fwTertiary: '#d2c8ff',
-    ornamentColors: ['#ffffff', '#ff64b0', '#ffd8ee', '#ffe092', '#dfb0ff', '#ff86c4'],
-    snowTint: '#fff2fa',
-    bokehWarm: '#ffb4de',
+    // Rich 3D rose-plum shadowed inner boughs -> luminous sakura pink -> crisp snow-white tips (zero white bleach!)
+    coreInner: '#24081d',
+    coreMid: '#521842',
+    coreGlow: '#9e387a',
+    needlesInner: '#5e1a4a',
+    needlesMid: '#e878b8',
+    needlesTip: '#ffd8ee',
+    frostTint: '#fff5fb',
+    // Rose-gold, champagne & diamond fairy lights (restrained luminance so rose texture shines!)
+    garlandWarm: '#ffe4f2',
+    garlandIce: '#ff70ba',
+    garlandAccent: '#ffd478',
+    garlandBonus: '#9cd4ff',
+    ribbonA: '#ffd28a',
+    ribbonB: '#fff0d4',
+    starCore: '#fff2fa',
+    starHalo: '#ff66b6',
+    catAccent: '#ffc4e6',
+    // Rose-gold & champagne distant fireworks
+    fwPrimary: '#ffa6d4',
+    fwSecondary: '#ffe094',
+    fwTertiary: '#bcaeff',
+    // Deep berry-pink, satin rose-gold, lavender & pearl baubles (high contrast against blossom boughs!)
+    ornamentColors: ['#e03286', '#ffd278', '#fff0f8', '#b868e8', '#ff64b0', '#c42472'],
+    snowTint: '#f6dcf0',
+    bokehWarm: '#ff98ce',
     globeGlow: '#ff9ad6',
     globeRing: '#e2b8ff',
     globePine: '#7b4aa8',
@@ -964,7 +968,7 @@ const THEMES = {
       '--accent-soft': 'rgba(255, 166, 217, 0.24)',
       '--accent-border': 'rgba(255, 166, 217, 0.58)',
       '--accent-glow': 'rgba(255, 140, 210, 0.42)',
-      '--bg-base': '#070412',
+      '--bg-base': '#060310',
       '--glass': 'rgba(24, 13, 40, 0.56)',
       '--glass-border': 'rgba(255, 222, 245, 0.2)',
       '--text-main': '#fff7fc',
@@ -976,42 +980,42 @@ const THEMES = {
     label: '香槟暖冬金',
     labelEn: 'Champagne Gold',
     swatch: 'linear-gradient(135deg, #8b5a24 0%, #f5cd78 52%, #fff6dc 100%)',
-    bgTop: '#030612',
-    bgMid: '#0c1226',
-    bgHorizon: '#231e32',
-    auroraA: '#ce9246',
-    auroraB: '#5a7cc2',
-    snowBase: '#98a6c4',
-    snowHighlight: '#eee8e0',
-    snowShadow: '#1e2640',
-    snowBounce: '#ffce6e',
-    snowBounceAccent: '#fff0c0',
+    bgTop: '#02040d',
+    bgMid: '#090e1f',
+    bgHorizon: '#1a1526',
+    auroraA: '#b87e38',
+    auroraB: '#4a68aa',
+    snowBase: '#333b58',
+    snowHighlight: '#586284',
+    snowShadow: '#0d1122',
+    snowBounce: '#f0b652',
+    snowBounceAccent: '#d99e42',
     floorGlow: '#7e4e20',
     floorAccent: '#ffd489',
     globeFloorGlow: '#17386b',
     globeFloorAccent: '#ffdc92',
-    coreInner: '#3f230b',
-    coreMid: '#80501c',
-    coreGlow: '#d99e44',
-    needlesInner: '#8a561c',
-    needlesMid: '#dc9e3e',
-    needlesTip: '#fae096',
-    frostTint: '#fff7e2',
-    garlandWarm: '#ffec9e',
-    garlandIce: '#ffffff',
-    garlandAccent: '#ff7846',
-    garlandBonus: '#ffd670',
-    ribbonA: '#ffda7c',
-    ribbonB: '#fff6dc',
-    starCore: '#fffdf2',
-    starHalo: '#ffbc4a',
+    coreInner: '#211004',
+    coreMid: '#4c2b0c',
+    coreGlow: '#965c1e',
+    needlesInner: '#4e2c0b',
+    needlesMid: '#b57824',
+    needlesTip: '#f0c66e',
+    frostTint: '#ffefc8',
+    garlandWarm: '#ffe28e',
+    garlandIce: '#fff6dc',
+    garlandAccent: '#f06438',
+    garlandBonus: '#ffca58',
+    ribbonA: '#ffd26a',
+    ribbonB: '#fff4d4',
+    starCore: '#fff9e6',
+    starHalo: '#ffb442',
     catAccent: '#ffd8ba',
-    fwPrimary: '#ffe48e',
-    fwSecondary: '#fff4ce',
-    fwTertiary: '#ffb47c',
-    ornamentColors: ['#f5c654', '#fff4d4', '#cc2e26', '#e4a43e', '#ffe0a2'],
-    snowTint: '#fff4e2',
-    bokehWarm: '#ffde86',
+    fwPrimary: '#ffdc82',
+    fwSecondary: '#ffefc4',
+    fwTertiary: '#ffa870',
+    ornamentColors: ['#f0be4a', '#fff0c8', '#c82820', '#d89834', '#ffd894'],
+    snowTint: '#f5e4ca',
+    bokehWarm: '#ffd276',
     globeGlow: '#ffd894',
     globeRing: '#e4b86d',
     globePine: '#1e634b',
@@ -1049,9 +1053,12 @@ function applyThemeCss(themeId) {
 
 // ==== js/shaders.js ====
 /**
- * Custom GLSL shaders for Hakimi Xmas Tree v2.0 Cinema Masterpiece.
- * STRICT GLSL ES COMPLIANCE: Every smoothstep(lo, hi, x) uses lo < hi (NEVER inverted edge0 > edge1!)
- * so ZERO square pixel artifacts appear on SwiftShader, ANGLE, desktop, or mobile GPUs!
+ * Custom GLSL shaders for Hakimi Xmas Tree v2.1 Cinema Masterpiece.
+ * Surgical visual calibrations:
+ * - Deep 3D per-bough shadow/ambient-occlusion contrast (eliminates flat green/pink powder cone!)
+ * - Deep twilight midnight-blue snow slope (capped <= 0.27 linear + 0.65 grounded tree shadow -> ZERO whiteout!)
+ * - Restrained fairy-light boost (0.95) + crisp warm-gold 3D front-lit spiral garland
+ * - Self-luminous zero-box fireworks (vColor < 0.90, feathered strictly to 0.0 at dist = 0.46)
  */
 
 const FOLIAGE_VERTEX = /* glsl */ `
@@ -1059,7 +1066,7 @@ const FOLIAGE_VERTEX = /* glsl */ `
   attribute vec3 aColor;
   attribute float aSize;
   attribute float aPhase;
-  attribute float aShade; // 0: deep interior foliage tuft, 1: sunlit/frosted outer pine tip
+  attribute float aShade; // 0: deep shadowed under-bough/interior, 1: sunlit frosted outer tip
 
   uniform float uTime;
   uniform float uPixelRatio;
@@ -1076,9 +1083,9 @@ const FOLIAGE_VERTEX = /* glsl */ `
     float t = uTime;
 
     vec3 treePos = position;
-    float breathe = sin(t * 0.92 + aPhase * 6.2831 + treePos.y * 0.45) * 0.018;
+    float breathe = sin(t * 0.92 + aPhase * 6.2831 + treePos.y * 0.45) * 0.016;
     treePos.x += breathe * (0.35 + 0.1 * max(0.0, treePos.y + 3.0));
-    treePos.z += cos(t * 0.80 + aPhase * 6.2831) * 0.015;
+    treePos.z += cos(t * 0.80 + aPhase * 6.2831) * 0.014;
 
     vec3 nebPos = aPosNebula;
     float nebAngle = t * (0.07 + fract(aPhase * 7.3) * 0.055);
@@ -1091,22 +1098,25 @@ const FOLIAGE_VERTEX = /* glsl */ `
     vec4 mvPosition = modelViewMatrix * vec4(morphed, 1.0);
     float dist = max(1.5, -mvPosition.z);
 
-    // Rich directional moonlight + warm internal lantern depth shading across the boughs
-    vec3 worldNorm = normalize(normalMatrix * normalize(vec3(treePos.x, 0.52, treePos.z) + vec3(0.0001)));
-    float keyLit = clamp(dot(worldNorm, normalize(vec3(-0.30, 0.55, 0.78))) * 0.5 + 0.5, 0.0, 1.0);
-    float shimmer = 0.94 + 0.12 * sin(t * 1.6 + aPhase * 22.0 + treePos.y * 0.9);
+    // Sculptural 3D cylindrical directional shading + strong internal bough occlusion!
+    vec3 worldNorm = normalize(normalMatrix * normalize(vec3(treePos.x, 0.48, treePos.z) + vec3(0.0001)));
+    float keyLit = clamp(dot(worldNorm, normalize(vec3(-0.34, 0.56, 0.76))) * 0.5 + 0.5, 0.0, 1.0);
+    // Deep velvet shadow on right/rear recesses & inner tiers vs luminous outer front boughs
+    float depthShadow = mix(0.36, 1.12, pow(keyLit, 1.25));
+    float boughAO = mix(0.42, 1.16, aShade);
+    float shimmer = 0.95 + 0.10 * sin(t * 1.5 + aPhase * 22.0 + treePos.y * 0.9);
 
-    vec3 col = aColor * (0.68 + 0.52 * keyLit) * shimmer * uBrightnessBoost;
+    vec3 col = aColor * depthShadow * boughAO * shimmer * uBrightnessBoost;
 
     float vis = 1.0 - smoothstep(0.0, 0.42, uMorphGlobe);
     float nebThin = 1.0;
     if (uMorphNebula > 0.08 && fract(aPhase * 23.7) > 0.22) {
       nebThin = 1.0 - smoothstep(0.08, 0.72, uMorphNebula);
     }
-    float alpha = mix(0.94, 0.42, uMorphNebula) * vis * nebThin;
+    float alpha = mix(0.95, 0.42, uMorphNebula) * vis * nebThin;
 
-    float ptSize = aSize * uPixelRatio * uSizeScale * (188.0 / dist);
-    gl_PointSize = clamp(ptSize, 0.0, 34.0 * uPixelRatio);
+    float ptSize = aSize * uPixelRatio * uSizeScale * (186.0 / dist);
+    gl_PointSize = clamp(ptSize, 0.0, 32.0 * uPixelRatio);
     gl_Position = projectionMatrix * mvPosition;
 
     vColor = col;
@@ -1123,27 +1133,29 @@ const FOLIAGE_FRAGMENT = /* glsl */ `
   void main() {
     if (vAlpha <= 0.01) discard;
     vec2 uv = gl_PointCoord - 0.5;
-    float d2 = dot(uv, uv);
-    if (d2 > 0.25) discard;
+    float d = length(uv);
+    if (d > 0.48) discard;
 
-    float r = sqrt(d2) * 2.0;
-    // Soft plush overlapping pine tuft (strict lo < hi smoothstep!)
-    float tuft = 1.0 - smoothstep(0.15, 0.98, r);
-    float core = exp(-r * r * 3.0);
-    float shape = mix(tuft * 0.88, core * 0.95 + tuft * 0.35, vShade);
+    float r = d / 0.48;
+    float tuft = 1.0 - smoothstep(0.18, 0.96, r);
+    float core = exp(-r * r * 3.2);
+    float shape = mix(tuft * 0.90, core * 0.95 + tuft * 0.34, vShade);
 
-    vec3 col = vColor + vec3(0.06, 0.07, 0.08) * core * vShade;
+    vec3 col = vColor + vec3(0.04, 0.045, 0.05) * core * vShade;
     gl_FragColor = vec4(col, clamp(shape, 0.0, 1.0) * vAlpha);
   }
 `;
 
+/**
+ * Additive Jewel Fairy Lights, 3D Warm-Gold Spiral Garland Beads, Restrained Stardust & Mode 4 Snow Globe Flakes.
+ */
 const PARTICLE_VERTEX = /* glsl */ `
   attribute vec3 aPosNebula;
   attribute vec3 aPosGlobe;
   attribute vec3 aColor;
   attribute float aSize;
   attribute float aPhase;
-  attribute float aKind; // 1: fairy light, 2: ambient stardust, 3: globe swirl
+  attribute float aKind; // 1: fairy bulb, 1.8: warm-gold 3D spiral garland bead, 2: stardust, 3: globe swirl
 
   uniform float uTime;
   uniform float uPixelRatio;
@@ -1160,9 +1172,9 @@ const PARTICLE_VERTEX = /* glsl */ `
     float t = uTime;
 
     vec3 treePos = position;
-    float breathe = sin(t * 0.95 + aPhase * 6.2831 + treePos.y * 0.48) * 0.018;
+    float breathe = sin(t * 0.95 + aPhase * 6.2831 + treePos.y * 0.48) * 0.016;
     treePos.x += breathe * (0.4 + 0.1 * max(0.0, treePos.y + 3.0));
-    treePos.z += cos(t * 0.82 + aPhase * 6.2831) * 0.015;
+    treePos.z += cos(t * 0.82 + aPhase * 6.2831) * 0.014;
 
     vec3 nebPos = aPosNebula;
     float nebAngle = t * (0.075 + fract(aPhase * 7.3) * 0.06);
@@ -1186,25 +1198,38 @@ const PARTICLE_VERTEX = /* glsl */ `
     vec3 morphed = mix(treePos, nebPos, uMorphNebula);
     morphed = mix(morphed, globePos, uMorphGlobe);
 
-    float twinkle = 0.64 + 0.36 * sin(t * (2.1 + fract(aPhase * 13.7) * 3.4) + aPhase * 29.0);
+    float twinkle = 0.66 + 0.34 * sin(t * (2.1 + fract(aPhase * 13.7) * 3.2) + aPhase * 29.0);
 
     vec4 mvPosition = modelViewMatrix * vec4(morphed, 1.0);
     float dist = max(1.5, -mvPosition.z);
+
+    // 3D front-facing attenuation so the spiral garland & fairy lights wrap cleanly around the cylinder!
+    vec3 viewNorm = normalize(normalMatrix * normalize(vec3(treePos.x, 0.12, treePos.z) + vec3(0.0001)));
+    float frontFace = smoothstep(-0.35, 0.45, viewNorm.z);
 
     float kindSize = aSize;
     float alpha = 0.5;
     vec3 col = aColor;
 
-    if (aKind < 1.5) {
-      // Kind 1: Intensely sparkling warm jewel fairy-light micro-bulbs!
-      float spark = pow(max(0.0, sin(t * (2.3 + fract(aPhase * 7.1) * 2.5) + aPhase * 37.0)), 2.2);
-      kindSize *= (1.06 + 0.42 * spark);
-      col *= (1.42 + spark * 1.10);
-      alpha = mix(0.99, 0.78, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
+    if (aKind < 1.4) {
+      // Kind 1: Restrained jewel fairy-light micro-bulbs (boost capped cleanly at 0.95 -> zero white blowout!)
+      float spark = pow(max(0.0, sin(t * (2.2 + fract(aPhase * 7.1) * 2.4) + aPhase * 37.0)), 2.4);
+      kindSize *= (0.94 + 0.32 * spark);
+      col *= (0.95 + spark * 0.52);
+      float treeDepth = mix(0.26, 1.0, frontFace);
+      alpha = mix(0.92 * treeDepth, 0.72, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
+    } else if (aKind < 1.95) {
+      // Kind 1.8: Dedicated 3D Warm-Gold Spiral Light Garland (bright on front wrap, gently dimmed behind!)
+      float flow = 0.72 + 0.28 * sin(treePos.y * 2.8 - t * 2.4 + aPhase * 12.0);
+      float spark = pow(max(0.0, sin(t * 2.8 + aPhase * 42.0)), 3.0);
+      kindSize *= (1.02 + 0.30 * spark);
+      col *= (1.05 + spark * 0.55) * flow;
+      float wrapDepth = mix(0.14, 1.0, smoothstep(-0.15, 0.45, viewNorm.z));
+      alpha = mix(0.95 * wrapDepth, 0.60, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
     } else if (aKind < 2.5) {
-      // Kind 2: Creamy floating atmospheric stardust bokeh
-      kindSize *= (0.95 + 0.25 * twinkle);
-      alpha = mix(0.40, 0.32, uMorphNebula) * (0.52 + 0.48 * twinkle) * (1.0 - smoothstep(0.0, 0.35, uMorphGlobe));
+      // Kind 2: Subtle atmospheric stardust (trimmed so night sky stays crisp & dark!)
+      kindSize *= (0.88 + 0.22 * twinkle);
+      alpha = mix(0.22, 0.28, uMorphNebula) * (0.52 + 0.48 * twinkle) * (1.0 - smoothstep(0.0, 0.35, uMorphGlobe));
     } else {
       // Kind 3: Mode 4 Snow Globe snowflakes
       kindSize *= 1.05;
@@ -1214,8 +1239,8 @@ const PARTICLE_VERTEX = /* glsl */ `
       if (fract(aPhase * 17.3) > 0.34) alpha = 0.0;
     }
 
-    float ptSize = kindSize * uPixelRatio * uSizeScale * (186.0 / dist);
-    float maxPt = aKind > 2.5 ? 5.2 * uPixelRatio : (aKind > 1.5 ? 28.0 * uPixelRatio : 24.0 * uPixelRatio);
+    float ptSize = kindSize * uPixelRatio * uSizeScale * (184.0 / dist);
+    float maxPt = aKind > 2.5 ? 5.2 * uPixelRatio : (aKind > 1.95 ? 20.0 * uPixelRatio : 22.0 * uPixelRatio);
     gl_PointSize = clamp(ptSize, (aKind > 2.5 && alpha > 0.05) ? 1.5 * uPixelRatio : 0.0, maxPt);
     gl_Position = projectionMatrix * mvPosition;
 
@@ -1233,29 +1258,29 @@ const PARTICLE_FRAGMENT = /* glsl */ `
   void main() {
     if (vAlpha <= 0.004) discard;
     vec2 uv = gl_PointCoord - 0.5;
-    float d2 = dot(uv, uv);
-    if (d2 > 0.25) discard;
+    float d = length(uv);
+    if (d > 0.46) discard;
 
-    float r = sqrt(d2) * 2.0;
-    float circleMask = pow(1.0 - smoothstep(0.16, 0.96, r), 1.45);
+    float r = d / 0.46;
+    float circleMask = pow(max(0.0001, 1.0 - smoothstep(0.12, 0.96, r)), 1.5);
     vec3 finalCol = vColor;
     float intensity = 0.0;
 
-    if (vKind < 1.5) {
-      float core = exp(-r * r * 10.5);
-      float halo = exp(-r * r * 2.6) * 0.58;
-      float ax = exp(-abs(uv.x) * 32.0) * exp(-abs(uv.y) * 10.0);
-      float ay = exp(-abs(uv.y) * 32.0) * exp(-abs(uv.x) * 10.0);
-      intensity = (core * 1.25 + halo + (ax + ay) * 0.45) * circleMask;
-      finalCol = mix(vColor, vec3(1.0, 0.99, 0.94), core * 0.48);
+    if (vKind < 1.95) {
+      float core = exp(-r * r * 10.0);
+      float halo = exp(-r * r * 2.7) * 0.52;
+      float ax = exp(-abs(uv.x) * 34.0) * exp(-abs(uv.y) * 12.0);
+      float ay = exp(-abs(uv.y) * 34.0) * exp(-abs(uv.x) * 12.0);
+      intensity = (core * 1.15 + halo + (ax + ay) * 0.36) * circleMask;
+      finalCol = mix(vColor, vec3(1.0, 0.98, 0.90), core * 0.42);
     } else if (vKind < 2.5) {
-      float disk = (1.0 - smoothstep(0.45, 0.98, r)) * 0.45;
-      float center = exp(-r * r * 4.2) * 0.36;
+      float disk = (1.0 - smoothstep(0.40, 0.96, r)) * 0.40;
+      float center = exp(-r * r * 4.2) * 0.32;
       intensity = (disk + center) * circleMask;
     } else {
       float snowCore = exp(-r * r * 5.8);
-      float snowHalo = (1.0 - smoothstep(0.28, 0.98, r)) * 0.28;
-      intensity = (snowCore * 0.88 + snowHalo) * (1.0 - smoothstep(0.36, 0.98, r));
+      float snowHalo = (1.0 - smoothstep(0.28, 0.96, r)) * 0.28;
+      intensity = (snowCore * 0.88 + snowHalo) * (1.0 - smoothstep(0.36, 0.96, r));
       finalCol = mix(vColor, vec3(0.95, 0.97, 1.0), snowCore * 0.35);
     }
 
@@ -1263,11 +1288,14 @@ const PARTICLE_FRAGMENT = /* glsl */ `
   }
 `;
 
+/**
+ * Crisp Winter Snowfall + Restrained Warm Cinema Bokeh (trimmed 60% so night sky stays velvety dark!)
+ */
 const SNOW_VERTEX = /* glsl */ `
   attribute float aSize;
   attribute float aPhase;
   attribute float aSpeed;
-  attribute float aLayer; // 0: crisp snow, 1: dreamy cinema bokeh orb
+  attribute float aLayer; // 0: crisp snow, 1: restrained warm cinema bokeh orb
 
   uniform float uTime;
   uniform float uPixelRatio;
@@ -1282,27 +1310,27 @@ const SNOW_VERTEX = /* glsl */ `
     float span = aLayer > 0.5 ? 16.0 : 21.0;
     float fall = mod(uTime * aSpeed + aPhase * span, span);
     p.y = (aLayer > 0.5 ? 8.0 : 11.0) - fall;
-    p.x += sin(uTime * (aLayer > 0.5 ? 0.20 : 0.34) + aPhase * 14.0 + p.y * 0.26) * (aLayer > 0.5 ? 0.8 : 0.58);
-    p.z += cos(uTime * 0.24 + aPhase * 11.0 + p.y * 0.22) * 0.48;
+    p.x += sin(uTime * (aLayer > 0.5 ? 0.20 : 0.34) + aPhase * 14.0 + p.y * 0.26) * (aLayer > 0.5 ? 0.72 : 0.54);
+    p.z += cos(uTime * 0.24 + aPhase * 11.0 + p.y * 0.22) * 0.44;
 
     vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
     float dist = max(1.8, -mvPos.z);
 
-    float rawSize = aSize * uPixelRatio * (aLayer > 0.5 ? (172.0 / dist) : (115.0 / dist));
+    float rawSize = aSize * uPixelRatio * (aLayer > 0.5 ? (145.0 / dist) : (108.0 / dist));
     gl_PointSize = aLayer > 0.5
-      ? clamp(rawSize, 4.5 * uPixelRatio, 40.0 * uPixelRatio)
-      : clamp(rawSize, 1.1 * uPixelRatio, 6.8 * uPixelRatio);
+      ? clamp(rawSize, 4.0 * uPixelRatio, 26.0 * uPixelRatio)
+      : clamp(rawSize, 1.0 * uPixelRatio, 5.5 * uPixelRatio);
     gl_Position = projectionMatrix * mvPos;
 
     float heightFade = smoothstep(-5.0, -2.0, p.y) * (1.0 - smoothstep(7.2, 10.8, p.y));
-    float nearFade = smoothstep(2.8, 6.0, dist);
+    float nearFade = smoothstep(3.0, 6.2, dist);
     float twinkle = 0.68 + 0.32 * sin(uTime * 1.3 + aPhase * 23.0);
 
     if (aLayer > 0.5) {
-      float centerSoft = smoothstep(0.8, 3.2, length(p.xy - vec2(0.0, 0.8)));
-      vAlpha = (0.16 + 0.22 * fract(aPhase * 7.3)) * heightFade * nearFade * twinkle * (0.40 + 0.60 * centerSoft) * uBokehFade;
+      float centerSoft = smoothstep(1.2, 3.8, length(p.xy - vec2(0.0, 0.8)));
+      vAlpha = (0.07 + 0.11 * fract(aPhase * 7.3)) * heightFade * nearFade * twinkle * (0.25 + 0.75 * centerSoft) * uBokehFade;
     } else {
-      vAlpha = (0.28 + 0.42 * fract(aPhase * 5.7)) * heightFade * nearFade;
+      vAlpha = (0.22 + 0.32 * fract(aPhase * 5.7)) * heightFade * nearFade;
     }
     vLayer = aLayer;
     vWarmMix = fract(aPhase * 11.3);
@@ -1319,27 +1347,28 @@ const SNOW_FRAGMENT = /* glsl */ `
   void main() {
     if (vAlpha <= 0.003) discard;
     vec2 uv = gl_PointCoord - 0.5;
-    float d2 = dot(uv, uv);
-    if (d2 > 0.25) discard;
-    float r = sqrt(d2) * 2.0;
+    float d = length(uv);
+    if (d > 0.46) discard;
+    float r = d / 0.46;
 
-    float mask = pow(1.0 - smoothstep(0.14, 0.96, r), 1.4);
+    float mask = pow(max(0.0001, 1.0 - smoothstep(0.12, 0.96, r)), 1.5);
     if (vLayer > 0.5) {
-      float body = (1.0 - smoothstep(0.48, 0.96, r)) * 0.56;
-      float ring = exp(-pow((r - 0.65) * 5.0, 2.0)) * 0.32;
-      float center = exp(-r * r * 3.8) * 0.26;
-      vec3 col = mix(uColor, uBokehWarm, smoothstep(0.20, 0.80, vWarmMix));
-      gl_FragColor = vec4(col, (body + ring + center) * mask * vAlpha);
+      float body = (1.0 - smoothstep(0.45, 0.96, r)) * 0.48;
+      float ring = exp(-pow((r - 0.64) * 5.0, 2.0)) * 0.24;
+      vec3 col = mix(uColor, uBokehWarm, smoothstep(0.15, 0.75, vWarmMix)) * 0.85;
+      gl_FragColor = vec4(col, (body + ring) * mask * vAlpha);
     } else {
-      float sharp = exp(-r * r * 6.0);
-      float halo = (1.0 - smoothstep(0.22, 0.96, r)) * 0.24;
-      gl_FragColor = vec4(uColor, (sharp + halo) * mask * vAlpha);
+      float sharp = exp(-r * r * 6.2);
+      float halo = (1.0 - smoothstep(0.20, 0.96, r)) * 0.20;
+      gl_FragColor = vec4(uColor * 0.88, (sharp + halo) * mask * vAlpha);
     }
   }
 `;
 
 /**
- * Radiant Distant Night-Sky Fireworks (100% strict lo < hi smoothstep -> ZERO square boxes!)
+ * Self-Luminous Distant Night-Sky Fireworks:
+ * - Strictly capped below bloom threshold (vColor <= 0.92!) -> ZERO gray 16x16 bloom mip boxes!
+ * - Feathered cleanly to 0.0 alpha strictly inside dist <= 0.46!
  */
 const FIREWORK_VERTEX = /* glsl */ `
   attribute vec3 aOrigin;
@@ -1373,15 +1402,15 @@ const FIREWORK_VERTEX = /* glsl */ `
     float birth = smoothstep(0.02, 0.14, headT);
     float fadeOut = 1.0 - smoothstep(0.58, 0.98, cycle);
     float trailFade = pow(1.0 - aTrailFrac, 1.35);
-    float shimmer = 0.78 + 0.22 * sin(uTime * 10.5 + aSeed * 50.0);
+    float shimmer = 0.80 + 0.20 * sin(uTime * 10.5 + aSeed * 50.0);
 
-    float isHead = 1.0 - smoothstep(0.0, 0.22, aTrailFrac);
-    float pt = (isHead * 0.34 + (1.0 - aTrailFrac) * 0.14 + 0.045) * uPixelRatio * (275.0 / dist);
-    gl_PointSize = clamp(pt, 1.4 * uPixelRatio, 20.0 * uPixelRatio);
+    float isHead = 1.0 - smoothstep(0.0, 0.20, aTrailFrac);
+    float pt = (isHead * 0.30 + (1.0 - aTrailFrac) * 0.12 + 0.04) * uPixelRatio * (270.0 / dist);
+    gl_PointSize = clamp(pt, 1.2 * uPixelRatio, 18.0 * uPixelRatio);
     gl_Position = projectionMatrix * mvPos;
 
-    // Silky self-luminous sparks (kept cleanly under UnrealBloomPass single-pixel box artifact spike!)
-    vColor = mix(aColor, vec3(1.0, 0.99, 0.94), isHead * 0.55) * (0.88 + isHead * 0.34);
+    // Strictly capped < 0.92 so UnrealBloomPass NEVER creates single-pixel mip squares around firework tips!
+    vColor = min(vec3(0.92), mix(aColor, vec3(1.0, 0.98, 0.92), isHead * 0.45) * (0.74 + isHead * 0.20));
     vAlpha = birth * fadeOut * trailFade * shimmer * uOpacity;
   }
 `;
@@ -1393,18 +1422,23 @@ const FIREWORK_FRAGMENT = /* glsl */ `
   void main() {
     if (vAlpha <= 0.004) discard;
     vec2 uv = gl_PointCoord - 0.5;
-    float d2 = dot(uv, uv);
-    if (d2 > 0.25) discard;
-    float r = sqrt(d2) * 2.0;
+    float d = length(uv);
+    // Strict smooth alpha -> 0.0 at dist = 0.46 (ZERO clipped quad boundary!)
+    if (d > 0.46) discard;
+    float r = d / 0.46;
 
-    float maskLin = max(0.0001, 1.0 - smoothstep(0.10, 0.94, r));
-    float circleMask = pow(maskLin, 1.5);
-    float core = exp(-r * r * 7.5);
-    float halo = exp(-r * r * 2.2) * 0.65;
-    gl_FragColor = vec4(vColor, (core * 1.15 + halo) * circleMask * vAlpha);
+    float mask = pow(max(0.0001, 1.0 - smoothstep(0.06, 0.96, r)), 1.75);
+    float core = exp(-r * r * 8.0);
+    float halo = exp(-r * r * 2.5) * 0.58;
+    gl_FragColor = vec4(vColor, clamp((core + halo) * mask * vAlpha, 0.0, 0.92));
   }
 `;
 
+/**
+ * Deep Twilight Moonlit Winter Snow Slope:
+ * - Capped at 0.26 linear luminance (rich dark alpine twilight snow — ZERO #DEDEDE white plate!)
+ * - Deep grounded tree contact shadow (0.65) + warm localized golden bounce light right underneath!
+ */
 const SNOW_SLOPE_VERTEX = /* glsl */ `
   varying vec3 vWorldPos;
   varying vec3 vNormalWorld;
@@ -1446,47 +1480,51 @@ const SNOW_SLOPE_FRAGMENT = /* glsl */ `
 
     float distCenter = length(vWorldPos.xz);
 
-    // Rich moonlit alpine snowdrift palette (dreamy twilight blue-silver -> crisp snowy white foreground!)
+    // Rich dark moonlit twilight snowfield (scales cleanly in 0.04..0.24 linear!)
     float driftWave = sin(vWorldPos.x * 0.45 + vWorldPos.z * 0.35) * 0.5 + 0.5;
-    float frontLift = smoothstep(-2.5, 6.5, vWorldPos.z);
-    vec3 snowCol = mix(uSnowShadow, uSnowBase, smoothstep(0.16, 0.78, ndl * 0.75 + frontLift * 0.32));
-    snowCol = mix(snowCol, uSnowHighlight, smoothstep(0.45, 0.96, ndl * 0.65 + frontLift * 0.38 + driftWave * 0.16) * 0.82);
+    float frontLift = smoothstep(-2.0, 7.5, vWorldPos.z);
+    vec3 snowCol = mix(uSnowShadow, uSnowBase, smoothstep(0.18, 0.82, ndl * 0.72 + frontLift * 0.28));
+    snowCol = mix(snowCol, uSnowHighlight, smoothstep(0.50, 0.96, ndl * 0.65 + frontLift * 0.30 + driftWave * 0.16) * 0.52);
 
-    // Soft grounded contact shadow tucked naturally beneath the bottom pine boughs
-    float treeShadow = 1.0 - exp(-distCenter * distCenter * 0.22) * 0.38;
+    // Deep grounded contact shadow (0.65 strength!) tucked firmly under the overhanging pine skirt
+    float treeShadow = 1.0 - exp(-distCenter * distCenter * 0.22) * 0.65;
     snowCol *= treeShadow;
 
-    // Warm golden/rose festive light spilling across the snow around the tree!
-    float innerBounce = exp(-distCenter * distCenter * 0.085);
-    float outerBounce = exp(-distCenter * distCenter * 0.025);
-    snowCol += uBounce * (innerBounce * 0.34 + outerBounce * 0.13);
-    snowCol += uBounceAccent * (innerBounce * 0.14);
+    // Warm localized golden/rose candlelight ring spilling right around the base skirt!
+    float ringBounce = exp(-pow(distCenter - 2.35, 2.0) * 0.24) * 0.14 + exp(-distCenter * distCenter * 0.12) * 0.10;
+    snowCol += uBounce * ringBounce;
+    snowCol += uBounceAccent * exp(-distCenter * distCenter * 0.16) * 0.06;
 
-    // Twinkling diamond snow-crystal glints
+    // Subtle crisp snow-crystal glints
     vec2 cellCoord = vWorldPos.xz * 4.8;
     vec2 cell = floor(cellCoord);
     vec2 local = fract(cellCoord) - 0.5;
     float h = hash21(cell);
     vec2 jit = (vec2(hash21(cell + 3.1), hash21(cell + 8.7)) - 0.5) * 0.55;
     float d = length(local - jit);
-    float glint = step(0.92, h) * exp(-d * d * 60.0);
+    float glint = step(0.935, h) * exp(-d * d * 64.0);
     float blink = 0.35 + 0.65 * (sin(uTime * 2.5 + h * 62.0) * 0.5 + 0.5);
-    float glintFade = exp(-distCenter * 0.085);
-    snowCol += mix(vec3(0.96, 0.98, 1.0), uBounce, 0.38) * glint * blink * glintFade * 0.82;
+    float glintFade = exp(-distCenter * 0.095);
+    snowCol += mix(vec3(0.85, 0.92, 1.0), uBounce, 0.45) * glint * blink * glintFade * 0.34;
 
-    // Smooth atmospheric dusk mist along the curved horizon hill crest
-    float backFog = smoothstep(2.5, 13.5, -vWorldPos.z);
-    float sideFog = smoothstep(10.0, 23.0, abs(vWorldPos.x));
-    float fogAmt = clamp(max(backFog * 0.82, sideFog * 0.75), 0.0, 1.0);
-    snowCol = mix(snowCol, uHorizonSky, fogAmt * 0.88);
+    // Silky twilight horizon blend into dark night sky
+    float backFog = smoothstep(2.2, 12.5, -vWorldPos.z);
+    float sideFog = smoothstep(9.5, 22.0, abs(vWorldPos.x));
+    float fogAmt = clamp(max(backFog * 0.88, sideFog * 0.78), 0.0, 1.0);
+    snowCol = mix(snowCol, uHorizonSky, fogAmt * 0.92);
 
-    float crestFade = 1.0 - smoothstep(6.0, 13.0, -vWorldPos.z);
-    float radFade = 1.0 - smoothstep(16.0, 24.0, distCenter);
-    snowCol = min(snowCol, vec3(0.74));
+    float crestFade = 1.0 - smoothstep(5.5, 12.5, -vWorldPos.z);
+    float radFade = 1.0 - smoothstep(15.5, 23.0, distCenter);
+
+    // Strict peak luminance cap (0.27 linear = deep romantic twilight blue snow, NEVER #DEDEDE!)
+    snowCol = min(snowCol, vec3(0.27));
     gl_FragColor = vec4(snowCol, clamp(crestFade * radFade, 0.0, 1.0) * uOpacity);
   }
 `;
 
+/**
+ * Silky 3D Warm-Gold Spiral Ribbon wrapping gracefully around the tree (front-lit, back-dimmed for 3D depth!)
+ */
 const RIBBON_VERTEX = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vNormalView;
@@ -1510,24 +1548,28 @@ const RIBBON_FRAGMENT = /* glsl */ `
   varying vec3 vViewPos;
 
   void main() {
-    float ends = smoothstep(0.0, 0.14, vUv.x) * (1.0 - smoothstep(0.84, 1.0, vUv.x));
+    float ends = smoothstep(0.0, 0.12, vUv.x) * (1.0 - smoothstep(0.86, 1.0, vUv.x));
     float edge = 1.0 - abs(vUv.y - 0.5) * 2.0;
-    edge = pow(max(0.0, edge), 2.2);
+    edge = pow(max(0.0, edge), 2.1);
 
-    float facing = abs(dot(normalize(vNormalView), normalize(vViewPos)));
-    float grazingDamp = mix(0.20, 1.0, smoothstep(0.05, 0.45, facing));
+    // Front hemisphere shines warmly; back wrap dims softly so the 3D cylindrical coil reads immediately!
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(vViewPos);
+    float ndv = dot(N, V);
+    float frontMask = smoothstep(-0.22, 0.35, ndv);
+    float grazingDamp = mix(0.22, 1.0, smoothstep(0.04, 0.42, abs(ndv)));
 
-    float flow = sin(vUv.x * 32.0 - uTime * 1.8) * 0.5 + 0.5;
-    float sparkle = pow(max(0.0, sin(vUv.x * 78.0 - uTime * 3.0)), 12.0) * facing;
+    float flow = sin(vUv.x * 28.0 - uTime * 1.9) * 0.5 + 0.5;
+    float sparkle = pow(max(0.0, sin(vUv.x * 74.0 - uTime * 3.0)), 10.0) * frontMask;
 
-    vec3 col = mix(uColorA, uColorB, 0.28 + 0.45 * flow) + uColorB * sparkle * 0.5;
-    float alpha = ends * edge * grazingDamp * (0.38 + 0.62 * flow) * uOpacity;
+    vec3 col = mix(uColorA, uColorB, 0.26 + 0.45 * flow) + uColorB * sparkle * 0.42;
+    float alpha = ends * edge * grazingDamp * (0.12 + 0.88 * frontMask) * (0.48 + 0.52 * flow) * uOpacity;
     gl_FragColor = vec4(col, alpha);
   }
 `;
 
 /**
- * Whisper-soft inner depth core (completely feathered at top, bottom & edges so ZERO geometric cone is ever visible!)
+ * Deep velvet inner shadow core (creates lush dark pine center shadow so outer tiers pop in 3D!)
  */
 const TREE_CORE_VERTEX = /* glsl */ `
   varying vec2 vUv;
@@ -1557,12 +1599,11 @@ const TREE_CORE_FRAGMENT = /* glsl */ `
     vec3 V = normalize(vViewPos);
     float ndv = max(0.0, abs(dot(N, V)));
 
-    vec3 col = mix(uColorInner, uColorMid, 0.3 + 0.45 * vUv.y);
-    col += uColorGlow * exp(-pow(vUv.y - 0.48, 2.0) * 3.5) * pow(ndv, 1.8) * 0.35;
+    vec3 col = mix(uColorInner, uColorMid, 0.25 + 0.40 * vUv.y);
+    col += uColorGlow * exp(-pow(vUv.y - 0.48, 2.0) * 3.5) * pow(ndv, 1.8) * 0.22;
 
-    // Heavily feathered edge & bottom so ZERO smooth geometric rim can ever show!
     float edgeFeather = pow(smoothstep(0.18, 0.85, ndv), 1.6);
-    float vFade = smoothstep(0.04, 0.22, vUv.y) * (1.0 - smoothstep(0.84, 1.0, vUv.y));
+    float vFade = smoothstep(0.04, 0.20, vUv.y) * (1.0 - smoothstep(0.84, 1.0, vUv.y));
     gl_FragColor = vec4(col, edgeFeather * vFade * uOpacity);
   }
 `;
@@ -1647,7 +1688,7 @@ const SKY_FRAGMENT = /* glsl */ `
     float band = sin(d.x * 3.2 + uTime * 0.12) * 0.09 + cos(d.z * 2.4 - uTime * 0.09) * 0.05;
     float ay = smoothstep(0.06, 0.28, d.y - band) * (1.0 - smoothstep(0.28, 0.72, d.y - band));
     float curtain = sin(d.x * 9.5 + d.z * 4.2 + uTime * 0.22) * 0.5 + 0.5;
-    float aurora = ay * (0.25 + 0.75 * curtain) * 0.10;
+    float aurora = ay * (0.25 + 0.75 * curtain) * 0.08;
     col += mix(uAuroraA, uAuroraB, smoothstep(-0.6, 0.6, d.x)) * aurora;
 
     if (d.y > -0.08) {
@@ -1656,14 +1697,14 @@ const SKY_FRAGMENT = /* glsl */ `
       vec2 cell = floor(grid);
       vec2 local = fract(grid) - 0.5;
       float r1 = hash31(vec3(cell, 1.7));
-      if (r1 > 0.942) {
+      if (r1 > 0.946) {
         vec2 offset = (vec2(hash31(vec3(cell, 4.3)), hash31(vec3(cell, 9.1))) - 0.5) * 0.55;
         float dist = length(local - offset);
-        float star = exp(-dist * dist * 68.0);
+        float star = exp(-dist * dist * 72.0);
         float tw = 0.55 + 0.45 * sin(uTime * (1.8 + r1 * 4.0) + r1 * 90.0);
         float horizonMask = smoothstep(-0.06, 0.18, d.y);
         vec3 starCol = mix(vec3(0.84, 0.92, 1.0), vec3(1.0, 0.94, 0.80), fract(r1 * 23.1));
-        col += starCol * star * tw * horizonMask * (0.48 + 0.45 * fract(r1 * 51.7));
+        col += starCol * star * tw * horizonMask * (0.42 + 0.40 * fract(r1 * 51.7));
       }
     }
 
@@ -2703,21 +2744,28 @@ function buildHeroParticleData(theme) {
     fPosTree[i * 3 + 2] = Math.sin(angle) * rFinal;
     fillNebula(fPosNeb, i, 0.98);
 
-    const isTopFrost = !isInnerFiller && subTwigY > 0.022 && alongArm > 0.54 && (localU < 0.50) && rand() > 0.55;
-    const isOuterTip = !isInnerFiller && alongArm > 0.78 && rand() > 0.40;
+    // Deep 3D bough-tier ambient occlusion:
+    // - Inner core + under-bough tucked beneath the tier above (localU > 0.60 or subTwigY < -0.01) -> deep velvet shadow!
+    // - Outer drooping pine tips & sunlit top ridges -> luminous bright emerald/blossom highlight!
+    const isUnderShadow = isInnerFiller || localU > 0.62 || subTwigY < -0.015;
+    const isTopFrost = !isInnerFiller && !isUnderShadow && subTwigY > 0.025 && alongArm > 0.56 && (localU < 0.46) && rand() > 0.52;
+    const isOuterTip = !isInnerFiller && !isUnderShadow && alongArm > 0.76 && rand() > 0.38;
     if (isInnerFiller) {
-      fRoleFlags[i] = 0.08 + alongArm * 0.22; // deep plush inner evergreen volume!
-      fShades[i] = 0.22;
+      fRoleFlags[i] = 0.04 + alongArm * 0.14; // deep dark-forest inner shadow body!
+      fShades[i] = 0.12;
+    } else if (isUnderShadow) {
+      fRoleFlags[i] = 0.08 + alongArm * 0.20; // lush shadowed under-bough creating bold 12-tier 3D relief!
+      fShades[i] = 0.24 + alongArm * 0.18;
     } else if (isTopFrost) {
-      fRoleFlags[i] = 0.85; // crisp snow-frosted pine ridge!
-      fShades[i] = 0.94;
+      fRoleFlags[i] = 0.85; // crisp sunlit/frosted outer pine ridge!
+      fShades[i] = 0.96;
     } else if (isOuterTip) {
-      fRoleFlags[i] = 0.65; // bright luminous tip
-      fShades[i] = 0.80;
+      fRoleFlags[i] = 0.65; // bright protruding bough tip
+      fShades[i] = 0.86;
     } else {
       const grad = Math.min(1, Math.max(0, (alongArm - 0.15) / 0.85));
       fRoleFlags[i] = grad * 0.55;
-      fShades[i] = grad * 0.66;
+      fShades[i] = 0.42 + grad * 0.42;
     }
 
     // Plush overlapping pine sprig tufts (bigger inner tufts eliminate any sparse gaps -> 100% full lush tree!)
@@ -2761,28 +2809,29 @@ function buildHeroParticleData(theme) {
 
   let idx = 0;
 
-  // 2A) 6,800 Intensely sparkling jewel fairy micro-bulbs!
-  const GARLAND_TURNS = 7.6;
-  const GARLAND_SHARE = Math.floor(FAIRY_COUNT * 0.38);
+  // 2A) 7,600 Sparkling jewel fairy lights + UNMISTAKABLE Warm-Gold 3D Spiral Light Garland!
+  const GARLAND_TURNS = 6.5;
+  const GARLAND_SHARE = Math.floor(FAIRY_COUNT * 0.36);
   for (let i = 0; i < FAIRY_COUNT; i += 1) {
     let h;
     let angle;
     let r;
     let y;
+    const isSpiralGarland = i < GARLAND_SHARE;
 
-    if (i < GARLAND_SHARE) {
-      // Twin delicate scalloped catenary garlands draped softly around the bough tiers
-      const strand = i % 2;
+    if (isSpiralGarland) {
+      // Dedicated sparkling warm-gold 3D spiral garland wrapping gracefully base -> star!
       const frac = i / GARLAND_SHARE;
-      h = 0.03 + frac * 0.92;
-      angle = h * Math.PI * 2 * GARLAND_TURNS + strand * Math.PI + (rand() - 0.5) * 0.14;
-      const sag = Math.abs(Math.sin(angle * 3.5)) * (0.20 + (1 - h) * 0.20);
-      r = treeOuterRadius(h) * (1.01 + Math.sin(angle * 3.5) * 0.05) + (rand() - 0.5) * 0.08;
-      y = TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.12 + (rand() - 0.5) * 0.06;
+      h = 0.04 + frac * 0.90;
+      const baseAngle = 0.35 + frac * Math.PI * 2 * GARLAND_TURNS;
+      angle = baseAngle + (rand() - 0.5) * 0.09;
+      const sag = Math.abs(Math.sin(baseAngle * 3.0)) * (0.14 + (1 - h) * 0.12);
+      r = treeOuterRadius(h) * 1.03 + 0.04 + (rand() - 0.5) * 0.06;
+      y = Math.max(TREE_BASE_Y + 0.04, TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.08 + (rand() - 0.5) * 0.05);
     } else {
       // Densely nestled fairy lights tucked across EVERY tier & outer bough sprig!
       const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.975);
-      h = 0.015 + uArea * 0.955;
+      h = 0.03 + uArea * 0.935;
       const tier = Math.min(TREE_TIERS - 1, Math.floor(h * TREE_TIERS));
       const boughCount = Math.max(6, Math.round(15 - tier * 0.68));
       const boughIdx = Math.floor(rand() * boughCount);
@@ -2790,7 +2839,7 @@ function buildHeroParticleData(theme) {
       const radialFrac = 0.58 + Math.pow(rand(), 0.55) * 0.44;
       r = treeOuterRadius(h) * radialFrac;
       const droop = Math.pow(Math.min(1, radialFrac), 1.8) * (0.24 + (1 - h) * 0.34);
-      y = Math.max(TREE_BASE_Y - 0.04, TREE_BASE_Y + h * TREE_HEIGHT - droop + (rand() - 0.5) * 0.12);
+      y = Math.max(TREE_BASE_Y + 0.02, TREE_BASE_Y + h * TREE_HEIGHT - droop + (rand() - 0.5) * 0.12);
     }
 
     sPosTree[idx * 3] = Math.cos(angle) * r;
@@ -2799,20 +2848,26 @@ function buildHeroParticleData(theme) {
     fillNebula(sPosNeb, idx, 1.12);
     fillGlobePos(idx, false);
 
-    const pick = rand();
-    if (pick < 0.48) {
-      sRoleFlags[idx] = 1.0; // warm 24k gold / pure snow diamond
-    } else if (pick < 0.72) {
-      sRoleFlags[idx] = 1.25; // ivory pearl / rose pink light
-    } else if (pick < 0.93) {
-      sRoleFlags[idx] = 1.50; // vibrant ruby crimson / champagne gold accent
+    if (isSpiralGarland) {
+      // Sparkling warm-gold & champagne-white 3D spiral garland beads!
+      sRoleFlags[idx] = rand() < 0.76 ? 1.82 : 1.25;
+      sSizes[idx] = 0.13 + Math.pow(rand(), 1.3) * 0.18;
+      sKinds[idx] = 1.8;
     } else {
-      sRoleFlags[idx] = 1.75; // sapphire ice crystal glint
+      const pick = rand();
+      if (pick < 0.44) {
+        sRoleFlags[idx] = 1.0; // warm 24k gold
+      } else if (pick < 0.66) {
+        sRoleFlags[idx] = 1.25; // ivory pearl / blossom light
+      } else if (pick < 0.91) {
+        sRoleFlags[idx] = 1.50; // vibrant ruby crimson / champagne gold accent
+      } else {
+        sRoleFlags[idx] = 1.75; // sapphire ice glint
+      }
+      sSizes[idx] = 0.11 + Math.pow(rand(), 1.5) * 0.185;
+      sKinds[idx] = 1.0;
     }
-
-    sSizes[idx] = 0.115 + Math.pow(rand(), 1.5) * 0.195;
     sPhases[idx] = rand();
-    sKinds[idx] = 1.0;
     idx += 1;
   }
 
@@ -2935,7 +2990,8 @@ function recolorHeroParticles(heroData, theme) {
   }
   fAttr.needsUpdate = true;
 
-  // 2) Recolor Additive sparkle / fairy-light cloud
+  // 2) Recolor Additive sparkle / fairy-light / 3D spiral garland cloud
+  const cRibbonA = new THREE.Color(theme.ribbonA || '#ffbe42');
   const sAttr = heroData.sparkleGeometry.getAttribute('aColor');
   const sArr = sAttr.array;
   const sFlags = heroData.sRoleFlags;
@@ -2944,7 +3000,8 @@ function recolorHeroParticles(heroData, theme) {
     if (f < 1.12) tmp.copy(cWarm);
     else if (f < 1.38) tmp.copy(cIce);
     else if (f < 1.62) tmp.copy(cAccent);
-    else if (f < 1.90) tmp.copy(cBonus);
+    else if (f < 1.78) tmp.copy(cBonus);
+    else if (f < 1.95) tmp.copy(cRibbonA);
     else if (f < 2.25) tmp.copy(cWarm);
     else if (f < 2.75) tmp.copy(cIce).lerp(cWarm, 0.45);
     else tmp.copy(cSnow);
@@ -2964,12 +3021,12 @@ function buildSilkRibbons(theme) {
   const materials = [];
 
   const configs = [
-    { phase: 0.25, turns: 6.2, width: 0.036, offset: 0.02, opacity: 0.32 },
-    { phase: 3.39, turns: 6.2, width: 0.028, offset: 0.01, opacity: 0.22 },
+    // Unmistakable, sparkling warm-gold 3D spiral light garland wrapping 6.5 turns base -> star!
+    { phase: 0.35, turns: 6.5, width: 0.072, offset: 0.055, opacity: 0.80 },
   ];
 
   for (const cfg of configs) {
-    const segs = 340;
+    const segs = 360;
     const positions = [];
     const normals = [];
     const uvs = [];
@@ -2977,11 +3034,11 @@ function buildSilkRibbons(theme) {
 
     for (let i = 0; i <= segs; i += 1) {
       const t = i / segs;
-      const h = 0.045 + t * 0.89;
+      const h = 0.04 + t * 0.90;
       const angle = cfg.phase + t * Math.PI * 2 * cfg.turns;
-      const sag = Math.abs(Math.sin(angle * 3.5)) * (0.18 + (1 - h) * 0.16);
-      const r = treeOuterRadius(h) * 0.99 + cfg.offset;
-      const y = TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.12;
+      const sag = Math.abs(Math.sin(angle * 3.0)) * (0.14 + (1 - h) * 0.12);
+      const r = treeOuterRadius(h) * 1.03 + cfg.offset;
+      const y = Math.max(TREE_BASE_Y + 0.05, TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.08);
       const endTaper = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.7);
       const halfW = cfg.width * (1 - t * 0.48) * endTaper;
 
@@ -3190,7 +3247,7 @@ function buildStarTopper(theme) {
   const starMat = new THREE.MeshStandardMaterial({
     color: theme.starCore,
     emissive: theme.starHalo,
-    emissiveIntensity: 1.05,
+    emissiveIntensity: 0.86,
     metalness: 0.72,
     roughness: 0.14,
   });
@@ -3210,30 +3267,36 @@ function buildStarTopper(theme) {
   const wireMat = new THREE.MeshBasicMaterial({
     color: theme.starCore,
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.85,
   });
   starMesh.add(new THREE.Mesh(wireGeo, wireMat));
 
-  // Silky feathered radial starlight flare
+  // Purely circular feathered 512x512 radial starlight flare fading strictly to alpha=0 by r <= 0.45 (ZERO quad box!)
   const glowCanvas = document.createElement('canvas');
-  glowCanvas.width = 256;
-  glowCanvas.height = 256;
+  glowCanvas.width = 512;
+  glowCanvas.height = 512;
   const gctx = glowCanvas.getContext('2d');
-  const grad = gctx.createRadialGradient(128, 128, 3, 128, 128, 122);
-  grad.addColorStop(0, 'rgba(255,255,250,0.95)');
-  grad.addColorStop(0.15, 'rgba(255,236,180,0.58)');
-  grad.addColorStop(0.45, 'rgba(255,200,118,0.16)');
-  grad.addColorStop(1, 'rgba(255,180,90,0)');
+  const cx = 256;
+  const cy = 256;
+  const maxR = 230; // strictly <= 0.45 * 512!
+  const grad = gctx.createRadialGradient(cx, cy, 4, cx, cy, maxR);
+  grad.addColorStop(0, 'rgba(255,255,248,0.88)');
+  grad.addColorStop(0.16, 'rgba(255,234,174,0.48)');
+  grad.addColorStop(0.45, 'rgba(255,196,112,0.14)');
+  grad.addColorStop(0.78, 'rgba(255,176,84,0.03)');
+  grad.addColorStop(1, 'rgba(255,176,84,0)');
   gctx.fillStyle = grad;
-  gctx.fillRect(0, 0, 256, 256);
+  gctx.fillRect(0, 0, 512, 512);
 
   const drawRay = (angleRad, len, halfThick, alpha) => {
     gctx.save();
-    gctx.translate(128, 128);
+    gctx.translate(cx, cy);
     gctx.rotate(angleRad);
     const rg = gctx.createLinearGradient(-len, 0, len, 0);
     rg.addColorStop(0, 'rgba(255,254,244,0)');
+    rg.addColorStop(0.22, `rgba(255,250,226,${alpha * 0.25})`);
     rg.addColorStop(0.5, `rgba(255,254,244,${alpha})`);
+    rg.addColorStop(0.78, `rgba(255,250,226,${alpha * 0.25})`);
     rg.addColorStop(1, 'rgba(255,254,244,0)');
     gctx.fillStyle = rg;
     gctx.beginPath();
@@ -3243,17 +3306,26 @@ function buildStarTopper(theme) {
     gctx.fill();
     gctx.restore();
   };
-  drawRay(0, 118, 5.5, 0.80);
-  drawRay(Math.PI / 2, 118, 5.5, 0.80);
-  drawRay(Math.PI / 4, 78, 3.5, 0.45);
-  drawRay(-Math.PI / 4, 78, 3.5, 0.45);
+  drawRay(0, 210, 7.5, 0.72);
+  drawRay(Math.PI / 2, 210, 7.5, 0.72);
+  drawRay(Math.PI / 4, 145, 4.5, 0.36);
+  drawRay(-Math.PI / 4, 145, 4.5, 0.36);
+
+  // Enforce guaranteed circular zero-alpha outer mask so NO rectangular sprite corner can ever appear!
+  gctx.globalCompositeOperation = 'destination-in';
+  const maskGrad = gctx.createRadialGradient(cx, cy, maxR * 0.55, cx, cy, maxR);
+  maskGrad.addColorStop(0, 'rgba(255,255,255,1)');
+  maskGrad.addColorStop(1, 'rgba(255,255,255,0)');
+  gctx.fillStyle = maskGrad;
+  gctx.fillRect(0, 0, 512, 512);
+  gctx.globalCompositeOperation = 'source-over';
 
   const glowTex = new THREE.CanvasTexture(glowCanvas);
   const glowMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: theme.starHalo,
     transparent: true,
-    opacity: 0.82,
+    opacity: 0.76,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
@@ -3554,8 +3626,8 @@ function buildSkyDome(theme) {
 
 function buildAmbientSnow(theme) {
   const rand = mulberry32(55118);
-  const CRISP_COUNT = 2000;
-  const BOKEH_COUNT = 340;
+  const CRISP_COUNT = 1300;
+  const BOKEH_COUNT = 120; // Trimmed ~65% so night sky stays crisp, dark, and jewel-like!
   const COUNT = CRISP_COUNT + BOKEH_COUNT;
 
   const pos = new Float32Array(COUNT * 3);
@@ -5403,9 +5475,9 @@ const composer = new EffectComposer(renderer);
 const renderPass = new RenderPass(scene, camera);
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.44, // silky cinema bloom on fairy lights, fireworks & star topper
-  0.48, // lush dreamy radius
-  0.86, // protects moonlit snow slope, Polaroids & snow globe from whiteout!
+  0.22, // crisp restrained cinema bloom (zero milky spillover!)
+  0.30, // tight silky radius
+  1.05, // high threshold (protects snow, Polaroids, cat ears & firework tips from boxy artifacts!)
 );
 const outputPass = new OutputPass();
 composer.addPass(renderPass);
@@ -5571,11 +5643,24 @@ function createPolaroidCardMesh(spec, idx) {
   face.userData.polaroidIndex = idx;
   cardGroup.add(face);
 
-  // Orbit positions: tucked on tree skirt vs lush 3-tier curved arc gallery filling 3:4 & 16:9
-  const frac = idx / polaroidSpecs.length;
-  const treeAngle = frac * Math.PI * 2 + 0.4;
-  const treeH = 0.14 + (idx % 4) * 0.17;
-  const treeR = treeOuterRadius(treeH) + 0.42;
+  // Orbit positions: 9 curated miniature hanging Polaroids evenly nestled around 360° pine boughs
+  // (at any viewing angle, exactly 3–4 crisp miniature Polaroids gleam on the front face, zero back-bleed!)
+  const HANG_SLOTS = {
+    4: { angle: 2.40, h: 0.56, tilt: -0.10 },  // upper-left front (Cover A rotY=0.32)
+    2: { angle: 1.58, h: 0.41, tilt: 0.09 },   // mid-right front (cozy blanket Hakimi!)
+    0: { angle: 2.24, h: 0.22, tilt: -0.09 },  // lower-left front (box peek Hakimi!)
+    7: { angle: 1.24, h: 0.25, tilt: 0.11 },   // lower-right front
+    8: { angle: 2.98, h: 0.38, tilt: -0.09 },  // mid-left (rotates front for Cover B rotY=0.85!)
+    10: { angle: 3.72, h: 0.50, tilt: 0.10 },  // back-left
+    1: { angle: 4.55, h: 0.28, tilt: -0.10 },  // back
+    3: { angle: 5.38, h: 0.46, tilt: 0.08 },   // back-right
+    5: { angle: 0.38, h: 0.34, tilt: -0.11 },  // far-right
+  };
+  const slot = HANG_SLOTS[idx];
+  const isTreeOrnament = Boolean(slot);
+  const treeAngle = slot ? slot.angle : (idx / polaroidSpecs.length) * Math.PI * 2 + 0.4;
+  const treeH = slot ? slot.h : 0.18 + (idx % 4) * 0.15;
+  const treeR = treeOuterRadius(treeH) * 1.03 + 0.32;
 
   const row = idx % 3; // 0: upper arc, 1: hero middle arc, 2: lower arc
   const col = Math.floor(idx / 3); // 0..3 around the ring
@@ -5587,14 +5672,31 @@ function createPolaroidCardMesh(spec, idx) {
   const tiltRad = THREE.MathUtils.degToRad(
     typeof spec.tiltDeg === 'number' ? spec.tiltDeg : (idx % 2 === 0 ? -2.8 : 2.8),
   );
+  const treeTiltRad = slot ? slot.tilt : tiltRad;
+
+  // Delicate warm-gold hanging border halo backing each miniature Polaroid nestled on the tree
+  const rimGeo = new THREE.PlaneGeometry(CARD_W * 1.07, CARD_H * 1.06);
+  const rimMat = new THREE.MeshBasicMaterial({
+    color: 0xffd27a,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+  rimMesh.position.z = -0.006;
+  cardGroup.add(rimMesh);
 
   cardGroup.userData = {
     idx,
     face,
     faceMat,
+    rimMat,
     spec,
     tiltRad,
-    treePos: new THREE.Vector3(Math.cos(treeAngle) * treeR, TREE_BASE_Y + treeH * TREE_HEIGHT, Math.sin(treeAngle) * treeR),
+    treeTiltRad,
+    isTreeOrnament,
+    treePos: new THREE.Vector3(Math.cos(treeAngle) * treeR, TREE_BASE_Y + treeH * TREE_HEIGHT - 0.10, Math.sin(treeAngle) * treeR),
     nebPos: new THREE.Vector3(Math.cos(nebAngle) * nebRadius, nebY, Math.sin(nebAngle) * nebRadius),
     phase: idx * 0.85,
   };
@@ -5672,7 +5774,8 @@ function handleResize() {
   renderer.setSize(w, h, false);
   composer.setPixelRatio(dpr);
   composer.setSize(w, h);
-  bloomPass.setSize(w, h);
+  // NOTE: composer.setSize already sizes UnrealBloomPass at full HiDPI (w*dpr, h*dpr);
+  // never overwrite with bloomPass.setSize(w, h) which caused low-res boxy bloom blocks!
 
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -5724,7 +5827,7 @@ function applyTheme(themeId) {
   treeCore.mat.uniforms.uColorInner.value.set(theme.coreInner || theme.needlesInner);
   treeCore.mat.uniforms.uColorMid.value.set(theme.coreMid || theme.needlesMid);
   treeCore.mat.uniforms.uColorGlow.value.set(theme.coreGlow || theme.needlesTip);
-  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 1.34 : themeId === 'champagne' ? 1.20 : 0.96;
+  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 0.92 : themeId === 'champagne' ? 0.98 : 0.98;
   ornaments.updateTheme(theme);
   topper.updateTheme(theme);
   snowLandscape.updateTheme(theme);
@@ -6206,31 +6309,33 @@ function renderFrame(dt) {
   });
   treeCore.mesh.visible = coreFade > 0.03;
   treeCore.mat.depthWrite = false;
-  treeCore.mat.uniforms.uOpacity.value = 0.45 * coreFade;
+  treeCore.mat.uniforms.uOpacity.value = 0.72 * coreFade;
   ornaments.updateMorph(state.morphNebula, state.morphGlobe);
 
   const starScale = Math.max(0.001, treeVis * Math.max(0, 1 - state.morphNebula * 1.25));
   topper.group.visible = starScale > 0.04;
   topper.group.scale.setScalar(starScale);
-  topper.starMesh.rotation.y = Math.sin(t * 0.55) * 0.26;
+  topper.starMesh.rotation.y = Math.sin(t * 0.55) * 0.24;
   topper.catCrown.rotation.y = Math.sin(t * 0.8) * 0.14;
-  const pulse = 2.55 + Math.sin(t * 2.1) * 0.24;
+  const pulse = 2.50 + Math.sin(t * 2.1) * 0.18;
   topper.glowSprite.scale.set(pulse, pulse, 1);
 
-  // Tune selective bloom per mode so Polaroids & Snow Globe stay RAZOR CRISP while Mode 1 jewels radiate softly!
+  // Tight restrained cinema bloom (ZERO milky haze, ZERO star/firework boxes!)
   const polaroidsActive = state.mode === 'gesture' || state.morphNebula > 0.03;
-  bloomPass.threshold = polaroidsActive ? 1.45 : state.mode === 'globe' ? 1.15 : 0.88;
+  bloomPass.threshold = polaroidsActive ? 1.45 : state.mode === 'globe' ? 1.15 : 1.05;
   bloomPass.strength = polaroidsActive
-    ? (state.focusedPolaroid >= 0 ? 0.16 : 0.22)
-    : state.mode === 'globe' ? 0.22 : (state.themeId === 'hakimi' ? 0.38 : 0.42);
+    ? (state.focusedPolaroid >= 0 ? 0.14 : 0.18)
+    : state.mode === 'globe' ? 0.20 : 0.22;
+  bloomPass.radius = 0.30;
 
-  // Polaroid animation (Mode 2)
+  // Polaroid animation (Mode 1 nestled hanging tree ornaments + Mode 2 360° Polaroid Galaxy!)
   const isGesture = state.mode === 'gesture';
-  const showCards = isGesture ? 1.0 : 0.0;
+  const isTreePolaroids = state.mode === 'nebula' && state.morphGlobe < 0.05;
+  const showCards = isGesture ? 1.0 : (isTreePolaroids ? 1.0 : 0.0);
   const focusActive = isGesture && state.focusedPolaroid >= 0;
   const isPortraitView = window.innerHeight > window.innerWidth * 1.05;
 
-  polaroidGroup.visible = isGesture || state.morphNebula > 0.05;
+  polaroidGroup.visible = isGesture || isTreePolaroids || state.morphNebula > 0.05;
   if (polaroidGroup.visible) {
     const invWorldQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -totalRot, 0));
     const focusDist = 4.6;
@@ -6283,6 +6388,7 @@ function renderFrame(dt) {
       }
 
       if (isFocused) {
+        card.visible = true;
         card.position.lerp(focusLocal, lRate);
         tmpTiltQ.setFromAxisAngle(zAxis, ud.tiltRad * 0.42);
         const focusQuat = camera.quaternion.clone().multiply(tmpTiltQ).premultiply(invWorldQ);
@@ -6293,19 +6399,34 @@ function renderFrame(dt) {
         ud.faceMat.depthWrite = true;
         ud.faceMat.color.lerp(COLOR_CARD_CRISP, lRate);
         ud.faceMat.opacity = THREE.MathUtils.lerp(ud.faceMat.opacity, 1.0, lRate);
+        ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, 0.0, lRate);
       } else {
         card.position.lerp(baseTarget, lRate);
-        tmpTiltQ.setFromAxisAngle(zAxis, ud.tiltRad);
+        const activeTilt = state.morphNebula > 0.25 ? ud.tiltRad : ud.treeTiltRad;
+        tmpTiltQ.setFromAxisAngle(zAxis, activeTilt);
         const faceCam = camera.quaternion.clone().multiply(tmpTiltQ).premultiply(invWorldQ);
         card.quaternion.slerp(faceCam, lRate);
-        const baseS = state.morphNebula > 0.2 ? (focusActive ? 0.84 : 1.08) : 0.44;
+
+        // Compute world-space Z so when hanging on the tree, ONLY crisp opaque front-facing 3-4 Polaroids show (ZERO half-ghosted side cards!)
+        tmpWorld.copy(baseTarget).applyAxisAngle(new THREE.Vector3(0, 1, 0), totalRot);
+        const frontArcVis = ud.isTreeOrnament
+          ? THREE.MathUtils.smoothstep(tmpWorld.z, 1.25, 1.58)
+          : 0.0;
+        const onTreeMode = state.morphNebula < 0.25;
+        const treeScale = isTreePolaroids ? 0.56 : 0.48;
+        const baseS = state.morphNebula > 0.2 ? (focusActive ? 0.84 : 1.08) : treeScale;
         card.scale.lerp(new THREE.Vector3(baseS, baseS, baseS), lRate);
-        card.renderOrder = 1;
-        ud.face.renderOrder = 1;
-        ud.faceMat.depthWrite = showCards > 0.5;
+
+        const targetOp = showCards * (onTreeMode
+          ? frontArcVis * 0.98 * treeVis
+          : (focusActive ? 0.86 : 1.0));
+        card.visible = targetOp > 0.03;
+        card.renderOrder = onTreeMode ? 7 : 1;
+        ud.face.renderOrder = onTreeMode ? 7 : 1;
+        ud.faceMat.depthWrite = targetOp > 0.55;
         ud.faceMat.color.lerp(focusActive ? COLOR_CARD_DIM : COLOR_CARD_CRISP, lRate);
-        const targetOp = showCards * (focusActive ? 0.86 : state.morphNebula > 0.2 ? 1.0 : 0.92);
         ud.faceMat.opacity = THREE.MathUtils.lerp(ud.faceMat.opacity, targetOp, lRate);
+        ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, onTreeMode ? targetOp * 0.78 : 0.0, lRate);
       }
     }
   } else if (focusHalo.sprite.visible) {

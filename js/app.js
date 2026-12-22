@@ -127,9 +127,9 @@ const composer = new EffectComposer(renderer);
 const renderPass = new RenderPass(scene, camera);
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.44, // silky cinema bloom on fairy lights, fireworks & star topper
-  0.48, // lush dreamy radius
-  0.86, // protects moonlit snow slope, Polaroids & snow globe from whiteout!
+  0.22, // crisp restrained cinema bloom (zero milky spillover!)
+  0.30, // tight silky radius
+  1.05, // high threshold (protects snow, Polaroids, cat ears & firework tips from boxy artifacts!)
 );
 const outputPass = new OutputPass();
 composer.addPass(renderPass);
@@ -295,11 +295,24 @@ function createPolaroidCardMesh(spec, idx) {
   face.userData.polaroidIndex = idx;
   cardGroup.add(face);
 
-  // Orbit positions: tucked on tree skirt vs lush 3-tier curved arc gallery filling 3:4 & 16:9
-  const frac = idx / polaroidSpecs.length;
-  const treeAngle = frac * Math.PI * 2 + 0.4;
-  const treeH = 0.14 + (idx % 4) * 0.17;
-  const treeR = treeOuterRadius(treeH) + 0.42;
+  // Orbit positions: 9 curated miniature hanging Polaroids evenly nestled around 360° pine boughs
+  // (at any viewing angle, exactly 3–4 crisp miniature Polaroids gleam on the front face, zero back-bleed!)
+  const HANG_SLOTS = {
+    4: { angle: 2.40, h: 0.56, tilt: -0.10 },  // upper-left front (Cover A rotY=0.32)
+    2: { angle: 1.58, h: 0.41, tilt: 0.09 },   // mid-right front (cozy blanket Hakimi!)
+    0: { angle: 2.24, h: 0.22, tilt: -0.09 },  // lower-left front (box peek Hakimi!)
+    7: { angle: 1.24, h: 0.25, tilt: 0.11 },   // lower-right front
+    8: { angle: 2.98, h: 0.38, tilt: -0.09 },  // mid-left (rotates front for Cover B rotY=0.85!)
+    10: { angle: 3.72, h: 0.50, tilt: 0.10 },  // back-left
+    1: { angle: 4.55, h: 0.28, tilt: -0.10 },  // back
+    3: { angle: 5.38, h: 0.46, tilt: 0.08 },   // back-right
+    5: { angle: 0.38, h: 0.34, tilt: -0.11 },  // far-right
+  };
+  const slot = HANG_SLOTS[idx];
+  const isTreeOrnament = Boolean(slot);
+  const treeAngle = slot ? slot.angle : (idx / polaroidSpecs.length) * Math.PI * 2 + 0.4;
+  const treeH = slot ? slot.h : 0.18 + (idx % 4) * 0.15;
+  const treeR = treeOuterRadius(treeH) * 1.03 + 0.32;
 
   const row = idx % 3; // 0: upper arc, 1: hero middle arc, 2: lower arc
   const col = Math.floor(idx / 3); // 0..3 around the ring
@@ -311,14 +324,31 @@ function createPolaroidCardMesh(spec, idx) {
   const tiltRad = THREE.MathUtils.degToRad(
     typeof spec.tiltDeg === 'number' ? spec.tiltDeg : (idx % 2 === 0 ? -2.8 : 2.8),
   );
+  const treeTiltRad = slot ? slot.tilt : tiltRad;
+
+  // Delicate warm-gold hanging border halo backing each miniature Polaroid nestled on the tree
+  const rimGeo = new THREE.PlaneGeometry(CARD_W * 1.07, CARD_H * 1.06);
+  const rimMat = new THREE.MeshBasicMaterial({
+    color: 0xffd27a,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+  rimMesh.position.z = -0.006;
+  cardGroup.add(rimMesh);
 
   cardGroup.userData = {
     idx,
     face,
     faceMat,
+    rimMat,
     spec,
     tiltRad,
-    treePos: new THREE.Vector3(Math.cos(treeAngle) * treeR, TREE_BASE_Y + treeH * TREE_HEIGHT, Math.sin(treeAngle) * treeR),
+    treeTiltRad,
+    isTreeOrnament,
+    treePos: new THREE.Vector3(Math.cos(treeAngle) * treeR, TREE_BASE_Y + treeH * TREE_HEIGHT - 0.10, Math.sin(treeAngle) * treeR),
     nebPos: new THREE.Vector3(Math.cos(nebAngle) * nebRadius, nebY, Math.sin(nebAngle) * nebRadius),
     phase: idx * 0.85,
   };
@@ -396,7 +426,8 @@ function handleResize() {
   renderer.setSize(w, h, false);
   composer.setPixelRatio(dpr);
   composer.setSize(w, h);
-  bloomPass.setSize(w, h);
+  // NOTE: composer.setSize already sizes UnrealBloomPass at full HiDPI (w*dpr, h*dpr);
+  // never overwrite with bloomPass.setSize(w, h) which caused low-res boxy bloom blocks!
 
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -448,7 +479,7 @@ function applyTheme(themeId) {
   treeCore.mat.uniforms.uColorInner.value.set(theme.coreInner || theme.needlesInner);
   treeCore.mat.uniforms.uColorMid.value.set(theme.coreMid || theme.needlesMid);
   treeCore.mat.uniforms.uColorGlow.value.set(theme.coreGlow || theme.needlesTip);
-  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 1.34 : themeId === 'champagne' ? 1.20 : 0.96;
+  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 0.92 : themeId === 'champagne' ? 0.98 : 0.98;
   ornaments.updateTheme(theme);
   topper.updateTheme(theme);
   snowLandscape.updateTheme(theme);
@@ -930,31 +961,33 @@ function renderFrame(dt) {
   });
   treeCore.mesh.visible = coreFade > 0.03;
   treeCore.mat.depthWrite = false;
-  treeCore.mat.uniforms.uOpacity.value = 0.45 * coreFade;
+  treeCore.mat.uniforms.uOpacity.value = 0.72 * coreFade;
   ornaments.updateMorph(state.morphNebula, state.morphGlobe);
 
   const starScale = Math.max(0.001, treeVis * Math.max(0, 1 - state.morphNebula * 1.25));
   topper.group.visible = starScale > 0.04;
   topper.group.scale.setScalar(starScale);
-  topper.starMesh.rotation.y = Math.sin(t * 0.55) * 0.26;
+  topper.starMesh.rotation.y = Math.sin(t * 0.55) * 0.24;
   topper.catCrown.rotation.y = Math.sin(t * 0.8) * 0.14;
-  const pulse = 2.55 + Math.sin(t * 2.1) * 0.24;
+  const pulse = 2.50 + Math.sin(t * 2.1) * 0.18;
   topper.glowSprite.scale.set(pulse, pulse, 1);
 
-  // Tune selective bloom per mode so Polaroids & Snow Globe stay RAZOR CRISP while Mode 1 jewels radiate softly!
+  // Tight restrained cinema bloom (ZERO milky haze, ZERO star/firework boxes!)
   const polaroidsActive = state.mode === 'gesture' || state.morphNebula > 0.03;
-  bloomPass.threshold = polaroidsActive ? 1.45 : state.mode === 'globe' ? 1.15 : 0.88;
+  bloomPass.threshold = polaroidsActive ? 1.45 : state.mode === 'globe' ? 1.15 : 1.05;
   bloomPass.strength = polaroidsActive
-    ? (state.focusedPolaroid >= 0 ? 0.16 : 0.22)
-    : state.mode === 'globe' ? 0.22 : (state.themeId === 'hakimi' ? 0.38 : 0.42);
+    ? (state.focusedPolaroid >= 0 ? 0.14 : 0.18)
+    : state.mode === 'globe' ? 0.20 : 0.22;
+  bloomPass.radius = 0.30;
 
-  // Polaroid animation (Mode 2)
+  // Polaroid animation (Mode 1 nestled hanging tree ornaments + Mode 2 360° Polaroid Galaxy!)
   const isGesture = state.mode === 'gesture';
-  const showCards = isGesture ? 1.0 : 0.0;
+  const isTreePolaroids = state.mode === 'nebula' && state.morphGlobe < 0.05;
+  const showCards = isGesture ? 1.0 : (isTreePolaroids ? 1.0 : 0.0);
   const focusActive = isGesture && state.focusedPolaroid >= 0;
   const isPortraitView = window.innerHeight > window.innerWidth * 1.05;
 
-  polaroidGroup.visible = isGesture || state.morphNebula > 0.05;
+  polaroidGroup.visible = isGesture || isTreePolaroids || state.morphNebula > 0.05;
   if (polaroidGroup.visible) {
     const invWorldQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -totalRot, 0));
     const focusDist = 4.6;
@@ -1007,6 +1040,7 @@ function renderFrame(dt) {
       }
 
       if (isFocused) {
+        card.visible = true;
         card.position.lerp(focusLocal, lRate);
         tmpTiltQ.setFromAxisAngle(zAxis, ud.tiltRad * 0.42);
         const focusQuat = camera.quaternion.clone().multiply(tmpTiltQ).premultiply(invWorldQ);
@@ -1017,19 +1051,34 @@ function renderFrame(dt) {
         ud.faceMat.depthWrite = true;
         ud.faceMat.color.lerp(COLOR_CARD_CRISP, lRate);
         ud.faceMat.opacity = THREE.MathUtils.lerp(ud.faceMat.opacity, 1.0, lRate);
+        ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, 0.0, lRate);
       } else {
         card.position.lerp(baseTarget, lRate);
-        tmpTiltQ.setFromAxisAngle(zAxis, ud.tiltRad);
+        const activeTilt = state.morphNebula > 0.25 ? ud.tiltRad : ud.treeTiltRad;
+        tmpTiltQ.setFromAxisAngle(zAxis, activeTilt);
         const faceCam = camera.quaternion.clone().multiply(tmpTiltQ).premultiply(invWorldQ);
         card.quaternion.slerp(faceCam, lRate);
-        const baseS = state.morphNebula > 0.2 ? (focusActive ? 0.84 : 1.08) : 0.44;
+
+        // Compute world-space Z so when hanging on the tree, ONLY crisp opaque front-facing 3-4 Polaroids show (ZERO half-ghosted side cards!)
+        tmpWorld.copy(baseTarget).applyAxisAngle(new THREE.Vector3(0, 1, 0), totalRot);
+        const frontArcVis = ud.isTreeOrnament
+          ? THREE.MathUtils.smoothstep(tmpWorld.z, 1.25, 1.58)
+          : 0.0;
+        const onTreeMode = state.morphNebula < 0.25;
+        const treeScale = isTreePolaroids ? 0.56 : 0.48;
+        const baseS = state.morphNebula > 0.2 ? (focusActive ? 0.84 : 1.08) : treeScale;
         card.scale.lerp(new THREE.Vector3(baseS, baseS, baseS), lRate);
-        card.renderOrder = 1;
-        ud.face.renderOrder = 1;
-        ud.faceMat.depthWrite = showCards > 0.5;
+
+        const targetOp = showCards * (onTreeMode
+          ? frontArcVis * 0.98 * treeVis
+          : (focusActive ? 0.86 : 1.0));
+        card.visible = targetOp > 0.03;
+        card.renderOrder = onTreeMode ? 7 : 1;
+        ud.face.renderOrder = onTreeMode ? 7 : 1;
+        ud.faceMat.depthWrite = targetOp > 0.55;
         ud.faceMat.color.lerp(focusActive ? COLOR_CARD_DIM : COLOR_CARD_CRISP, lRate);
-        const targetOp = showCards * (focusActive ? 0.86 : state.morphNebula > 0.2 ? 1.0 : 0.92);
         ud.faceMat.opacity = THREE.MathUtils.lerp(ud.faceMat.opacity, targetOp, lRate);
+        ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, onTreeMode ? targetOp * 0.78 : 0.0, lRate);
       }
     }
   } else if (focusHalo.sprite.visible) {
