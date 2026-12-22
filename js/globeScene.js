@@ -279,47 +279,62 @@ export function buildSnowGlobe(theme) {
   ringFoot.position.y = -2.82;
   group.add(ringTop, ringMid, ringFoot);
 
-  // Glowing engraved brass nameplate with cute cat emblem on front
+  // Glowing engraved brass nameplate with cute cat emblem on front (dynamically editable via ✏️ 刻名!)
   const plaqueCanvas = document.createElement('canvas');
   plaqueCanvas.width = 512;
   plaqueCanvas.height = 128;
   const pctx = plaqueCanvas.getContext('2d');
-  const pg = pctx.createLinearGradient(0, 0, 512, 128);
-  pg.addColorStop(0, '#c89b4b');
-  pg.addColorStop(0.5, '#f6de9d');
-  pg.addColorStop(1, '#b58438');
-  pctx.fillStyle = pg;
-  pctx.beginPath();
-  pctx.roundRect(8, 8, 496, 112, 22);
-  pctx.fill();
-  pctx.strokeStyle = '#6c4918';
-  pctx.lineWidth = 5;
-  pctx.stroke();
-
-  // Small engraved cat-head emblem left of lettering
-  pctx.save();
-  pctx.translate(76, 67);
-  pctx.fillStyle = '#3a220c';
-  pctx.beginPath();
-  pctx.arc(0, 2, 18, 0, Math.PI * 2);
-  pctx.fill();
-  pctx.beginPath();
-  pctx.moveTo(-15, -6);
-  pctx.lineTo(-18, -25);
-  pctx.lineTo(-3, -13);
-  pctx.moveTo(15, -6);
-  pctx.lineTo(18, -25);
-  pctx.lineTo(3, -13);
-  pctx.fill();
-  pctx.restore();
-
-  pctx.fillStyle = '#3a220c';
-  pctx.font = '700 40px "Georgia", serif';
-  pctx.textAlign = 'center';
-  pctx.fillText('HAKIMI · 2026', 284, 78);
-
   const plaqueTex = new THREE.CanvasTexture(plaqueCanvas);
   plaqueTex.colorSpace = THREE.SRGBColorSpace;
+
+  function drawPlaque(rawText) {
+    const label = String(rawText || 'HAKIMI · 2026').trim().slice(0, 22) || 'HAKIMI · 2026';
+    pctx.clearRect(0, 0, 512, 128);
+    const pg = pctx.createLinearGradient(0, 0, 512, 128);
+    pg.addColorStop(0, '#c89b4b');
+    pg.addColorStop(0.5, '#f6de9d');
+    pg.addColorStop(1, '#b58438');
+    pctx.fillStyle = pg;
+    pctx.beginPath();
+    pctx.roundRect(8, 8, 496, 112, 22);
+    pctx.fill();
+    pctx.strokeStyle = '#6c4918';
+    pctx.lineWidth = 5;
+    pctx.stroke();
+
+    // Small engraved cat-head emblem left of lettering
+    pctx.save();
+    pctx.translate(72, 67);
+    pctx.fillStyle = '#3a220c';
+    pctx.beginPath();
+    pctx.arc(0, 2, 18, 0, Math.PI * 2);
+    pctx.fill();
+    pctx.beginPath();
+    pctx.moveTo(-15, -6);
+    pctx.lineTo(-18, -25);
+    pctx.lineTo(-3, -13);
+    pctx.moveTo(15, -6);
+    pctx.lineTo(18, -25);
+    pctx.lineTo(3, -13);
+    pctx.fill();
+    pctx.restore();
+
+    // Auto-fit font size cleanly for both Chinese and Latin names
+    let fontSize = 40;
+    const maxW = 368;
+    pctx.fillStyle = '#3a220c';
+    pctx.textAlign = 'center';
+    pctx.textBaseline = 'middle';
+    while (fontSize > 22) {
+      pctx.font = `700 ${fontSize}px "Georgia", "PingFang SC", "Microsoft YaHei", serif`;
+      if (pctx.measureText(label).width <= maxW) break;
+      fontSize -= 2;
+    }
+    pctx.fillText(label, 286, 66);
+    plaqueTex.needsUpdate = true;
+  }
+
+  drawPlaque('HAKIMI · 2026');
   const plaqueMat = new THREE.MeshStandardMaterial({
     map: plaqueTex,
     roughness: 0.28,
@@ -606,5 +621,5 @@ export function buildSnowGlobe(theme) {
     lanternMat.color.set(nextTheme.globeGlow);
   }
 
-  return { group, sphere, hakimiSprite, setHakimiTexture, update, updateTheme };
+  return { group, sphere, hakimiSprite, setHakimiTexture, setPlaqueText: drawPlaque, update, updateTheme };
 }

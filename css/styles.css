@@ -527,8 +527,59 @@ dialog.glass-dialog pre {
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.85rem;
+  margin-top: 0.95rem;
+}
+
+.engrave-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.engrave-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.engrave-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: 0.02em;
+}
+
+.engrave-input {
+  width: 100%;
+  min-block-size: 40px;
+  padding: 0.5rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(4, 10, 20, 0.72);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.engrave-input::placeholder {
+  color: rgba(185, 205, 218, 0.45);
+}
+
+.engrave-input:focus {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.pill-btn.primary-btn {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 0 18px var(--accent-glow);
 }
 
 /* Portrait 3:4 & Mobile layout — keep the tree crystal clear and unobstructed */

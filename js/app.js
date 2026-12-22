@@ -229,11 +229,32 @@ const polaroidTextures = [];
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
 const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4);
-const COLOR_CARD_CRISP = new THREE.Color(0xdfd8ce); // warm attenuated tone: rich vintage ivory & vibrant Hakimi, zero white glare!
+const COLOR_CARD_CRISP = new THREE.Color(0xf0eae0); // crisp warm-ivory tone: vivid Hakimi & Polaroid frame, zero glare!
 const COLOR_CARD_DIM = new THREE.Color(0x7c746c);
 const CARD_W = 1.14;
 const CARD_H = 1.385; // exact 1024/1244 Polaroid ratio
 let customPhotoCursor = 0;
+
+// Shared soft studio drop-shadow texture behind each hanging Polaroid card
+function createPolaroidShadowTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 312;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.save();
+  ctx.shadowColor = 'rgba(2, 6, 16, 0.88)';
+  ctx.shadowBlur = 32;
+  ctx.fillStyle = 'rgba(2, 6, 16, 0.72)';
+  ctx.beginPath();
+  ctx.roundRect(38, 38, c.width - 76, c.height - 76, 14);
+  ctx.fill();
+  ctx.restore();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const polaroidShadowTex = createPolaroidShadowTexture();
 
 // Soft warm-gold radial halo sprite rendered behind the focused Polaroid card
 function createFocusHaloSprite() {
@@ -295,24 +316,23 @@ function createPolaroidCardMesh(spec, idx) {
   face.userData.polaroidIndex = idx;
   cardGroup.add(face);
 
-  // Orbit positions: 9 curated miniature hanging Polaroids evenly nestled around 360° pine boughs
-  // (at any viewing angle, exactly 3–4 crisp miniature Polaroids gleam on the front face, zero back-bleed!)
+  // 5 widely-spaced hanging Polaroid slots around 360° pine boughs ->
+  // At ANY front viewing angle (including hero rotY = 0.32), EXACTLY 2 enlarged crisp Polaroids gleam on the front face!
+  const TILT_6_DEG = THREE.MathUtils.degToRad(6);
   const HANG_SLOTS = {
-    4: { angle: 2.40, h: 0.56, tilt: -0.10 },  // upper-left front (Cover A rotY=0.32)
-    2: { angle: 1.58, h: 0.41, tilt: 0.09 },   // mid-right front (cozy blanket Hakimi!)
-    0: { angle: 2.24, h: 0.22, tilt: -0.09 },  // lower-left front (box peek Hakimi!)
-    7: { angle: 1.24, h: 0.25, tilt: 0.11 },   // lower-right front
-    8: { angle: 2.98, h: 0.38, tilt: -0.09 },  // mid-left (rotates front for Cover B rotY=0.85!)
-    10: { angle: 3.72, h: 0.50, tilt: 0.10 },  // back-left
-    1: { angle: 4.55, h: 0.28, tilt: -0.10 },  // back
-    3: { angle: 5.38, h: 0.46, tilt: 0.08 },   // back-right
-    5: { angle: 0.38, h: 0.34, tilt: -0.11 },  // far-right
+    0: { angle: 2.38, h: 0.56, tilt: -TILT_6_DEG }, // upper-left front (-6 deg, box-peek Hakimi!)
+    2: { angle: 1.36, h: 0.40, tilt: TILT_6_DEG },  // mid-right front (+6 deg, cozy blanket Hakimi!)
+    1: { angle: 3.58, h: 0.48, tilt: -TILT_6_DEG }, // rear-left (star-trophy Hakimi!)
+    7: { angle: 4.76, h: 0.38, tilt: TILT_6_DEG },  // back (lucky-wink Hakimi!)
+    8: { angle: 5.86, h: 0.52, tilt: -TILT_6_DEG }, // rear-right (crafting-joy Hakimi!)
   };
   const slot = HANG_SLOTS[idx];
   const isTreeOrnament = Boolean(slot);
   const treeAngle = slot ? slot.angle : (idx / polaroidSpecs.length) * Math.PI * 2 + 0.4;
   const treeH = slot ? slot.h : 0.18 + (idx % 4) * 0.15;
-  const treeR = treeOuterRadius(treeH) * 1.03 + 0.32;
+  // Positioned cleanly proud of outer boughs so foreground particles NEVER occlude the Polaroids!
+  const baseEnvH = Math.pow(1 - treeH, 0.82) * 2.92 + Math.pow(1 - treeH, 2.7) * 0.52;
+  const treeR = Math.max(0.55, baseEnvH * 1.12) + 0.44;
 
   const row = idx % 3; // 0: upper arc, 1: hero middle arc, 2: lower arc
   const col = Math.floor(idx / 3); // 0..3 around the ring
@@ -326,29 +346,71 @@ function createPolaroidCardMesh(spec, idx) {
   );
   const treeTiltRad = slot ? slot.tilt : tiltRad;
 
-  // Delicate warm-gold hanging border halo backing each miniature Polaroid nestled on the tree
-  const rimGeo = new THREE.PlaneGeometry(CARD_W * 1.07, CARD_H * 1.06);
+  // Soft studio drop shadow behind each hanging Polaroid so it lifts crisply off the emerald pine boughs!
+  const shadowMat = new THREE.MeshBasicMaterial({
+    map: polaroidShadowTex,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(CARD_W * 1.30, CARD_H * 1.26), shadowMat);
+  shadowMesh.position.set(0.055, -0.065, -0.025);
+  cardGroup.add(shadowMesh);
+
+  // Delicate hanging golden twine + tiny brass pin clasp anchoring the Polaroid to the pine bough above
+  const twineGroup = new THREE.Group();
+  const twineMat = new THREE.MeshBasicMaterial({
+    color: 0xffd97e,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const cordLen = 0.62;
+  const cordMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, cordLen, 6), twineMat);
+  cordMesh.position.set(0, CARD_H * 0.5 + cordLen * 0.48, -0.004);
+  cordMesh.renderOrder = 11;
+  const claspMat = new THREE.MeshBasicMaterial({
+    color: 0xffe8a6,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const claspMesh = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), claspMat);
+  claspMesh.position.set(0, CARD_H * 0.495, 0.015);
+  claspMesh.renderOrder = 13;
+  twineGroup.add(cordMesh, claspMesh);
+  cardGroup.add(twineGroup);
+
+  // Hairline warm-gold rim backing (subtle elegance without yellowing the card!)
+  const rimGeo = new THREE.PlaneGeometry(CARD_W * 1.035, CARD_H * 1.03);
   const rimMat = new THREE.MeshBasicMaterial({
-    color: 0xffd27a,
+    color: 0xffe094,
     transparent: true,
     opacity: 0,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
   const rimMesh = new THREE.Mesh(rimGeo, rimMat);
-  rimMesh.position.z = -0.006;
+  rimMesh.position.z = -0.008;
   cardGroup.add(rimMesh);
 
   cardGroup.userData = {
     idx,
     face,
     faceMat,
+    rimMesh,
     rimMat,
+    shadowMesh,
+    shadowMat,
+    twineGroup,
+    twineMat,
+    claspMat,
     spec,
     tiltRad,
     treeTiltRad,
     isTreeOrnament,
-    treePos: new THREE.Vector3(Math.cos(treeAngle) * treeR, TREE_BASE_Y + treeH * TREE_HEIGHT - 0.10, Math.sin(treeAngle) * treeR),
+    treePos: new THREE.Vector3(Math.cos(treeAngle) * treeR, TREE_BASE_Y + treeH * TREE_HEIGHT, Math.sin(treeAngle) * treeR),
     nebPos: new THREE.Vector3(Math.cos(nebAngle) * nebRadius, nebY, Math.sin(nebAngle) * nebRadius),
     phase: idx * 0.85,
   };
@@ -456,9 +518,9 @@ function updateCameraTargetForMode() {
     state.targetCamDist = isPortrait ? 14.8 : 11.0;
     state.targetCamPitch = 0.04;
   } else {
-    // Commanding cinema framing: tree + star + curved snow hill fill ~85% height with lush breathing room!
-    state.targetCamDist = isPortrait ? 15.2 : 13.6;
-    state.targetCamPitch = 0.085;
+    // Commanding cinema framing: tree + sleek top star breathe cleanly above bottom 25% Cover A zone!
+    state.targetCamDist = isPortrait ? 15.8 : 13.6;
+    state.targetCamPitch = 0.075;
   }
 }
 
@@ -479,7 +541,7 @@ function applyTheme(themeId) {
   treeCore.mat.uniforms.uColorInner.value.set(theme.coreInner || theme.needlesInner);
   treeCore.mat.uniforms.uColorMid.value.set(theme.coreMid || theme.needlesMid);
   treeCore.mat.uniforms.uColorGlow.value.set(theme.coreGlow || theme.needlesTip);
-  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 0.92 : themeId === 'champagne' ? 0.98 : 0.98;
+  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 0.94 : themeId === 'champagne' ? 1.06 : 1.18;
   ornaments.updateTheme(theme);
   topper.updateTheme(theme);
   snowLandscape.updateTheme(theme);
@@ -690,6 +752,82 @@ document.getElementById('btn-cat-ears')?.addEventListener('click', () => {
   setCatEars(!state.catEars);
   showToast(state.catEars ? '🐱 哈基米猫耳星冠已戴上！' : '已切换回经典星芒树顶', 1800);
 });
+
+// --- ✏️ 刻名 (Real UI Engraving onto Walnut Snow Globe Brass Plaque & Header Blessing!) ---
+const DEFAULT_PLAQUE = 'HAKIMI · 2026';
+const DEFAULT_SUBTITLE = '4-in-1 Interactive · 2026';
+const brandSubtitleEl = document.querySelector('.brand-subtitle');
+const engraveDialog = document.getElementById('engrave-dialog');
+const engraveForm = document.getElementById('engrave-form');
+const engraveNameInput = document.getElementById('engrave-name-input');
+const engraveGreetingInput = document.getElementById('engrave-greeting-input');
+
+let currentPlaqueName = DEFAULT_PLAQUE;
+let currentGreeting = '';
+
+function applyEngraving(name, greeting = '', silent = false) {
+  const cleanName = String(name || '').trim().slice(0, 20) || DEFAULT_PLAQUE;
+  const cleanGreeting = String(greeting || '').trim().slice(0, 28);
+  currentPlaqueName = cleanName;
+  currentGreeting = cleanGreeting;
+
+  snowGlobe.setPlaqueText(cleanName);
+  if (brandSubtitleEl) {
+    if (cleanGreeting) {
+      brandSubtitleEl.textContent = `${cleanName} · ${cleanGreeting}`;
+    } else if (cleanName !== DEFAULT_PLAQUE) {
+      brandSubtitleEl.textContent = `FOR ${cleanName} · 2026`;
+    } else {
+      brandSubtitleEl.textContent = DEFAULT_SUBTITLE;
+    }
+  }
+  try {
+    localStorage.setItem('hakimi_xmas_engrave', JSON.stringify({ name: cleanName, greeting: cleanGreeting }));
+  } catch {
+    // Ignore storage error under strict privacy / file:// contexts
+  }
+  if (!silent) {
+    showToast(`✏️ 已刻上「${cleanName}」！切到水晶球即可查看底座铜牌 ✨`, 2800);
+  }
+}
+
+function openEngraveDialog() {
+  if (!engraveDialog) return;
+  if (engraveNameInput) engraveNameInput.value = currentPlaqueName === DEFAULT_PLAQUE ? '' : currentPlaqueName;
+  if (engraveGreetingInput) engraveGreetingInput.value = currentGreeting;
+  if (typeof engraveDialog.showModal === 'function') {
+    engraveDialog.showModal();
+    engraveNameInput?.focus();
+  }
+}
+
+document.getElementById('btn-engrave')?.addEventListener('click', openEngraveDialog);
+document.getElementById('btn-globe-engrave')?.addEventListener('click', openEngraveDialog);
+document.getElementById('btn-engrave-cancel')?.addEventListener('click', () => engraveDialog?.close());
+document.getElementById('btn-engrave-reset')?.addEventListener('click', () => {
+  applyEngraving(DEFAULT_PLAQUE, '', false);
+  engraveDialog?.close();
+});
+engraveForm?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  applyEngraving(engraveNameInput?.value || DEFAULT_PLAQUE, engraveGreetingInput?.value || '', false);
+  engraveDialog?.close();
+});
+
+// Restore engraved dedication from URL (?name=...&wish=...) or localStorage
+try {
+  const params = new URLSearchParams(window.location.search);
+  const urlName = params.get('name');
+  const urlWish = params.get('wish') || '';
+  if (urlName) {
+    applyEngraving(urlName, urlWish, true);
+  } else {
+    const saved = JSON.parse(localStorage.getItem('hakimi_xmas_engrave') || 'null');
+    if (saved?.name) applyEngraving(saved.name, saved.greeting || '', true);
+  }
+} catch {
+  // Ignore invalid query/storage safely
+}
 
 document.getElementById('btn-hide-ui')?.addEventListener('click', () => setUiHidden(true));
 document.getElementById('btn-restore-ui')?.addEventListener('click', () => setUiHidden(false));
@@ -927,7 +1065,7 @@ function renderFrame(dt) {
   state.camDist = THREE.MathUtils.lerp(state.camDist, state.targetCamDist, 1 - Math.exp(-dt * 5.0));
   state.camPitch = THREE.MathUtils.lerp(state.camPitch, state.targetCamPitch, 1 - Math.exp(-dt * 5.0));
 
-  const lookY = state.mode === 'globe' ? -0.68 : state.mode === 'gesture' && state.gestureExpanded ? 0.3 : 0.45;
+  const lookY = state.mode === 'globe' ? -0.68 : state.mode === 'gesture' && state.gestureExpanded ? 0.3 : 0.32;
   camera.position.set(
     0,
     lookY + Math.sin(state.camPitch) * state.camDist,
@@ -1048,10 +1186,15 @@ function renderFrame(dt) {
         card.scale.lerp(new THREE.Vector3(focusScale, focusScale, focusScale), lRate);
         card.renderOrder = 20;
         ud.face.renderOrder = 20;
+        ud.faceMat.depthTest = false;
         ud.faceMat.depthWrite = true;
         ud.faceMat.color.lerp(COLOR_CARD_CRISP, lRate);
         ud.faceMat.opacity = THREE.MathUtils.lerp(ud.faceMat.opacity, 1.0, lRate);
         ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, 0.0, lRate);
+        ud.shadowMat.opacity = THREE.MathUtils.lerp(ud.shadowMat.opacity, 0.0, lRate);
+        ud.twineMat.opacity = THREE.MathUtils.lerp(ud.twineMat.opacity, 0.0, lRate);
+        ud.claspMat.opacity = THREE.MathUtils.lerp(ud.claspMat.opacity, 0.0, lRate);
+        ud.twineGroup.visible = false;
       } else {
         card.position.lerp(baseTarget, lRate);
         const activeTilt = state.morphNebula > 0.25 ? ud.tiltRad : ud.treeTiltRad;
@@ -1059,26 +1202,43 @@ function renderFrame(dt) {
         const faceCam = camera.quaternion.clone().multiply(tmpTiltQ).premultiply(invWorldQ);
         card.quaternion.slerp(faceCam, lRate);
 
-        // Compute world-space Z so when hanging on the tree, ONLY crisp opaque front-facing 3-4 Polaroids show (ZERO half-ghosted side cards!)
+        // Compute world-space Z so when hanging on the tree, ONLY the 2 crisp opaque front-facing Polaroids show!
         tmpWorld.copy(baseTarget).applyAxisAngle(new THREE.Vector3(0, 1, 0), totalRot);
         const frontArcVis = ud.isTreeOrnament
-          ? THREE.MathUtils.smoothstep(tmpWorld.z, 1.25, 1.58)
+          ? THREE.MathUtils.smoothstep(tmpWorld.z, 1.05, 1.48)
           : 0.0;
         const onTreeMode = state.morphNebula < 0.25;
-        const treeScale = isTreePolaroids ? 0.56 : 0.48;
+        // 1.8x larger hanging Polaroids (0.98 vs old 0.56!) so they pop unmistakably even at 225px thumbnail scale!
+        const treeScale = isTreePolaroids ? 0.98 : 0.72;
         const baseS = state.morphNebula > 0.2 ? (focusActive ? 0.84 : 1.08) : treeScale;
         card.scale.lerp(new THREE.Vector3(baseS, baseS, baseS), lRate);
 
         const targetOp = showCards * (onTreeMode
-          ? frontArcVis * 0.98 * treeVis
+          ? frontArcVis * 1.0 * treeVis
           : (focusActive ? 0.86 : 1.0));
         card.visible = targetOp > 0.03;
-        card.renderOrder = onTreeMode ? 7 : 1;
-        ud.face.renderOrder = onTreeMode ? 7 : 1;
-        ud.faceMat.depthWrite = targetOp > 0.55;
+
+        // ZERO foreground particle occlusion on the 2 front-hanging Polaroids!
+        const frontPinned = onTreeMode && frontArcVis > 0.80;
+        card.renderOrder = onTreeMode ? 12 : 1;
+        ud.shadowMesh.renderOrder = onTreeMode ? 10 : 0;
+        ud.rimMesh.renderOrder = onTreeMode ? 11 : 0;
+        ud.twineGroup.renderOrder = onTreeMode ? 11 : 0;
+        ud.face.renderOrder = onTreeMode ? 12 : 1;
+        ud.faceMat.depthTest = !frontPinned;
+        ud.shadowMat.depthTest = !frontPinned;
+        ud.rimMat.depthTest = !frontPinned;
+        ud.twineMat.depthTest = !frontPinned;
+        ud.claspMat.depthTest = !frontPinned;
+        ud.faceMat.depthWrite = !frontPinned && targetOp > 0.55;
         ud.faceMat.color.lerp(focusActive ? COLOR_CARD_DIM : COLOR_CARD_CRISP, lRate);
         ud.faceMat.opacity = THREE.MathUtils.lerp(ud.faceMat.opacity, targetOp, lRate);
-        ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, onTreeMode ? targetOp * 0.78 : 0.0, lRate);
+        ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, onTreeMode ? targetOp * 0.42 : 0.0, lRate);
+        ud.shadowMat.opacity = THREE.MathUtils.lerp(ud.shadowMat.opacity, onTreeMode ? targetOp * 0.92 : 0.0, lRate);
+        const twineOp = onTreeMode ? targetOp * 0.92 : 0.0;
+        ud.twineMat.opacity = THREE.MathUtils.lerp(ud.twineMat.opacity, twineOp, lRate);
+        ud.claspMat.opacity = THREE.MathUtils.lerp(ud.claspMat.opacity, twineOp, lRate);
+        ud.twineGroup.visible = ud.twineMat.opacity > 0.03;
       }
     }
   } else if (focusHalo.sprite.visible) {
@@ -1156,6 +1316,7 @@ window.__HAKIMI_TREE__ = {
     state.camDist = state.targetCamDist;
   },
   setFocusedPolaroid(idx) { setFocusedPolaroid(idx); },
+  setEngraving(name, greeting = '') { applyEngraving(name, greeting, true); },
   setRotation(rad) { state.rotY = rad; state.userRotOffset = 0; state.userRotVel = 0; },
   setPaused(p) { state.paused = Boolean(p); },
   advance(seconds, steps = 10) {

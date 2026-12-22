@@ -73,6 +73,17 @@
 
           <button
             type="button"
+            id="btn-engrave"
+            class="pill-btn"
+            aria-label="刻上 TA 的专属名字"
+            title="刻上 TA 的名字与祝福"
+          >
+            <span aria-hidden="true">✏️</span>
+            <span class="btn-label">刻名</span>
+          </button>
+
+          <button
+            type="button"
             id="btn-cat-ears"
             class="pill-btn"
             aria-pressed="false"
@@ -141,9 +152,10 @@
 
         <!-- Contextual sub-controls for Mode 4 (Snow Globe & Music Box) -->
         <div id="globe-controls" class="sub-bar" hidden role="group" aria-label="水晶球操作">
+          <button type="button" id="btn-globe-engrave" class="pill-btn">✏️ 刻名底座</button>
           <button type="button" id="btn-shake-globe" class="pill-btn">❄️ 摇一摇起雪</button>
           <button type="button" id="btn-next-song" class="pill-btn">🎶 切换八音盒曲目</button>
-          <span class="sub-hint">拖动或点击玻璃球可让雪花旋舞</span>
+          <span class="sub-hint">点「✏️ 刻名」3 秒刻上 TA 的专属名字，拖动玻璃球可让雪花旋舞</span>
         </div>
 
         <!-- Primary 4-in-1 Mode Switcher Toolbar -->
@@ -198,6 +210,41 @@ npx serve .   （或 python -m http.server 8000）</pre>
       <pre id="ascii-preview-text"></pre>
       <form method="dialog" class="dialog-actions">
         <button type="submit" class="pill-btn" autofocus>关闭</button>
+      </form>
+    </dialog>
+
+    <!-- Engrave recipient name & holiday blessing onto Snow Globe brass plaque & header -->
+    <dialog id="engrave-dialog" class="glass-dialog" closedby="any" aria-labelledby="engrave-dlg-title">
+      <h2 id="engrave-dlg-title">✏️ 刻上 TA 的专属名字</h2>
+      <p>3 秒刻进胡桃木水晶球底座铜牌与页面专属祝福，无需改任何代码（仅保存在你的浏览器本地）。</p>
+      <form id="engrave-form" class="engrave-form">
+        <label class="engrave-field">
+          <span class="engrave-label">铜牌刻字（TA 的名字或纪念日）</span>
+          <input
+            type="text"
+            id="engrave-name-input"
+            class="engrave-input"
+            maxlength="20"
+            placeholder="例如：FOR XIAOMING · 2026"
+            autocomplete="off"
+          />
+        </label>
+        <label class="engrave-field">
+          <span class="engrave-label">页面专属祝福（选填）</span>
+          <input
+            type="text"
+            id="engrave-greeting-input"
+            class="engrave-input"
+            maxlength="28"
+            placeholder="例如：冬夜平安 · 圣诞快乐"
+            autocomplete="off"
+          />
+        </label>
+        <div class="dialog-actions">
+          <button type="button" id="btn-engrave-reset" class="pill-btn">恢复默认</button>
+          <button type="button" id="btn-engrave-cancel" class="pill-btn">取消</button>
+          <button type="submit" class="pill-btn primary-btn">✨ 立即刻上</button>
+        </div>
       </form>
     </dialog>
 

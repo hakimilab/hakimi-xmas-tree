@@ -15,14 +15,14 @@ const CARD_SPECS = [
     title: 'GIFT BOX HAKIMI',
     caption: '拆箱啦！圣诞猫猫报到',
     sub: 'DEC 24 · 2026',
-    bgTop: '#31131e',
-    bgBottom: '#592033',
-    glowColor: 'rgba(255, 206, 148, 0.36)',
-    bokehColor: '#ffd48a',
-    snowHillTop: 'rgba(248, 224, 218, 0.24)',
-    snowHillBot: 'rgba(222, 186, 182, 0.34)',
-    starColor: '#ffe09a',
-    washiColor: 'rgba(196, 94, 114, 0.78)',
+    bgTop: '#1f0b18',
+    bgBottom: '#42152e',
+    glowColor: 'rgba(255, 212, 154, 0.46)',
+    bokehColor: '#ffd98e',
+    snowHillTop: 'rgba(248, 224, 218, 0.22)',
+    snowHillBot: 'rgba(222, 186, 182, 0.32)',
+    starColor: '#ffe59c',
+    washiColor: 'rgba(206, 86, 108, 0.85)',
     washiPattern: 'dots',
     washiAngle: -6,
     tiltDeg: -3.2,
@@ -33,14 +33,14 @@ const CARD_SPECS = [
     title: 'STAR AWARD',
     caption: '今年的满分星星送给你',
     sub: 'DEC 25 · 2026',
-    bgTop: '#0f2b26',
-    bgBottom: '#1d4d42',
-    glowColor: 'rgba(255, 220, 138, 0.38)',
-    bokehColor: '#ffda82',
+    bgTop: '#0b2220',
+    bgBottom: '#16453c',
+    glowColor: 'rgba(255, 224, 142, 0.46)',
+    bokehColor: '#ffde88',
     snowHillTop: 'rgba(216, 240, 232, 0.22)',
     snowHillBot: 'rgba(176, 214, 204, 0.32)',
-    starColor: '#ffe39c',
-    washiColor: 'rgba(202, 152, 74, 0.80)',
+    starColor: '#ffe7a2',
+    washiColor: 'rgba(214, 158, 72, 0.86)',
     washiPattern: 'stripes',
     washiAngle: 5,
     tiltDeg: 2.8,
@@ -51,14 +51,14 @@ const CARD_SPECS = [
     title: 'COZY WINTER NAP',
     caption: '降温啦，钻进暖暖小被窝',
     sub: 'WINTER TALE',
-    bgTop: '#11213a',
-    bgBottom: '#1f3c63',
-    glowColor: 'rgba(184, 218, 255, 0.36)',
-    bokehColor: '#ffdca0',
-    snowHillTop: 'rgba(212, 232, 252, 0.24)',
-    snowHillBot: 'rgba(174, 204, 236, 0.34)',
-    starColor: '#ffe5a8',
-    washiColor: 'rgba(84, 150, 168, 0.78)',
+    bgTop: '#0a1630',
+    bgBottom: '#16305c',
+    glowColor: 'rgba(196, 226, 255, 0.44)',
+    bokehColor: '#ffe0a4',
+    snowHillTop: 'rgba(212, 232, 252, 0.22)',
+    snowHillBot: 'rgba(174, 204, 236, 0.32)',
+    starColor: '#ffe7ac',
+    washiColor: 'rgba(84, 158, 178, 0.84)',
     washiPattern: 'dots',
     washiAngle: -5.5,
     tiltDeg: -2.4,
@@ -494,18 +494,18 @@ export function createPolaroidCanvas(spec, idx, customImage = null, options = {}
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, width, height);
 
-  // Rich vintage warm-ivory Polaroid card paper (#E5DAC8 -> #D6C8B2, zero glaring white!)
+  // Crisp warm-ivory Polaroid card paper (#F5EFE2 -> #E6DAC4 — clean iconic contrast against dark emerald pine!)
   const paper = ctx.createLinearGradient(0, 0, width * 0.45, height);
-  paper.addColorStop(0, '#e5dac8');
-  paper.addColorStop(1, '#d6c8b2');
+  paper.addColorStop(0, '#f5efe2');
+  paper.addColorStop(1, '#e6dac4');
   ctx.fillStyle = paper;
   ctx.beginPath();
   ctx.roundRect(0, 0, width, height, 26);
   ctx.fill();
 
   // Subtle paper rim hairline
-  ctx.strokeStyle = 'rgba(116, 94, 72, 0.28)';
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(116, 94, 72, 0.30)';
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.roundRect(2, 2, width - 4, height - 4, 24);
   ctx.stroke();
@@ -535,13 +535,13 @@ export function createPolaroidCanvas(spec, idx, customImage = null, options = {}
     if (stickerImg) {
       const iw = stickerImg.naturalWidth || stickerImg.width || 1;
       const ih = stickerImg.naturalHeight || stickerImg.height || 1;
-      const maxW = imgW * 0.79;
-      const maxH = imgH * 0.79;
+      const maxW = imgW * 0.86;
+      const maxH = imgH * 0.86;
       const scale = Math.min(maxW / iw, maxH / ih);
       const dw = iw * scale;
       const dh = ih * scale;
       const dx = marginX + (imgW - dw) / 2;
-      const dy = marginTop + (imgH - dh) * 0.56;
+      const dy = marginTop + (imgH - dh) * 0.54;
 
       // Grounding soft dark contact shadow under Hakimi
       ctx.save();

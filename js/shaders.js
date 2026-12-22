@@ -1,10 +1,10 @@
 /**
- * Custom GLSL shaders for Hakimi Xmas Tree v2.1 Cinema Masterpiece.
- * Surgical visual calibrations:
- * - Deep 3D per-bough shadow/ambient-occlusion contrast (eliminates flat green/pink powder cone!)
- * - Deep twilight midnight-blue snow slope (capped <= 0.27 linear + 0.65 grounded tree shadow -> ZERO whiteout!)
- * - Restrained fairy-light boost (0.95) + crisp warm-gold 3D front-lit spiral garland
- * - Self-luminous zero-box fireworks (vColor < 0.90, feathered strictly to 0.0 at dist = 0.46)
+ * Custom GLSL shaders for Hakimi Xmas Tree v2.2 Cinema Masterpiece.
+ * Upgrades:
+ * - Sculptural pine-tier negative space & deep velvet recessed bough shadow
+ * - Bright continuous 3D warm-gold spiral light ribbon readable even at 225px thumbnail
+ * - 1.6x brighter champagne-gold distant fireworks with long trails & ZERO square bloom blocks
+ * - Deep midnight obsidian-navy floor (#040814 -> #091326) with crisp warm-gold candlelight glints
  */
 
 export const FOLIAGE_VERTEX = /* glsl */ `
@@ -44,12 +44,12 @@ export const FOLIAGE_VERTEX = /* glsl */ `
     vec4 mvPosition = modelViewMatrix * vec4(morphed, 1.0);
     float dist = max(1.5, -mvPosition.z);
 
-    // Sculptural 3D cylindrical directional shading + strong internal bough occlusion!
+    // Sculptural 3D cylindrical directional shading + deep velvet tier negative space!
     vec3 worldNorm = normalize(normalMatrix * normalize(vec3(treePos.x, 0.48, treePos.z) + vec3(0.0001)));
     float keyLit = clamp(dot(worldNorm, normalize(vec3(-0.34, 0.56, 0.76))) * 0.5 + 0.5, 0.0, 1.0);
-    // Deep velvet shadow on right/rear recesses & inner tiers vs luminous outer front boughs
-    float depthShadow = mix(0.36, 1.12, pow(keyLit, 1.25));
-    float boughAO = mix(0.42, 1.16, aShade);
+    // Dramatic velvet shadow in inner recesses & under-boughs vs crisp sunlit outer drooping pine tips
+    float depthShadow = mix(0.24, 1.18, pow(keyLit, 1.35));
+    float boughAO = mix(0.22, 1.24, pow(aShade, 1.15));
     float shimmer = 0.95 + 0.10 * sin(t * 1.5 + aPhase * 22.0 + treePos.y * 0.9);
 
     vec3 col = aColor * depthShadow * boughAO * shimmer * uBrightnessBoost;
@@ -59,7 +59,7 @@ export const FOLIAGE_VERTEX = /* glsl */ `
     if (uMorphNebula > 0.08 && fract(aPhase * 23.7) > 0.22) {
       nebThin = 1.0 - smoothstep(0.08, 0.72, uMorphNebula);
     }
-    float alpha = mix(0.95, 0.42, uMorphNebula) * vis * nebThin;
+    float alpha = mix(mix(0.76, 0.96, aShade), 0.42, uMorphNebula) * vis * nebThin;
 
     float ptSize = aSize * uPixelRatio * uSizeScale * (186.0 / dist);
     gl_PointSize = clamp(ptSize, 0.0, 32.0 * uPixelRatio);
@@ -165,13 +165,13 @@ export const PARTICLE_VERTEX = /* glsl */ `
       float treeDepth = mix(0.26, 1.0, frontFace);
       alpha = mix(0.92 * treeDepth, 0.72, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
     } else if (aKind < 1.95) {
-      // Kind 1.8: Dedicated 3D Warm-Gold Spiral Light Garland (bright on front wrap, gently dimmed behind!)
-      float flow = 0.72 + 0.28 * sin(treePos.y * 2.8 - t * 2.4 + aPhase * 12.0);
-      float spark = pow(max(0.0, sin(t * 2.8 + aPhase * 42.0)), 3.0);
-      kindSize *= (1.02 + 0.30 * spark);
-      col *= (1.05 + spark * 0.55) * flow;
-      float wrapDepth = mix(0.14, 1.0, smoothstep(-0.15, 0.45, viewNorm.z));
-      alpha = mix(0.95 * wrapDepth, 0.60, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
+      // Kind 1.8: Warm 24k-Gold 3D Spiral Light Garland Beads (crisp & warm, never stark white!)
+      float flow = 0.84 + 0.16 * sin(treePos.y * 2.4 - t * 2.2 + aPhase * 10.0);
+      float spark = pow(max(0.0, sin(t * 2.6 + aPhase * 38.0)), 2.6);
+      kindSize *= (1.12 + 0.32 * spark);
+      col *= (1.06 + spark * 0.42) * flow;
+      float wrapDepth = mix(0.16, 1.0, smoothstep(-0.28, 0.42, viewNorm.z));
+      alpha = mix(0.94 * wrapDepth, 0.62, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
     } else if (aKind < 2.5) {
       // Kind 2: Subtle atmospheric stardust (trimmed so night sky stays crisp & dark!)
       kindSize *= (0.88 + 0.22 * twinkle);
@@ -312,9 +312,9 @@ export const SNOW_FRAGMENT = /* glsl */ `
 `;
 
 /**
- * Self-Luminous Distant Night-Sky Fireworks:
- * - Strictly capped below bloom threshold (vColor <= 0.92!) -> ZERO gray 16x16 bloom mip boxes!
- * - Feathered cleanly to 0.0 alpha strictly inside dist <= 0.46!
+ * Luminous Distant Night-Sky Fireworks (1.6x brighter champagne-gold trails, ZERO square bloom blocks!):
+ * - Strictly capped <= 0.99 (< bloomPass threshold 1.05!) -> ZERO gray 16x16 mip squares!
+ * - Longer denser champagne-gold radial streaks + crisp glowing tips clearly visible at 225px!
  */
 export const FIREWORK_VERTEX = /* glsl */ `
   attribute vec3 aOrigin;
@@ -333,31 +333,32 @@ export const FIREWORK_VERTEX = /* glsl */ `
   varying float vAlpha;
 
   void main() {
-    float cycle = fract(uTime * 0.18 + aCycleOffset);
-    float headT = clamp(cycle / 0.86, 0.0, 1.0);
-    float trailLag = aTrailFrac * 0.26;
+    float cycle = fract(uTime * 0.16 + aCycleOffset);
+    float headT = clamp(cycle / 0.88, 0.0, 1.0);
+    float trailLag = aTrailFrac * 0.34;
     float t = clamp(headT - trailLag, 0.0, 1.0);
-    float expand = 1.0 - pow(1.0 - t, 2.45);
+    float expand = 1.0 - pow(1.0 - t, 2.35);
 
     vec3 p = aOrigin + aDir * (expand * aRadius);
-    p.y -= t * t * (0.28 * aRadius);
+    p.y -= t * t * (0.26 * aRadius);
 
     vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
     float dist = max(4.0, -mvPos.z);
 
-    float birth = smoothstep(0.02, 0.14, headT);
-    float fadeOut = 1.0 - smoothstep(0.58, 0.98, cycle);
-    float trailFade = pow(1.0 - aTrailFrac, 1.35);
-    float shimmer = 0.80 + 0.20 * sin(uTime * 10.5 + aSeed * 50.0);
+    float birth = smoothstep(0.02, 0.12, headT);
+    float fadeOut = 1.0 - smoothstep(0.64, 0.98, cycle);
+    float trailFade = pow(1.0 - aTrailFrac, 1.05);
+    float shimmer = 0.86 + 0.14 * sin(uTime * 10.0 + aSeed * 46.0);
 
-    float isHead = 1.0 - smoothstep(0.0, 0.20, aTrailFrac);
-    float pt = (isHead * 0.30 + (1.0 - aTrailFrac) * 0.12 + 0.04) * uPixelRatio * (270.0 / dist);
-    gl_PointSize = clamp(pt, 1.2 * uPixelRatio, 18.0 * uPixelRatio);
+    float isHead = 1.0 - smoothstep(0.0, 0.24, aTrailFrac);
+    float pt = (isHead * 0.46 + (1.0 - aTrailFrac) * 0.21 + 0.07) * uPixelRatio * (290.0 / dist);
+    gl_PointSize = clamp(pt, 1.8 * uPixelRatio, 22.0 * uPixelRatio);
     gl_Position = projectionMatrix * mvPos;
 
-    // Strictly capped < 0.92 so UnrealBloomPass NEVER creates single-pixel mip squares around firework tips!
-    vColor = min(vec3(0.92), mix(aColor, vec3(1.0, 0.98, 0.92), isHead * 0.45) * (0.74 + isHead * 0.20));
-    vAlpha = birth * fadeOut * trailFade * shimmer * uOpacity;
+    // 1.6x brighter champagne-gold trails while staying strictly <= 0.99 (< bloom threshold 1.05) -> ZERO square artifacts!
+    vec3 warmHead = mix(aColor, vec3(1.0, 0.97, 0.84), isHead * 0.56);
+    vColor = min(vec3(0.99), warmHead * (0.94 + isHead * 0.28));
+    vAlpha = clamp(birth * fadeOut * trailFade * shimmer * 1.38 * uOpacity, 0.0, 1.0);
   }
 `;
 
@@ -373,17 +374,17 @@ export const FIREWORK_FRAGMENT = /* glsl */ `
     if (d > 0.46) discard;
     float r = d / 0.46;
 
-    float mask = pow(max(0.0001, 1.0 - smoothstep(0.06, 0.96, r)), 1.75);
-    float core = exp(-r * r * 8.0);
-    float halo = exp(-r * r * 2.5) * 0.58;
-    gl_FragColor = vec4(vColor, clamp((core + halo) * mask * vAlpha, 0.0, 0.92));
+    float mask = pow(max(0.0001, 1.0 - smoothstep(0.06, 0.96, r)), 1.65);
+    float core = exp(-r * r * 6.4);
+    float halo = exp(-r * r * 2.1) * 0.72;
+    gl_FragColor = vec4(vColor, clamp((core * 1.25 + halo) * mask * vAlpha, 0.0, 1.0));
   }
 `;
 
 /**
- * Deep Twilight Moonlit Winter Snow Slope:
- * - Capped at 0.26 linear luminance (rich dark alpine twilight snow — ZERO #DEDEDE white plate!)
- * - Deep grounded tree contact shadow (0.65) + warm localized golden bounce light right underneath!
+ * Deep Midnight Obsidian-Navy Floor (#040814 -> #091326):
+ * - Eliminates muddy blue-grey/purple snow haze completely!
+ * - Crisp warm-gold candlelight reflection glints tucked right underneath the tree!
  */
 export const SNOW_SLOPE_VERTEX = /* glsl */ `
   varying vec3 vWorldPos;
@@ -421,55 +422,52 @@ export const SNOW_SLOPE_FRAGMENT = /* glsl */ `
     if (uOpacity <= 0.005) discard;
 
     vec3 N = normalize(vNormalWorld);
-    vec3 moonDir = normalize(vec3(-0.26, 0.80, 0.54));
+    vec3 moonDir = normalize(vec3(-0.22, 0.85, 0.48));
     float ndl = clamp(dot(N, moonDir) * 0.5 + 0.5, 0.0, 1.0);
 
     float distCenter = length(vWorldPos.xz);
 
-    // Rich dark moonlit twilight snowfield (scales cleanly in 0.04..0.24 linear!)
-    float driftWave = sin(vWorldPos.x * 0.45 + vWorldPos.z * 0.35) * 0.5 + 0.5;
-    float frontLift = smoothstep(-2.0, 7.5, vWorldPos.z);
-    vec3 snowCol = mix(uSnowShadow, uSnowBase, smoothstep(0.18, 0.82, ndl * 0.72 + frontLift * 0.28));
-    snowCol = mix(snowCol, uSnowHighlight, smoothstep(0.50, 0.96, ndl * 0.65 + frontLift * 0.30 + driftWave * 0.16) * 0.52);
+    // Velvet midnight obsidian-navy floor (#040814 -> #091326) — ZERO brown/grey fog!
+    float frontLift = smoothstep(-3.0, 8.0, vWorldPos.z);
+    vec3 floorCol = mix(uSnowShadow, uSnowBase, smoothstep(0.15, 0.88, ndl * 0.55 + frontLift * 0.45));
+    floorCol = mix(floorCol, uSnowHighlight, smoothstep(0.55, 0.98, ndl * 0.55 + frontLift * 0.40) * 0.38);
 
-    // Deep grounded contact shadow (0.65 strength!) tucked firmly under the overhanging pine skirt
-    float treeShadow = 1.0 - exp(-distCenter * distCenter * 0.22) * 0.65;
-    snowCol *= treeShadow;
+    // Subtle grounded contact shadow tucked directly beneath the trunk core
+    float treeShadow = 1.0 - exp(-distCenter * distCenter * 0.42) * 0.45;
+    floorCol *= treeShadow;
 
-    // Warm localized golden/rose candlelight ring spilling right around the base skirt!
-    float ringBounce = exp(-pow(distCenter - 2.35, 2.0) * 0.24) * 0.14 + exp(-distCenter * distCenter * 0.12) * 0.10;
-    snowCol += uBounce * ringBounce;
-    snowCol += uBounceAccent * exp(-distCenter * distCenter * 0.16) * 0.06;
+    // Restrained warm-gold candlelight reflection strictly tucked under the emerald skirt (NEVER turns floor brown!)
+    float warmPool = exp(-pow(distCenter - 1.65, 2.0) * 0.58) * 0.032 + exp(-distCenter * distCenter * 0.34) * 0.022;
+    floorCol += uBounce * warmPool;
+    floorCol += uBounceAccent * exp(-distCenter * distCenter * 0.28) * 0.024;
 
-    // Subtle crisp snow-crystal glints
-    vec2 cellCoord = vWorldPos.xz * 4.8;
+    // Crisp pinpoint warm-gold candlelight glints directly under the tree!
+    vec2 cellCoord = vWorldPos.xz * 6.2;
     vec2 cell = floor(cellCoord);
     vec2 local = fract(cellCoord) - 0.5;
     float h = hash21(cell);
     vec2 jit = (vec2(hash21(cell + 3.1), hash21(cell + 8.7)) - 0.5) * 0.55;
     float d = length(local - jit);
-    float glint = step(0.935, h) * exp(-d * d * 64.0);
-    float blink = 0.35 + 0.65 * (sin(uTime * 2.5 + h * 62.0) * 0.5 + 0.5);
-    float glintFade = exp(-distCenter * 0.095);
-    snowCol += mix(vec3(0.85, 0.92, 1.0), uBounce, 0.45) * glint * blink * glintFade * 0.34;
+    float glint = step(0.922, h) * exp(-d * d * 76.0);
+    float blink = 0.42 + 0.58 * (sin(uTime * 2.4 + h * 62.0) * 0.5 + 0.5);
+    float glintFade = exp(-distCenter * 0.28);
+    floorCol += mix(uBounce, vec3(1.0, 0.94, 0.72), 0.40) * glint * blink * glintFade * 0.65;
 
-    // Silky twilight horizon blend into dark night sky
-    float backFog = smoothstep(2.2, 12.5, -vWorldPos.z);
-    float sideFog = smoothstep(9.5, 22.0, abs(vWorldPos.x));
-    float fogAmt = clamp(max(backFog * 0.88, sideFog * 0.78), 0.0, 1.0);
-    snowCol = mix(snowCol, uHorizonSky, fogAmt * 0.92);
+    // Seamless blend into deep obsidian midnight sky at edges and horizon
+    float backFog = smoothstep(1.4, 9.5, -vWorldPos.z);
+    float sideFog = smoothstep(7.0, 16.5, abs(vWorldPos.x));
+    float fogAmt = clamp(max(backFog * 0.94, sideFog * 0.88), 0.0, 1.0);
+    floorCol = mix(floorCol, uHorizonSky, fogAmt * 0.96);
 
-    float crestFade = 1.0 - smoothstep(5.5, 12.5, -vWorldPos.z);
-    float radFade = 1.0 - smoothstep(15.5, 23.0, distCenter);
+    float crestFade = 1.0 - smoothstep(4.2, 10.0, -vWorldPos.z);
+    float radFade = 1.0 - smoothstep(12.5, 19.5, distCenter);
 
-    // Strict peak luminance cap (0.27 linear = deep romantic twilight blue snow, NEVER #DEDEDE!)
-    snowCol = min(snowCol, vec3(0.27));
-    gl_FragColor = vec4(snowCol, clamp(crestFade * radFade, 0.0, 1.0) * uOpacity);
+    gl_FragColor = vec4(floorCol, clamp(crestFade * radFade, 0.0, 1.0) * uOpacity);
   }
 `;
 
 /**
- * Silky 3D Warm-Gold Spiral Ribbon wrapping gracefully around the tree (front-lit, back-dimmed for 3D depth!)
+ * Bright Continuous Warm-Gold 3D Spiral Light Ribbon (clearly draws tree silhouette even at 225px!)
  */
 export const RIBBON_VERTEX = /* glsl */ `
   varying vec2 vUv;
@@ -494,22 +492,25 @@ export const RIBBON_FRAGMENT = /* glsl */ `
   varying vec3 vViewPos;
 
   void main() {
-    float ends = smoothstep(0.0, 0.12, vUv.x) * (1.0 - smoothstep(0.86, 1.0, vUv.x));
-    float edge = 1.0 - abs(vUv.y - 0.5) * 2.0;
-    edge = pow(max(0.0, edge), 2.1);
+    // Silky continuous 24k warm-gold wire + golden aura (wraps smoothly around tree edges with ZERO blunt cutoffs!)
+    float ends = smoothstep(0.0, 0.08, vUv.x) * (1.0 - smoothstep(0.90, 1.0, vUv.x));
+    float distCenter = abs(vUv.y - 0.5) * 2.0;
+    float coreWire = exp(-distCenter * distCenter * 12.0);
+    float softHalo = pow(max(0.0, 1.0 - distCenter), 1.85);
 
-    // Front hemisphere shines warmly; back wrap dims softly so the 3D cylindrical coil reads immediately!
     vec3 N = normalize(vNormalView);
     vec3 V = normalize(vViewPos);
     float ndv = dot(N, V);
-    float frontMask = smoothstep(-0.22, 0.35, ndv);
-    float grazingDamp = mix(0.22, 1.0, smoothstep(0.04, 0.42, abs(ndv)));
+    float frontMask = smoothstep(-0.42, 0.42, ndv);
+    float edgeSoft = smoothstep(0.02, 0.28, abs(ndv));
 
-    float flow = sin(vUv.x * 28.0 - uTime * 1.9) * 0.5 + 0.5;
-    float sparkle = pow(max(0.0, sin(vUv.x * 74.0 - uTime * 3.0)), 10.0) * frontMask;
+    float flow = 0.84 + 0.16 * sin(vUv.x * 22.0 - uTime * 1.8);
+    float sparkle = pow(max(0.0, sin(vUv.x * 68.0 - uTime * 2.8)), 7.0) * frontMask;
 
-    vec3 col = mix(uColorA, uColorB, 0.26 + 0.45 * flow) + uColorB * sparkle * 0.42;
-    float alpha = ends * edge * grazingDamp * (0.12 + 0.88 * frontMask) * (0.48 + 0.52 * flow) * uOpacity;
+    // Rich 24k gold sheen (warm amber -> champagne gold core, NOT blown-out white!)
+    vec3 col = mix(uColorA, uColorB, 0.22 + 0.50 * coreWire) * (0.96 + 0.18 * coreWire) + uColorB * sparkle * 0.36;
+    float shape = clamp(coreWire * 0.84 + softHalo * 0.46, 0.0, 1.0);
+    float alpha = ends * shape * (0.20 + 0.80 * frontMask) * (0.35 + 0.65 * edgeSoft) * flow * uOpacity;
     gl_FragColor = vec4(col, alpha);
   }
 `;

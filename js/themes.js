@@ -1,7 +1,8 @@
 /**
- * Curated cinema-grade winter palettes for Hakimi Xmas Tree v2.1.
- * Strictly calibrated for deep velvet night contrast, grounded twilight snow (NEVER washed-out white),
- * deep 3D bough-shadow contrast, and non-bleached jewel fairy lights & Polaroid ornaments.
+ * Curated cinema-grade winter palettes for Hakimi Xmas Tree v2.2.
+ * Calibrated for deep midnight obsidian-navy ground (#040814 -> #091326, ZERO muddy grey haze),
+ * sculpted emerald pine-tier negative space, bright continuous warm-gold spiral ribbon,
+ * and luminous champagne-gold fireworks.
  */
 export const THEMES = {
   emerald: {
@@ -9,49 +10,49 @@ export const THEMES = {
     label: '烟花祖母绿夜',
     labelEn: 'Emerald Fireworks',
     swatch: 'linear-gradient(135deg, #0a4d34 0%, #1da86a 45%, #ffd56b 100%)',
-    // Deep sapphire-midnight starry night sky (high cinema contrast)
-    bgTop: '#01040c',
-    bgMid: '#040e20',
-    bgHorizon: '#0b1e38',
-    auroraA: '#138262',
-    auroraB: '#2f65a8',
-    // Deep twilight midnight-blue alpine snowfield (peak capped <= 0.26 linear — NEVER whiteout plate!)
-    snowBase: '#27446b',
-    snowHighlight: '#476d99',
-    snowShadow: '#091529',
-    snowBounce: '#f5b84c',
-    snowBounceAccent: '#18885a',
+    // Deep sapphire-obsidian starry night sky (ultra-clean velvet contrast)
+    bgTop: '#01030a',
+    bgMid: '#030816',
+    bgHorizon: '#060e20',
+    auroraA: '#0f6a52',
+    auroraB: '#1d4882',
+    // Deep midnight obsidian-navy reflective winter floor (#040814 -> #091326, ZERO brown/grey fog!)
+    snowBase: '#040814',
+    snowHighlight: '#091326',
+    snowShadow: '#02040a',
+    snowBounce: '#ffbe48',
+    snowBounceAccent: '#0d5e3d',
     // Mode 4 Snow Globe mirror floor
     floorGlow: '#6b4f24',
     floorAccent: '#f6d892',
     globeFloorGlow: '#1b4a8c',
     globeFloorAccent: '#ffd888',
-    // Deep 3D sculpted pine: velvet dark forest under-boughs -> jewel emerald -> crisp sunlit tips
+    // Sculpted 3D emerald pine: velvet dark recesses -> rich jewel emerald -> crisp sunlit tips
     coreInner: '#010a06',
-    coreMid: '#031810',
-    coreGlow: '#0a3321',
-    needlesInner: '#02170e',
-    needlesMid: '#0a5233',
-    needlesTip: '#24a86b',
-    frostTint: '#8ce6bc',
+    coreMid: '#031a10',
+    coreGlow: '#093823',
+    needlesInner: '#021a0f',
+    needlesMid: '#0c683f',
+    needlesTip: '#28c980',
+    frostTint: '#9ef5ce',
     // Rich warm 24k gold + deep ruby crimson + warm ivory + sapphire diamond micro-bulbs
-    garlandWarm: '#ffc848',
-    garlandIce: '#ffefc2',
-    garlandAccent: '#f22238',
-    garlandBonus: '#52c8ff',
-    // Warm-gold 3D spiral light garland
-    ribbonA: '#ffbe42',
-    ribbonB: '#fff0b8',
-    // Refined glowing star topper & cat-ear crown
-    starCore: '#fff6d6',
-    starHalo: '#ffb842',
+    garlandWarm: '#ffc842',
+    garlandIce: '#fff1c4',
+    garlandAccent: '#f5243b',
+    garlandBonus: '#5cd0ff',
+    // Rich luminous 24k warm-gold 3D spiral light ribbon (golden, never stark white!)
+    ribbonA: '#ffaa24',
+    ribbonB: '#ffe99c',
+    // Sleek warm-gold starlight topper & cat-ear crown
+    starCore: '#fff9e0',
+    starHalo: '#ffc04a',
     catAccent: '#ffbadb',
-    // Crisp self-luminous distant fireworks (cleanly below bloom mip-box spike!)
-    fwPrimary: '#ffd872',
-    fwSecondary: '#ffb8cc',
-    fwTertiary: '#78d2ff',
+    // Vivid champagne-gold & rose-champagne fireworks (1.6x brighter, zero square bloom blocks!)
+    fwPrimary: '#ffe17a',
+    fwSecondary: '#ffd296',
+    fwTertiary: '#8ce0ff',
     // Deep ruby, satin 24k gold & warm pearl ornaments
-    ornamentColors: ['#d41428', '#f2bd3a', '#e02036', '#dba030', '#f7e4b4', '#b81022'],
+    ornamentColors: ['#d9162c', '#f5c23e', '#e5243a', '#e0a634', '#faebc2', '#be1224'],
     snowTint: '#cfe6ff',
     bokehWarm: '#ffd272',
     globeGlow: '#ffcf7d',
@@ -81,43 +82,43 @@ export const THEMES = {
     swatch: 'linear-gradient(135deg, #c93b84 0%, #ff9ad0 52%, #fff0f8 100%)',
     // Deep pitch-velvet starry indigo sky for jewel-like rose-snow contrast
     bgTop: '#020108',
-    bgMid: '#0a0518',
-    bgHorizon: '#180c2c',
-    auroraA: '#b84da8',
-    auroraB: '#6682e0',
-    // Deep twilight plum-indigo moonlit snow slope (ZERO washed-out white!)
-    snowBase: '#3a2d5c',
-    snowHighlight: '#624f8c',
-    snowShadow: '#120a24',
-    snowBounce: '#e878b8',
-    snowBounceAccent: '#b078e8',
+    bgMid: '#070414',
+    bgHorizon: '#100822',
+    auroraA: '#9e3e94',
+    auroraB: '#536ec8',
+    // Deep midnight obsidian-indigo floor (ZERO flat plastic purple plate!)
+    snowBase: '#060312',
+    snowHighlight: '#0e0722',
+    snowShadow: '#020108',
+    snowBounce: '#ff8cc8',
+    snowBounceAccent: '#7844c4',
     floorGlow: '#6e34a8',
     floorAccent: '#ff96cf',
     globeFloorGlow: '#241e66',
     globeFloorAccent: '#ffc0e6',
-    // Rich 3D rose-plum shadowed inner boughs -> luminous sakura pink -> crisp snow-white tips (zero white bleach!)
-    coreInner: '#24081d',
-    coreMid: '#521842',
-    coreGlow: '#9e387a',
-    needlesInner: '#5e1a4a',
-    needlesMid: '#e878b8',
+    // Sculpted deep berry-plum recesses -> luminous sakura pink -> crisp pearl tips
+    coreInner: '#140412',
+    coreMid: '#360d2d',
+    coreGlow: '#7a255e',
+    needlesInner: '#340b2a',
+    needlesMid: '#d85fa6',
     needlesTip: '#ffd8ee',
     frostTint: '#fff5fb',
-    // Rose-gold, champagne & diamond fairy lights (restrained luminance so rose texture shines!)
+    // Rose-gold, champagne & diamond fairy lights
     garlandWarm: '#ffe4f2',
     garlandIce: '#ff70ba',
     garlandAccent: '#ffd478',
     garlandBonus: '#9cd4ff',
-    ribbonA: '#ffd28a',
-    ribbonB: '#fff0d4',
+    ribbonA: '#ffd48c',
+    ribbonB: '#fff6de',
     starCore: '#fff2fa',
     starHalo: '#ff66b6',
     catAccent: '#ffc4e6',
     // Rose-gold & champagne distant fireworks
-    fwPrimary: '#ffa6d4',
-    fwSecondary: '#ffe094',
-    fwTertiary: '#bcaeff',
-    // Deep berry-pink, satin rose-gold, lavender & pearl baubles (high contrast against blossom boughs!)
+    fwPrimary: '#ffb8df',
+    fwSecondary: '#ffe296',
+    fwTertiary: '#c6b8ff',
+    // Deep berry-pink, satin rose-gold, lavender & pearl baubles
     ornamentColors: ['#e03286', '#ffd278', '#fff0f8', '#b868e8', '#ff64b0', '#c42472'],
     snowTint: '#f6dcf0',
     bokehWarm: '#ff98ce',
@@ -147,14 +148,14 @@ export const THEMES = {
     labelEn: 'Champagne Gold',
     swatch: 'linear-gradient(135deg, #8b5a24 0%, #f5cd78 52%, #fff6dc 100%)',
     bgTop: '#02040d',
-    bgMid: '#090e1f',
-    bgHorizon: '#1a1526',
-    auroraA: '#b87e38',
-    auroraB: '#4a68aa',
-    snowBase: '#333b58',
-    snowHighlight: '#586284',
-    snowShadow: '#0d1122',
-    snowBounce: '#f0b652',
+    bgMid: '#070b18',
+    bgHorizon: '#10101e',
+    auroraA: '#9e6b2e',
+    auroraB: '#3d5894',
+    snowBase: '#070a16',
+    snowHighlight: '#0e1428',
+    snowShadow: '#03040a',
+    snowBounce: '#f5be58',
     snowBounceAccent: '#d99e42',
     floorGlow: '#7e4e20',
     floorAccent: '#ffd489',
