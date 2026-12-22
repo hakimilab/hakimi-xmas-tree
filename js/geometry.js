@@ -6,13 +6,16 @@ import {
   TREE_CORE_FRAGMENT,
   FLOOR_VERTEX,
   FLOOR_FRAGMENT,
+  SNOW_SLOPE_VERTEX,
+  SNOW_SLOPE_FRAGMENT,
+  FIREWORK_VERTEX,
+  FIREWORK_FRAGMENT,
   SKY_VERTEX,
   SKY_FRAGMENT,
   SNOW_VERTEX,
   SNOW_FRAGMENT,
 } from './shaders.js';
 
-// Deterministic PRNG so screenshots and art direction stay reproducible
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function rand() {
@@ -25,69 +28,146 @@ function mulberry32(seed) {
 }
 
 /**
- * Slender, graceful evergreen silhouette profile:
- * height fraction h in [0, 1] -> outer radius.
- * Tall luxury proportions (~3.3:1) with slight graceful flare at the skirt.
+ * Botanical Evergreen Tiered Silhouette Profile:
+ * Dramatic 12-tier stepped pine boughs with lush flared bottom skirt!
+ * Each tier pinches slightly under the bough above and flares proudly outward at its drooping hem.
  */
+export const TREE_TIERS = 12;
+
 export function treeOuterRadius(h) {
-  const tapered = Math.pow(1 - h, 0.88) * 2.52;
-  const skirtFlare = Math.pow(1 - h, 3.2) * 0.42;
-  return Math.max(0.05, tapered + skirtFlare);
+  const baseEnvelope = Math.pow(1 - h, 0.84) * 2.95 + Math.pow(1 - h, 2.8) * 0.56;
+  // Sawtooth botanical pine-tier step (dramatically jagged natural spruce layers!)
+  const tierPos = h * TREE_TIERS;
+  const fracInTier = tierPos - Math.floor(tierPos); // 0 = wide drooping bottom hem, 1 = pinched top of tier
+  const tierFlare = 1.08 - 0.34 * Math.pow(fracInTier, 0.92);
+  return Math.max(0.06, baseEnvelope * tierFlare);
 }
 
-export const TREE_BASE_Y = -3.3;
-export const TREE_HEIGHT = 7.75; // crown around +4.45
+export const TREE_BASE_Y = -2.95;
+export const TREE_HEIGHT = 7.45; // crown around +4.50
 export const TREE_TOP_Y = TREE_BASE_Y + TREE_HEIGHT;
 
 /**
- * Builds the 20,000+ particle hero cloud with morph targets for:
- * - Tree (position)
- * - Nebula 360° Explosion (aPosNebula)
- * - Snow Globe Swirling Blizzard (aPosGlobe)
+ * Builds TWO perfectly separated Cinema Masterpiece particle clouds (~60,000 particles total!):
+ * 1) `foliageGeometry` (48,000 Normal-blended lush sculpted botanical pine sprigs + frosted branch ridges —
+ *    ZERO milky additive edge washout! Deep velvety forest greens & dazzling snowy rose tiers!)
+ * 2) `sparkleGeometry` (11,500 Additive jewel fairy-light micro-bulbs, draped garland jewels,
+ *    dreamy skirt stardust bokeh, and Mode 4 snow globe snowflakes!)
  */
 export function buildHeroParticleData(theme) {
-  const rand = mulberry32(20261224);
+  const rand = mulberry32(20261225);
 
-  const NEEDLE_COUNT = 15200;
-  const FAIRY_COUNT = 1750;
-  const HALO_COUNT = 1250;
-  const GLOBE_SWIRL_COUNT = 1800;
-  const TOTAL = NEEDLE_COUNT + FAIRY_COUNT + HALO_COUNT + GLOBE_SWIRL_COUNT;
+  const FOLIAGE_COUNT = 54000;
+  const FAIRY_COUNT = 7600;
+  const HALO_COUNT = 1900;
+  const GLOBE_SWIRL_COUNT = 2000;
+  const SPARKLE_TOTAL = FAIRY_COUNT + HALO_COUNT + GLOBE_SWIRL_COUNT;
 
-  const posTree = new Float32Array(TOTAL * 3);
-  const posNebula = new Float32Array(TOTAL * 3);
-  const posGlobe = new Float32Array(TOTAL * 3);
-  const colors = new Float32Array(TOTAL * 3);
-  const sizes = new Float32Array(TOTAL);
-  const phases = new Float32Array(TOTAL);
-  const kinds = new Float32Array(TOTAL);
-  const roleFlags = new Float32Array(TOTAL); // for fast theme recoloring
+  // --- Cloud 1: Lush Sculpted Botanical Pine Foliage (NormalBlending!) ---
+  const fPosTree = new Float32Array(FOLIAGE_COUNT * 3);
+  const fPosNeb = new Float32Array(FOLIAGE_COUNT * 3);
+  const fColors = new Float32Array(FOLIAGE_COUNT * 3);
+  const fSizes = new Float32Array(FOLIAGE_COUNT);
+  const fPhases = new Float32Array(FOLIAGE_COUNT);
+  const fShades = new Float32Array(FOLIAGE_COUNT);
+  const fRoleFlags = new Float32Array(FOLIAGE_COUNT);
 
-  const cInner = new THREE.Color(theme.needlesInner);
-  const cMid = new THREE.Color(theme.needlesMid);
-  const cTip = new THREE.Color(theme.needlesTip);
-  const cWarm = new THREE.Color(theme.garlandWarm);
-  const cIce = new THREE.Color(theme.garlandIce);
-  const cAccent = new THREE.Color(theme.garlandAccent);
-  const cSnow = new THREE.Color(theme.snowTint);
-  const tmpColor = new THREE.Color();
-
-  const TIERS = 10;
-
-  function assignNebula(i, radiusBias = 1.0) {
+  function fillNebula(arr, i, radiusBias = 1.0) {
     const u = rand();
     const v = rand();
     const theta = u * Math.PI * 2;
     const phi = Math.acos(2 * v - 1);
-    // Layered spiral galaxy shell so Polaroids sit gracefully inside the nebula
-    const r = (2.8 + Math.pow(rand(), 0.72) * 5.8) * radiusBias;
+    const r = (2.8 + Math.pow(rand(), 0.72) * 5.9) * radiusBias;
     const squashY = 0.62 + rand() * 0.25;
-    posNebula[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    posNebula[i * 3 + 1] = r * Math.cos(phi) * squashY + 0.55;
-    posNebula[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    arr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    arr[i * 3 + 1] = r * Math.cos(phi) * squashY + 0.55;
+    arr[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
   }
 
-  function assignGlobePos(i, swirl = false) {
+  for (let i = 0; i < FOLIAGE_COUNT; i += 1) {
+    // Area-weighted vertical distribution across 12 distinct shaggy pine tiers!
+    const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.992);
+    const tier = Math.min(TREE_TIERS - 1, Math.floor(uArea * TREE_TIERS));
+    const tierBottomH = tier / TREE_TIERS;
+    const tierHeightFrac = 1.0 / TREE_TIERS;
+    // Concentrate more sprigs near the drooping shaggy hem of each tier for dramatic layered pine look!
+    const localU = Math.pow(rand(), 1.25);
+    const h = Math.min(0.994, tierBottomH + localU * tierHeightFrac * 1.18);
+
+    // Distinct radiating feathery pine bough arms per tier (more arms on wide lower tiers!)
+    const boughCount = Math.max(6, Math.round(15 - tier * 0.68));
+    const boughIndex = Math.floor(rand() * boughCount);
+    const tierTwist = tier * 2.399963; // golden-angle twist so boughs stagger organically!
+    const boughCenterAngle = (boughIndex / boughCount) * Math.PI * 2 + tierTwist;
+
+    // Distribute along the bough arm: plush inner foliage body -> full mid-frond -> crisp protruding branch tip!
+    const isInnerFiller = i < FOLIAGE_COUNT * 0.24;
+    const alongArm = isInnerFiller ? (0.06 + Math.pow(rand(), 0.65) * 0.62) : Math.pow(rand(), 0.56);
+    const armHalfSpread = ((Math.PI * 2) / boughCount) * (isInnerFiller ? 0.52 : (0.48 - 0.22 * alongArm));
+    const angle = boughCenterAngle + (rand() - 0.5) * 2.0 * armHalfSpread;
+
+    // Protruding spiky botanical bough profile (tightly cohesive, zero loose confetti flying into snow!)
+    const tipSpike = 1.0 + 0.16 * Math.pow(alongArm, 1.7) * (0.65 + 0.35 * Math.sin(boughIndex * 3.7 + tier));
+    const rOuter = treeOuterRadius(h);
+    const r = rOuter * (isInnerFiller ? alongArm : (0.24 + alongArm * 0.78)) * tipSpike;
+
+    // Dramatic natural snow-laden bough droop — cleanly tucked above the snowy slope with ZERO loose foreground speckles!
+    const bottomClean = Math.min(1.0, h / 0.09);
+    const droop = Math.pow(alongArm, 1.85) * (0.24 + (1 - h) * 0.34) * (0.25 + 0.75 * bottomClean);
+    const tipCurl = Math.pow(Math.max(0, alongArm - 0.82), 2) * 0.42;
+    const subTwigY = (rand() - 0.5) * (0.14 + (1 - h) * 0.14) * (1.15 - alongArm * 0.45);
+    const rawY = TREE_BASE_Y + h * TREE_HEIGHT - droop + tipCurl + subTwigY;
+    const y = Math.max(TREE_BASE_Y + 0.02 + (rand() - 0.5) * 0.06, rawY);
+    const rFinal = h < 0.04 ? r * (0.86 + 0.14 * (h / 0.04)) : r;
+
+    fPosTree[i * 3] = Math.cos(angle) * rFinal;
+    fPosTree[i * 3 + 1] = y;
+    fPosTree[i * 3 + 2] = Math.sin(angle) * rFinal;
+    fillNebula(fPosNeb, i, 0.98);
+
+    const isTopFrost = !isInnerFiller && subTwigY > 0.022 && alongArm > 0.54 && (localU < 0.50) && rand() > 0.55;
+    const isOuterTip = !isInnerFiller && alongArm > 0.78 && rand() > 0.40;
+    if (isInnerFiller) {
+      fRoleFlags[i] = 0.08 + alongArm * 0.22; // deep plush inner evergreen volume!
+      fShades[i] = 0.22;
+    } else if (isTopFrost) {
+      fRoleFlags[i] = 0.85; // crisp snow-frosted pine ridge!
+      fShades[i] = 0.94;
+    } else if (isOuterTip) {
+      fRoleFlags[i] = 0.65; // bright luminous tip
+      fShades[i] = 0.80;
+    } else {
+      const grad = Math.min(1, Math.max(0, (alongArm - 0.15) / 0.85));
+      fRoleFlags[i] = grad * 0.55;
+      fShades[i] = grad * 0.66;
+    }
+
+    // Plush overlapping pine sprig tufts (bigger inner tufts eliminate any sparse gaps -> 100% full lush tree!)
+    fSizes[i] = isInnerFiller
+      ? (0.28 + rand() * 0.24) * (0.9 + (1 - h) * 0.28)
+      : (0.165 + rand() * 0.19) * (0.88 + (1 - alongArm) * 0.36) * (0.90 + (1 - h) * 0.22);
+    fPhases[i] = rand();
+  }
+
+  const foliageGeometry = new THREE.BufferGeometry();
+  foliageGeometry.setAttribute('position', new THREE.BufferAttribute(fPosTree, 3));
+  foliageGeometry.setAttribute('aPosNebula', new THREE.BufferAttribute(fPosNeb, 3));
+  foliageGeometry.setAttribute('aColor', new THREE.BufferAttribute(fColors, 3));
+  foliageGeometry.setAttribute('aSize', new THREE.BufferAttribute(fSizes, 1));
+  foliageGeometry.setAttribute('aPhase', new THREE.BufferAttribute(fPhases, 1));
+  foliageGeometry.setAttribute('aShade', new THREE.BufferAttribute(fShades, 1));
+
+  // --- Cloud 2: Additive Jewel Fairy Lights, Garland Sparkles, Bokeh & Mode 4 Globe Snow ---
+  const sPosTree = new Float32Array(SPARKLE_TOTAL * 3);
+  const sPosNeb = new Float32Array(SPARKLE_TOTAL * 3);
+  const sPosGlobe = new Float32Array(SPARKLE_TOTAL * 3);
+  const sColors = new Float32Array(SPARKLE_TOTAL * 3);
+  const sSizes = new Float32Array(SPARKLE_TOTAL);
+  const sPhases = new Float32Array(SPARKLE_TOTAL);
+  const sKinds = new Float32Array(SPARKLE_TOTAL);
+  const sRoleFlags = new Float32Array(SPARKLE_TOTAL);
+
+  function fillGlobePos(i, swirl = false) {
     const rMax = swirl ? 1.96 : 1.75;
     const u = rand();
     const v = rand();
@@ -96,244 +176,222 @@ export function buildHeroParticleData(theme) {
     const y = -1.2 + v * 2.85;
     const dy = y - 0.35;
     const clampedR = Math.min(r, Math.sqrt(Math.max(0.04, 2.0 * 2.0 - dy * dy)));
-    posGlobe[i * 3] = Math.cos(theta) * clampedR;
-    posGlobe[i * 3 + 1] = y;
-    posGlobe[i * 3 + 2] = Math.sin(theta) * clampedR;
+    sPosGlobe[i * 3] = Math.cos(theta) * clampedR;
+    sPosGlobe[i * 3 + 1] = y;
+    sPosGlobe[i * 3 + 2] = Math.sin(theta) * clampedR;
   }
 
   let idx = 0;
 
-  // 1) Tiered scalloped pine needle clusters (golden spiral + botanical droop)
-  for (let i = 0; i < NEEDLE_COUNT; i += 1) {
-    const tier = Math.floor(rand() * TIERS);
-    const tierStart = tier / TIERS;
-    const tierSpan = (1 / TIERS) * 1.28;
-    const localU = Math.pow(rand(), 0.76);
-    const h = Math.min(0.992, tierStart + localU * tierSpan);
-
-    // Golden-angle spiral + distinct radiating scalloped boughs per tier
-    const boughCount = Math.max(5, Math.round(11 - tier * 0.58));
-    const boughIndex = Math.floor(rand() * boughCount);
-    const tierTwist = tier * 1.37;
-    const angleBase = (boughIndex / boughCount) * Math.PI * 2 + tierTwist;
-    const spreadAngle = (rand() - 0.5) * ((Math.PI * 2) / boughCount) * 0.92;
-    const angle = angleBase + spreadAngle;
-
-    const scallop = 0.78 + 0.28 * Math.cos(spreadAngle * boughCount * 0.5);
-    const outerR = treeOuterRadius(h) * scallop;
-    // Concentrate needles densely on outer silhouette & subtle inner core for volume
-    const radialMix = rand() < 0.24 ? rand() * 0.62 : 0.56 + Math.pow(rand(), 0.58) * 0.48;
-    const r = outerR * radialMix;
-
-    // Botanical downward droop at branch tips + slight upturned curl
-    const droop = radialMix * radialMix * (0.28 + (1 - h) * 0.34);
-    const curl = Math.pow(Math.max(0, radialMix - 0.72), 2) * 0.42;
-    const jitterY = (rand() - 0.5) * (0.14 + (1 - h) * 0.14);
-    const y = TREE_BASE_Y + h * TREE_HEIGHT - droop + curl + jitterY;
-
-    posTree[idx * 3] = Math.cos(angle) * r;
-    posTree[idx * 3 + 1] = y;
-    posTree[idx * 3 + 2] = Math.sin(angle) * r;
-
-    assignNebula(idx, 1.0);
-    assignGlobePos(idx, false);
-
-    // Rich botanical color gradient: deep shadow interior -> emerald mid -> soft luminous frost/gold tips
-    const tipAmt = Math.min(1, Math.max(0, (radialMix - 0.42) / 0.58));
-    if (tipAmt < 0.65) {
-      tmpColor.copy(cInner).lerp(cMid, tipAmt / 0.65);
-    } else {
-      tmpColor.copy(cMid).lerp(cTip, (tipAmt - 0.65) / 0.35);
-    }
-    // Delicate warm sparkle dusting on outer tips
-    if (tipAmt > 0.86 && rand() > 0.8) {
-      tmpColor.lerp(cWarm, 0.45);
-      roleFlags[idx] = 0.35;
-    } else {
-      roleFlags[idx] = tipAmt * 0.3;
-    }
-    // Rich saturated jewel luminance (lush body without blowing to white)
-    tmpColor.multiplyScalar(0.84 + rand() * 0.46);
-
-    colors[idx * 3] = tmpColor.r;
-    colors[idx * 3 + 1] = tmpColor.g;
-    colors[idx * 3 + 2] = tmpColor.b;
-
-    sizes[idx] = (0.118 + rand() * 0.165) * (0.85 + (1 - radialMix) * 0.28);
-    phases[idx] = rand();
-    kinds[idx] = 0.0;
-    idx += 1;
-  }
-
-  // 2) Helical garlands of warm fairy lights & jewel nodes
-  const GARLAND_TURNS = 7.4;
+  // 2A) 6,800 Intensely sparkling jewel fairy micro-bulbs!
+  const GARLAND_TURNS = 7.6;
+  const GARLAND_SHARE = Math.floor(FAIRY_COUNT * 0.38);
   for (let i = 0; i < FAIRY_COUNT; i += 1) {
-    const isGarland = i < FAIRY_COUNT * 0.68;
     let h;
     let angle;
     let r;
-    if (isGarland) {
-      h = 0.04 + (i / (FAIRY_COUNT * 0.68)) * 0.91;
-      angle = h * Math.PI * 2 * GARLAND_TURNS + (rand() - 0.5) * 0.22;
-      const sway = Math.sin(h * Math.PI * 2 * GARLAND_TURNS * 2) * 0.08;
-      r = treeOuterRadius(h) * (0.94 + sway) + (rand() - 0.5) * 0.12;
+    let y;
+
+    if (i < GARLAND_SHARE) {
+      // Twin delicate scalloped catenary garlands draped softly around the bough tiers
+      const strand = i % 2;
+      const frac = i / GARLAND_SHARE;
+      h = 0.03 + frac * 0.92;
+      angle = h * Math.PI * 2 * GARLAND_TURNS + strand * Math.PI + (rand() - 0.5) * 0.14;
+      const sag = Math.abs(Math.sin(angle * 3.5)) * (0.20 + (1 - h) * 0.20);
+      r = treeOuterRadius(h) * (1.01 + Math.sin(angle * 3.5) * 0.05) + (rand() - 0.5) * 0.08;
+      y = TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.12 + (rand() - 0.5) * 0.06;
     } else {
-      h = 0.05 + Math.pow(rand(), 0.9) * 0.92;
-      angle = rand() * Math.PI * 2;
-      r = treeOuterRadius(h) * (0.76 + rand() * 0.34);
+      // Densely nestled fairy lights tucked across EVERY tier & outer bough sprig!
+      const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.975);
+      h = 0.015 + uArea * 0.955;
+      const tier = Math.min(TREE_TIERS - 1, Math.floor(h * TREE_TIERS));
+      const boughCount = Math.max(6, Math.round(15 - tier * 0.68));
+      const boughIdx = Math.floor(rand() * boughCount);
+      angle = (boughIdx / boughCount) * Math.PI * 2 + tier * 2.399963 + (rand() - 0.5) * ((Math.PI * 2) / boughCount) * 0.85;
+      const radialFrac = 0.58 + Math.pow(rand(), 0.55) * 0.44;
+      r = treeOuterRadius(h) * radialFrac;
+      const droop = Math.pow(Math.min(1, radialFrac), 1.8) * (0.24 + (1 - h) * 0.34);
+      y = Math.max(TREE_BASE_Y - 0.04, TREE_BASE_Y + h * TREE_HEIGHT - droop + (rand() - 0.5) * 0.12);
     }
 
-    const y = TREE_BASE_Y + h * TREE_HEIGHT + (rand() - 0.5) * 0.12;
-    posTree[idx * 3] = Math.cos(angle) * r;
-    posTree[idx * 3 + 1] = y;
-    posTree[idx * 3 + 2] = Math.sin(angle) * r;
-
-    assignNebula(idx, 1.12);
-    assignGlobePos(idx, false);
+    sPosTree[idx * 3] = Math.cos(angle) * r;
+    sPosTree[idx * 3 + 1] = y;
+    sPosTree[idx * 3 + 2] = Math.sin(angle) * r;
+    fillNebula(sPosNeb, idx, 1.12);
+    fillGlobePos(idx, false);
 
     const pick = rand();
-    if (pick < 0.68) {
-      tmpColor.copy(cWarm);
-      roleFlags[idx] = 1.0;
-    } else if (pick < 0.87) {
-      tmpColor.copy(cIce);
-      roleFlags[idx] = 1.25;
+    if (pick < 0.48) {
+      sRoleFlags[idx] = 1.0; // warm 24k gold / pure snow diamond
+    } else if (pick < 0.72) {
+      sRoleFlags[idx] = 1.25; // ivory pearl / rose pink light
+    } else if (pick < 0.93) {
+      sRoleFlags[idx] = 1.50; // vibrant ruby crimson / champagne gold accent
     } else {
-      tmpColor.copy(cAccent);
-      roleFlags[idx] = 1.5;
+      sRoleFlags[idx] = 1.75; // sapphire ice crystal glint
     }
 
-    colors[idx * 3] = tmpColor.r;
-    colors[idx * 3 + 1] = tmpColor.g;
-    colors[idx * 3 + 2] = tmpColor.b;
-
-    sizes[idx] = 0.15 + rand() * 0.19;
-    phases[idx] = rand();
-    kinds[idx] = 1.0;
+    sSizes[idx] = 0.115 + Math.pow(rand(), 1.5) * 0.195;
+    sPhases[idx] = rand();
+    sKinds[idx] = 1.0;
     idx += 1;
   }
 
-  // 3) Soft airy ambient halo bokeh motes hovering around the silhouette
+  // 2B) 2,200 Dreamy ambient stardust & wide snow-skirt bokeh motes (ZERO vertical chimney above star!)
   for (let i = 0; i < HALO_COUNT; i += 1) {
-    const h = rand() * 1.06;
-    const angle = rand() * Math.PI * 2;
-    const r = treeOuterRadius(Math.min(0.98, h)) * (1.08 + rand() * 1.55) + 0.35;
-    const y = TREE_BASE_Y + h * (TREE_HEIGHT + 0.6) - 0.25;
+    const isSkirtSwirl = i < HALO_COUNT * 0.42;
+    let x;
+    let y;
+    let z;
 
-    posTree[idx * 3] = Math.cos(angle) * r;
-    posTree[idx * 3 + 1] = y;
-    posTree[idx * 3 + 2] = Math.sin(angle) * r;
+    if (isSkirtSwirl) {
+      // Subtle twinkling golden/ivory stardust hovering softly around the snowy base
+      const t = rand();
+      const angle = rand() * Math.PI * 2;
+      const r = 2.6 + Math.pow(t, 0.78) * 3.8;
+      x = Math.cos(angle) * r;
+      z = Math.sin(angle) * r;
+      y = TREE_BASE_Y - 0.08 + (1 - t) * 0.78 + (rand() - 0.5) * 0.24;
+    } else {
+      // Wide graceful atmospheric bokeh surrounding the tree (strictly stays below star peak & wide out!)
+      const h = rand() * 0.94;
+      const angle = rand() * Math.PI * 2;
+      const minR = Math.max(1.55, treeOuterRadius(h) * 1.18);
+      const r = minR + Math.pow(rand(), 0.75) * 3.8;
+      x = Math.cos(angle) * r;
+      z = Math.sin(angle) * r;
+      y = TREE_BASE_Y + h * TREE_HEIGHT - 0.15;
+    }
 
-    assignNebula(idx, 1.35);
-    assignGlobePos(idx, true);
+    sPosTree[idx * 3] = x;
+    sPosTree[idx * 3 + 1] = y;
+    sPosTree[idx * 3 + 2] = z;
+    fillNebula(sPosNeb, idx, 1.35);
+    fillGlobePos(idx, true);
 
-    const pick = rand();
-    tmpColor.copy(pick < 0.55 ? cWarm : pick < 0.82 ? cIce : cTip);
-    roleFlags[idx] = pick < 0.55 ? 2.0 : 2.5;
-    colors[idx * 3] = tmpColor.r;
-    colors[idx * 3 + 1] = tmpColor.g;
-    colors[idx * 3 + 2] = tmpColor.b;
-
-    sizes[idx] = 0.16 + rand() * 0.3;
-    phases[idx] = rand();
-    kinds[idx] = 2.0;
+    sRoleFlags[idx] = rand() < 0.62 ? 2.0 : 2.5;
+    sSizes[idx] = 0.13 + Math.pow(rand(), 1.5) * 0.24;
+    sPhases[idx] = rand();
+    sKinds[idx] = 2.0;
     idx += 1;
   }
 
-  // 4) Dedicated Snow Globe vortex snowflakes (hidden when outside Mode 4)
+  // 2C) 2,000 Dedicated Mode 4 Snow Globe vortex snowflakes
   for (let i = 0; i < GLOBE_SWIRL_COUNT; i += 1) {
     const angle = rand() * Math.PI * 2;
     const r = 0.3 + rand() * 1.68;
     const y = -1.25 + rand() * 2.95;
-    posTree[idx * 3] = Math.cos(angle) * r * 2.2;
-    posTree[idx * 3 + 1] = y * 2.0;
-    posTree[idx * 3 + 2] = Math.sin(angle) * r * 2.2;
+    sPosTree[idx * 3] = Math.cos(angle) * r * 2.2;
+    sPosTree[idx * 3 + 1] = y * 2.0;
+    sPosTree[idx * 3 + 2] = Math.sin(angle) * r * 2.2;
 
-    assignNebula(idx, 1.15);
-    posGlobe[idx * 3] = Math.cos(angle) * r;
-    posGlobe[idx * 3 + 1] = y;
-    posGlobe[idx * 3 + 2] = Math.sin(angle) * r;
+    fillNebula(sPosNeb, idx, 1.15);
+    sPosGlobe[idx * 3] = Math.cos(angle) * r;
+    sPosGlobe[idx * 3 + 1] = y;
+    sPosGlobe[idx * 3 + 2] = Math.sin(angle) * r;
 
-    tmpColor.copy(cSnow);
-    roleFlags[idx] = 3.0;
-    colors[idx * 3] = tmpColor.r;
-    colors[idx * 3 + 1] = tmpColor.g;
-    colors[idx * 3 + 2] = tmpColor.b;
-
-    sizes[idx] = 0.14 + Math.pow(rand(), 1.3) * 0.28;
-    phases[idx] = rand();
-    kinds[idx] = 3.0;
+    sRoleFlags[idx] = 3.0;
+    sSizes[idx] = 0.14 + Math.pow(rand(), 1.3) * 0.28;
+    sPhases[idx] = rand();
+    sKinds[idx] = 3.0;
     idx += 1;
   }
 
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(posTree, 3));
-  geometry.setAttribute('aPosNebula', new THREE.BufferAttribute(posNebula, 3));
-  geometry.setAttribute('aPosGlobe', new THREE.BufferAttribute(posGlobe, 3));
-  geometry.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
-  geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
-  geometry.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
-  geometry.setAttribute('aKind', new THREE.BufferAttribute(kinds, 1));
+  const sparkleGeometry = new THREE.BufferGeometry();
+  sparkleGeometry.setAttribute('position', new THREE.BufferAttribute(sPosTree, 3));
+  sparkleGeometry.setAttribute('aPosNebula', new THREE.BufferAttribute(sPosNeb, 3));
+  sparkleGeometry.setAttribute('aPosGlobe', new THREE.BufferAttribute(sPosGlobe, 3));
+  sparkleGeometry.setAttribute('aColor', new THREE.BufferAttribute(sColors, 3));
+  sparkleGeometry.setAttribute('aSize', new THREE.BufferAttribute(sSizes, 1));
+  sparkleGeometry.setAttribute('aPhase', new THREE.BufferAttribute(sPhases, 1));
+  sparkleGeometry.setAttribute('aKind', new THREE.BufferAttribute(sKinds, 1));
 
-  return { geometry, roleFlags, count: TOTAL };
+  const heroData = {
+    foliageGeometry,
+    sparkleGeometry,
+    fRoleFlags,
+    sRoleFlags,
+    count: FOLIAGE_COUNT + SPARKLE_TOTAL,
+  };
+  recolorHeroParticles(heroData, theme);
+  return heroData;
 }
 
-export function recolorHeroParticles(geometry, roleFlags, theme) {
-  const rand = mulberry32(20261224);
-  const attr = geometry.getAttribute('aColor');
-  const arr = attr.array;
+export function recolorHeroParticles(heroData, theme) {
+  const rand = mulberry32(20261225);
   const cInner = new THREE.Color(theme.needlesInner);
   const cMid = new THREE.Color(theme.needlesMid);
   const cTip = new THREE.Color(theme.needlesTip);
+  const cFrost = new THREE.Color(theme.frostTint || '#ffffff');
   const cWarm = new THREE.Color(theme.garlandWarm);
   const cIce = new THREE.Color(theme.garlandIce);
   const cAccent = new THREE.Color(theme.garlandAccent);
+  const cBonus = new THREE.Color(theme.garlandBonus || theme.garlandIce);
   const cSnow = new THREE.Color(theme.snowTint);
   const tmp = new THREE.Color();
 
-  for (let i = 0; i < roleFlags.length; i += 1) {
-    const f = roleFlags[i];
-    if (f < 0.31) {
-      const tipAmt = f / 0.3;
-      if (tipAmt < 0.65) tmp.copy(cInner).lerp(cMid, tipAmt / 0.65);
-      else tmp.copy(cMid).lerp(cTip, (tipAmt - 0.65) / 0.35);
-      tmp.multiplyScalar(0.84 + rand() * 0.46);
-    } else if (f < 0.5) {
-      tmp.copy(cTip).lerp(cWarm, 0.45).multiplyScalar(0.88 + rand() * 0.34);
-    } else if (f < 1.1) {
-      tmp.copy(cWarm);
-    } else if (f < 1.35) {
-      tmp.copy(cIce);
-    } else if (f < 1.7) {
-      tmp.copy(cAccent);
-    } else if (f < 2.2) {
-      tmp.copy(cWarm);
-    } else if (f < 2.7) {
-      tmp.copy(cIce).lerp(cTip, 0.45);
+  // 1) Recolor Normal-blended foliage cloud
+  const fAttr = heroData.foliageGeometry.getAttribute('aColor');
+  const fArr = fAttr.array;
+  const fFlags = heroData.fRoleFlags;
+  for (let i = 0; i < fFlags.length; i += 1) {
+    const f = fFlags[i];
+    if (f > 0.80) {
+      // Snow-frosted pine ridge (bright white-snow on Hakimi, crisp emerald-frost on Emerald!)
+      const frostMix = theme.id === 'hakimi' ? 0.82 : 0.42;
+      tmp.copy(cTip).lerp(cFrost, frostMix).multiplyScalar(0.92 + rand() * 0.24);
+    } else if (f > 0.60) {
+      // Bright outer branch tip
+      const tipMix = theme.id === 'hakimi' ? 0.42 : 0.16;
+      tmp.copy(cTip).lerp(cFrost, tipMix).multiplyScalar(0.90 + rand() * 0.26);
     } else {
-      tmp.copy(cSnow);
+      const t = f / 0.55;
+      if (t < 0.55) tmp.copy(cInner).lerp(cMid, t / 0.55);
+      else tmp.copy(cMid).lerp(cTip, (t - 0.55) / 0.45);
+      tmp.multiplyScalar(0.84 + rand() * 0.34);
     }
-    arr[i * 3] = tmp.r;
-    arr[i * 3 + 1] = tmp.g;
-    arr[i * 3 + 2] = tmp.b;
+    fArr[i * 3] = tmp.r;
+    fArr[i * 3 + 1] = tmp.g;
+    fArr[i * 3 + 2] = tmp.b;
   }
-  attr.needsUpdate = true;
+  fAttr.needsUpdate = true;
+
+  // 2) Recolor Additive sparkle / fairy-light cloud
+  const sAttr = heroData.sparkleGeometry.getAttribute('aColor');
+  const sArr = sAttr.array;
+  const sFlags = heroData.sRoleFlags;
+  for (let i = 0; i < sFlags.length; i += 1) {
+    const f = sFlags[i];
+    if (f < 1.12) tmp.copy(cWarm);
+    else if (f < 1.38) tmp.copy(cIce);
+    else if (f < 1.62) tmp.copy(cAccent);
+    else if (f < 1.90) tmp.copy(cBonus);
+    else if (f < 2.25) tmp.copy(cWarm);
+    else if (f < 2.75) tmp.copy(cIce).lerp(cWarm, 0.45);
+    else tmp.copy(cSnow);
+
+    sArr[i * 3] = tmp.r;
+    sArr[i * 3 + 1] = tmp.g;
+    sArr[i * 3 + 2] = tmp.b;
+  }
+  sAttr.needsUpdate = true;
 }
 
 /**
- * Graceful tapered glowing silk ribbon sweeping ~5.4 turns up the tree
- * with smooth width & alpha taper to 0 at both ends (zero abrupt bar artifacts).
+ * Whisper-delicate twin gossamer gold garland shimmer ribbons draped gracefully between boughs.
  */
 export function buildSilkRibbons(theme) {
   const group = new THREE.Group();
   const materials = [];
 
   const configs = [
-    { phase: 0.35, turns: 5.4, width: 0.082, offset: 0.045, opacity: 0.58 },
+    { phase: 0.25, turns: 6.2, width: 0.036, offset: 0.02, opacity: 0.32 },
+    { phase: 3.39, turns: 6.2, width: 0.028, offset: 0.01, opacity: 0.22 },
   ];
 
   for (const cfg of configs) {
-    const segs = 320;
+    const segs = 340;
     const positions = [];
     const normals = [];
     const uvs = [];
@@ -341,19 +399,19 @@ export function buildSilkRibbons(theme) {
 
     for (let i = 0; i <= segs; i += 1) {
       const t = i / segs;
-      const h = 0.055 + t * 0.875;
+      const h = 0.045 + t * 0.89;
       const angle = cfg.phase + t * Math.PI * 2 * cfg.turns;
-      const r = treeOuterRadius(h) * 0.985 + cfg.offset;
-      const y = TREE_BASE_Y + h * TREE_HEIGHT;
-      // Smoothly taper width to 0 at both endpoints
-      const endTaper = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.65);
+      const sag = Math.abs(Math.sin(angle * 3.5)) * (0.18 + (1 - h) * 0.16);
+      const r = treeOuterRadius(h) * 0.99 + cfg.offset;
+      const y = TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.12;
+      const endTaper = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.7);
       const halfW = cfg.width * (1 - t * 0.48) * endTaper;
 
       const nx = Math.cos(angle);
       const nz = Math.sin(angle);
-      const nLen = Math.hypot(nx, 0.26, nz) || 1;
+      const nLen = Math.hypot(nx, 0.28, nz) || 1;
       const nnx = nx / nLen;
-      const nny = 0.26 / nLen;
+      const nny = 0.28 / nLen;
       const nnz = nz / nLen;
 
       positions.push(nx * r, y - halfW, nz * r);
@@ -395,16 +453,16 @@ export function buildSilkRibbons(theme) {
 }
 
 /**
- * Subtle velvet luminous inner-core cone so the tree's sculpted silhouette
- * reads cleanly behind the pine needles & jewels without ever washing out.
+ * Deep stepped inner shadow-evergreen core (sits inside the jagged pine tiers at 0.56*r
+ * so dark sky gaps never leak through, while the ragged pine boughs define 100% of the silhouette!).
  */
 export function buildTreeCoreGlow(theme) {
-  const segsY = 28;
+  const segsY = 64;
   const profile = [];
   for (let i = 0; i <= segsY; i += 1) {
     const h = i / segsY;
-    const r = Math.max(0.02, treeOuterRadius(h) * 0.72);
-    const y = TREE_BASE_Y + h * TREE_HEIGHT;
+    const r = Math.max(0.02, treeOuterRadius(h) * 0.48);
+    const y = TREE_BASE_Y + h * TREE_HEIGHT + 0.12 * (1 - h);
     profile.push(new THREE.Vector2(r, y));
   }
   const geo = new THREE.LatheGeometry(profile, 32);
@@ -413,37 +471,38 @@ export function buildTreeCoreGlow(theme) {
     fragmentShader: TREE_CORE_FRAGMENT,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
     side: THREE.FrontSide,
     uniforms: {
-      uColorInner: { value: new THREE.Color(theme.needlesInner) },
-      uColorTip: { value: new THREE.Color(theme.needlesMid) },
-      uOpacity: { value: 0.34 },
+      uColorInner: { value: new THREE.Color(theme.coreInner || theme.needlesInner) },
+      uColorMid: { value: new THREE.Color(theme.coreMid || theme.needlesMid) },
+      uColorGlow: { value: new THREE.Color(theme.coreGlow || theme.needlesTip) },
+      uOpacity: { value: 0.45 },
     },
   });
   const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 1;
   return { mesh, mat };
 }
 
 /**
- * Instanced sculpted metallic ornaments (baubles) + wrapped luxury gift boxes.
+ * 140 Glossy jeweled glass baubles nestled deep & outer inside the drooping pine boughs.
  */
 export function buildOrnamentsAndGifts(theme) {
-  const rand = mulberry32(88421);
+  const rand = mulberry32(88425);
   const group = new THREE.Group();
 
-  // Glossy jewel-grade metallic baubles (gleam richly under RoomEnvironment PMREM!)
-  const BAUBLE_COUNT = 82;
-  const baubleGeo = new THREE.SphereGeometry(0.115, 24, 18);
+  const BAUBLE_COUNT = 148;
+  const baubleGeo = new THREE.SphereGeometry(0.114, 22, 16);
   const baubleMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    roughness: 0.16,
-    metalness: 0.9,
+    roughness: 0.12,
+    metalness: 0.88,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
-    envMapIntensity: 1.5,
-    emissive: 0x120d08,
-    emissiveIntensity: 0.14,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 1.75,
+    emissive: 0x261408,
+    emissiveIntensity: 0.28,
   });
   const baubles = new THREE.InstancedMesh(baubleGeo, baubleMat, BAUBLE_COUNT);
   const dummy = new THREE.Object3D();
@@ -453,14 +512,16 @@ export function buildOrnamentsAndGifts(theme) {
   const baubleColorIndices = [];
 
   for (let i = 0; i < BAUBLE_COUNT; i += 1) {
-    const h = 0.06 + Math.pow(rand(), 0.92) * 0.82;
-    const angle = i * 2.39996 + rand() * 0.35; // golden angle placement
-    const r = treeOuterRadius(h) * (0.86 + rand() * 0.16);
-    const y = TREE_BASE_Y + h * TREE_HEIGHT - 0.08;
-    const scale = 0.65 + rand() * 0.72 * (1 - h * 0.35);
+    const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.94);
+    const h = 0.065 + uArea * 0.82;
+    const angle = i * 2.39996 + (rand() - 0.5) * 0.34;
+    const r = treeOuterRadius(h) * (0.72 + rand() * 0.22);
+    const droop = 0.20 * (1 - h * 0.55);
+    const y = Math.max(TREE_BASE_Y + 0.06, TREE_BASE_Y + h * TREE_HEIGHT - droop);
+    const scale = (0.56 + rand() * 0.72) * (1.0 - h * 0.34);
 
     baubleTreePos.push({ x: Math.cos(angle) * r, y, z: Math.sin(angle) * r, scale });
-    const nr = 3.2 + rand() * 4.4;
+    const nr = 3.2 + rand() * 4.5;
     const nt = rand() * Math.PI * 2;
     const np = Math.acos(2 * rand() - 1);
     baubleNebulaPos.push({
@@ -481,60 +542,11 @@ export function buildOrnamentsAndGifts(theme) {
   }
   baubles.instanceMatrix.needsUpdate = true;
   if (baubles.instanceColor) baubles.instanceColor.needsUpdate = true;
+  baubles.renderOrder = 3;
   group.add(baubles);
 
-  // Tightly clustered varied-size luxury wrapped gift parcels covering the base center naturally
   const giftGroup = new THREE.Group();
-  const giftMeshes = [];
-  const GIFT_LAYOUT = [
-    { x: -0.18, z: 0.22, w: 0.72, h: 0.58, d: 0.66, ry: 0.22 },
-    { x: 0.54, z: 0.12, w: 0.62, h: 0.66, d: 0.58, ry: -0.34 },
-    { x: -0.88, z: 0.64, w: 0.64, h: 0.46, d: 0.56, ry: 0.42 },
-    { x: 0.82, z: 0.78, w: 0.52, h: 0.44, d: 0.5, ry: -0.52 },
-    { x: -0.22, z: 1.08, w: 0.56, h: 0.36, d: 0.5, ry: 0.14 },
-    { x: 0.34, z: 1.16, w: 0.38, h: 0.3, d: 0.38, ry: -0.26 },
-    { x: 1.32, z: 0.24, w: 0.54, h: 0.42, d: 0.5, ry: 0.62 },
-    { x: -1.32, z: -0.14, w: 0.56, h: 0.52, d: 0.54, ry: -0.32 },
-    { x: 0.46, z: -0.82, w: 0.64, h: 0.5, d: 0.58, ry: 0.38 },
-    { x: -0.58, z: -0.76, w: 0.58, h: 0.48, d: 0.54, ry: -0.48 },
-    { x: -0.92, z: 0.04, w: 0.42, h: 0.34, d: 0.42, ry: 0.76 },
-  ];
-
-  GIFT_LAYOUT.forEach((g, i) => {
-    const pal = theme.giftColors[i % theme.giftColors.length];
-    const boxMat = new THREE.MeshStandardMaterial({
-      color: pal.box,
-      roughness: 0.44,
-      metalness: 0.18,
-      envMapIntensity: 0.85,
-    });
-    const ribMat = new THREE.MeshStandardMaterial({
-      color: pal.ribbon,
-      roughness: 0.22,
-      metalness: 0.86,
-      envMapIntensity: 1.35,
-      emissive: pal.ribbon,
-      emissiveIntensity: 0.12,
-    });
-    const wrap = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(g.w, g.h, g.d), boxMat);
-    const r1 = new THREE.Mesh(new THREE.BoxGeometry(g.w * 1.03, g.h * 1.02, g.d * 0.16), ribMat);
-    const r2 = new THREE.Mesh(new THREE.BoxGeometry(g.w * 0.16, g.h * 1.02, g.d * 1.03), ribMat);
-    // Crisp bow loops
-    const bowGeo = new THREE.TorusGeometry(Math.min(g.w, g.d) * 0.16, 0.025, 8, 18);
-    const b1 = new THREE.Mesh(bowGeo, ribMat);
-    b1.position.set(-0.07, g.h * 0.56, 0);
-    b1.rotation.set(0.5, 0.2, 0.7);
-    const b2 = new THREE.Mesh(bowGeo, ribMat);
-    b2.position.set(0.07, g.h * 0.56, 0);
-    b2.rotation.set(0.5, -0.2, -0.7);
-
-    wrap.add(body, r1, r2, b1, b2);
-    wrap.position.set(g.x, TREE_BASE_Y - 0.72 + g.h * 0.5, g.z);
-    wrap.rotation.y = g.ry;
-    giftGroup.add(wrap);
-    giftMeshes.push({ boxMat, ribMat, idx: i });
-  });
+  giftGroup.visible = false;
   group.add(giftGroup);
 
   function updateTheme(nextTheme) {
@@ -543,23 +555,13 @@ export function buildOrnamentsAndGifts(theme) {
       baubles.setColorAt(i, c);
     }
     if (baubles.instanceColor) baubles.instanceColor.needsUpdate = true;
-
-    for (const gm of giftMeshes) {
-      const pal = nextTheme.giftColors[gm.idx % nextTheme.giftColors.length];
-      gm.boxMat.color.set(pal.box);
-      gm.ribMat.color.set(pal.ribbon);
-      gm.ribMat.emissive.set(pal.ribbon);
-    }
   }
 
   function updateMorph(nebulaFactor, globeFactor) {
     const scaleFade = Math.max(0, 1 - globeFactor * 1.45);
-    const nebFade = Math.max(0, 1 - nebulaFactor * 1.15);
-    giftGroup.visible = scaleFade * nebFade > 0.04;
-    giftGroup.scale.setScalar(Math.max(0.001, scaleFade * nebFade));
-
-    const baubleScaleFade = scaleFade * (1 - nebulaFactor * 0.45);
+    const baubleScaleFade = scaleFade * (1 - nebulaFactor * 0.52);
     baubles.visible = baubleScaleFade > 0.04;
+    if (!baubles.visible) return;
     for (let i = 0; i < BAUBLE_COUNT; i += 1) {
       const tp = baubleTreePos[i];
       const np = baubleNebulaPos[i];
@@ -578,19 +580,18 @@ export function buildOrnamentsAndGifts(theme) {
 }
 
 /**
- * Faceted 8-point Bethlehem Star + volumetric glow halos + toggleable Hakimi Cat-Ear Crown Easter Egg.
+ * Refined Luminous 5-Point Wire/Crystal Christmas Star Topper + Crisp Glowing Pearl-Pink Cat-Ear Crown!
  */
 export function buildStarTopper(theme) {
   const group = new THREE.Group();
-  group.position.y = TREE_TOP_Y + 0.14;
+  group.position.y = TREE_TOP_Y + 0.22;
 
-  // Main 4 long + 4 diagonal crystal star shape
+  // Sleek, refined 5-point star (slender graceful arms, not a chunky blob!)
   const starShape = new THREE.Shape();
-  const points = 8;
+  const points = 5;
   for (let i = 0; i < points * 2; i += 1) {
     const isOuter = i % 2 === 0;
-    const isCardinal = i % 4 === 0;
-    const r = isOuter ? (isCardinal ? 0.62 : 0.36) : 0.14;
+    const r = isOuter ? 0.44 : 0.16;
     const a = (i / (points * 2)) * Math.PI * 2 + Math.PI / 2;
     const x = Math.cos(a) * r;
     const y = Math.sin(a) * r;
@@ -600,10 +601,10 @@ export function buildStarTopper(theme) {
   starShape.closePath();
 
   const starGeo = new THREE.ExtrudeGeometry(starShape, {
-    depth: 0.05,
+    depth: 0.045,
     bevelEnabled: true,
-    bevelThickness: 0.035,
-    bevelSize: 0.025,
+    bevelThickness: 0.03,
+    bevelSize: 0.018,
     bevelSegments: 2,
   });
   starGeo.center();
@@ -611,102 +612,116 @@ export function buildStarTopper(theme) {
   const starMat = new THREE.MeshStandardMaterial({
     color: theme.starCore,
     emissive: theme.starHalo,
-    emissiveIntensity: 1.15,
-    metalness: 0.85,
+    emissiveIntensity: 1.05,
+    metalness: 0.72,
     roughness: 0.14,
   });
   const starMesh = new THREE.Mesh(starGeo, starMat);
   group.add(starMesh);
 
-  // Soft radiating radial glow + tapered feathered 4-point flare behind the star
+  // Delicate luminous outer star-wire aura (gives Jinji-like airy hand-drawn golden star charm!)
+  const wirePoints = [];
+  for (let i = 0; i <= points * 2; i += 1) {
+    const idx = i % (points * 2);
+    const r = idx % 2 === 0 ? 0.56 : 0.21;
+    const a = (idx / (points * 2)) * Math.PI * 2 + Math.PI / 2;
+    wirePoints.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0));
+  }
+  const wireCurve = new THREE.CatmullRomCurve3(wirePoints, true, 'catmullrom', 0.05);
+  const wireGeo = new THREE.TubeGeometry(wireCurve, 96, 0.016, 8, true);
+  const wireMat = new THREE.MeshBasicMaterial({
+    color: theme.starCore,
+    transparent: true,
+    opacity: 0.88,
+  });
+  starMesh.add(new THREE.Mesh(wireGeo, wireMat));
+
+  // Silky feathered radial starlight flare
   const glowCanvas = document.createElement('canvas');
   glowCanvas.width = 256;
   glowCanvas.height = 256;
   const gctx = glowCanvas.getContext('2d');
-  const grad = gctx.createRadialGradient(128, 128, 4, 128, 128, 120);
-  grad.addColorStop(0, 'rgba(255,255,244,0.92)');
-  grad.addColorStop(0.18, 'rgba(255,228,158,0.52)');
-  grad.addColorStop(0.5, 'rgba(255,188,92,0.12)');
-  grad.addColorStop(1, 'rgba(255,180,80,0)');
+  const grad = gctx.createRadialGradient(128, 128, 3, 128, 128, 122);
+  grad.addColorStop(0, 'rgba(255,255,250,0.95)');
+  grad.addColorStop(0.15, 'rgba(255,236,180,0.58)');
+  grad.addColorStop(0.45, 'rgba(255,200,118,0.16)');
+  grad.addColorStop(1, 'rgba(255,180,90,0)');
   gctx.fillStyle = grad;
   gctx.fillRect(0, 0, 256, 256);
 
-  // Feathered tapered cross flare (no hard rectangle ends!)
-  const horiz = gctx.createLinearGradient(8, 128, 248, 128);
-  horiz.addColorStop(0, 'rgba(255,252,235,0)');
-  horiz.addColorStop(0.5, 'rgba(255,252,235,0.72)');
-  horiz.addColorStop(1, 'rgba(255,252,235,0)');
-  gctx.fillStyle = horiz;
-  gctx.beginPath();
-  gctx.moveTo(8, 128);
-  gctx.quadraticCurveTo(128, 121, 248, 128);
-  gctx.quadraticCurveTo(128, 135, 8, 128);
-  gctx.fill();
-
-  const vert = gctx.createLinearGradient(128, 8, 128, 248);
-  vert.addColorStop(0, 'rgba(255,252,235,0)');
-  vert.addColorStop(0.5, 'rgba(255,252,235,0.72)');
-  vert.addColorStop(1, 'rgba(255,252,235,0)');
-  gctx.fillStyle = vert;
-  gctx.beginPath();
-  gctx.moveTo(128, 8);
-  gctx.quadraticCurveTo(121, 128, 128, 248);
-  gctx.quadraticCurveTo(135, 128, 128, 8);
-  gctx.fill();
+  const drawRay = (angleRad, len, halfThick, alpha) => {
+    gctx.save();
+    gctx.translate(128, 128);
+    gctx.rotate(angleRad);
+    const rg = gctx.createLinearGradient(-len, 0, len, 0);
+    rg.addColorStop(0, 'rgba(255,254,244,0)');
+    rg.addColorStop(0.5, `rgba(255,254,244,${alpha})`);
+    rg.addColorStop(1, 'rgba(255,254,244,0)');
+    gctx.fillStyle = rg;
+    gctx.beginPath();
+    gctx.moveTo(-len, 0);
+    gctx.quadraticCurveTo(0, -halfThick, len, 0);
+    gctx.quadraticCurveTo(0, halfThick, -len, 0);
+    gctx.fill();
+    gctx.restore();
+  };
+  drawRay(0, 118, 5.5, 0.80);
+  drawRay(Math.PI / 2, 118, 5.5, 0.80);
+  drawRay(Math.PI / 4, 78, 3.5, 0.45);
+  drawRay(-Math.PI / 4, 78, 3.5, 0.45);
 
   const glowTex = new THREE.CanvasTexture(glowCanvas);
   const glowMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: theme.starHalo,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.82,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
   const glowSprite = new THREE.Sprite(glowMat);
-  glowSprite.scale.set(2.3, 2.3, 1);
+  glowSprite.scale.set(2.55, 2.55, 1);
   group.add(glowSprite);
 
-  // Toggleable luminous jewelry-style 🐱 Hakimi Cat-Ear Crown (crisp outer-white + glowing inner-pink!)
+  // Crisp luminous pearl-white + vivid rose-pink 🐱 Hakimi Cat-Ear Star Crown (ZERO bloom washout!)
   const catCrown = new THREE.Group();
   catCrown.visible = false;
 
   const earOuterMat = new THREE.MeshStandardMaterial({
     color: 0xfff5fb,
-    emissive: theme.starHalo,
-    emissiveIntensity: 0.28,
-    metalness: 0.16,
+    emissive: 0xffb2dc,
+    emissiveIntensity: 0.34,
+    metalness: 0.14,
     roughness: 0.22,
     envMapIntensity: 0.65,
   });
   const earInnerMat = new THREE.MeshStandardMaterial({
-    color: 0xff62b2,
-    emissive: 0xe63b96,
-    emissiveIntensity: 0.42,
+    color: 0xff3b96,
+    emissive: 0xd9267c,
+    emissiveIntensity: 0.45,
     roughness: 0.28,
     metalness: 0.04,
-    envMapIntensity: 0.35,
+    envMapIntensity: 0.3,
   });
   const hoopMat = new THREE.MeshStandardMaterial({
-    color: 0xffeef8,
+    color: 0xffeff8,
     emissive: theme.starHalo,
-    emissiveIntensity: 0.32,
-    metalness: 0.65,
+    emissiveIntensity: 0.38,
+    metalness: 0.62,
     roughness: 0.18,
-    envMapIntensity: 0.9,
+    envMapIntensity: 0.85,
   });
 
-  // Slender luminous halo arc nestled cleanly behind the star
-  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.022, 12, 42, Math.PI * 1.12), hoopMat);
-  haloRing.rotation.z = -Math.PI * 0.06;
-  haloRing.position.set(0, 0.01, -0.03);
+  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.024, 12, 46, Math.PI * 1.16), hoopMat);
+  haloRing.rotation.z = -Math.PI * 0.08;
+  haloRing.position.set(0, 0.02, -0.02);
   catCrown.add(haloRing);
 
   const makeEar = (side) => {
     const earShape = new THREE.Shape();
     earShape.moveTo(0, 0);
-    earShape.quadraticCurveTo(side * 0.06, 0.36, side * 0.22, 0.42);
-    earShape.quadraticCurveTo(side * 0.34, 0.22, side * 0.24, -0.02);
+    earShape.quadraticCurveTo(side * 0.07, 0.40, side * 0.25, 0.48);
+    earShape.quadraticCurveTo(side * 0.39, 0.24, side * 0.27, -0.02);
     earShape.closePath();
     const earGeo = new THREE.ExtrudeGeometry(earShape, {
       depth: 0.048,
@@ -717,22 +732,21 @@ export function buildStarTopper(theme) {
     });
     earGeo.center();
     const earOuter = new THREE.Mesh(earGeo, earOuterMat);
-    earOuter.position.set(side * 0.34, 0.37, 0.01);
-    earOuter.rotation.z = side * -0.2;
+    earOuter.position.set(side * 0.38, 0.42, 0.01);
+    earOuter.rotation.z = side * -0.18;
 
     const innerGeo = earGeo.clone();
     innerGeo.scale(0.58, 0.56, 0.9);
     const earInner = new THREE.Mesh(innerGeo, earInnerMat);
-    earInner.position.set(earOuter.position.x + side * 0.008, earOuter.position.y - 0.022, 0.034);
+    earInner.position.set(earOuter.position.x + side * 0.008, earOuter.position.y - 0.024, 0.036);
     earInner.rotation.copy(earOuter.rotation);
 
     return [earOuter, earInner];
   };
   catCrown.add(...makeEar(-1), ...makeEar(1));
 
-  // Tiny luminous jewel drop tucked below the star
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 12), starMat);
-  bell.position.set(0, -0.4, 0.08);
+  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.064, 16, 12), starMat);
+  bell.position.set(0, -0.40, 0.08);
   catCrown.add(bell);
 
   group.add(catCrown);
@@ -740,8 +754,8 @@ export function buildStarTopper(theme) {
   function updateTheme(nextTheme) {
     starMat.color.set(nextTheme.starCore);
     starMat.emissive.set(nextTheme.starHalo);
+    wireMat.color.set(nextTheme.starCore);
     glowMat.color.set(nextTheme.starHalo);
-    earOuterMat.emissive.set(nextTheme.starHalo);
     hoopMat.emissive.set(nextTheme.starHalo);
   }
 
@@ -749,8 +763,176 @@ export function buildStarTopper(theme) {
 }
 
 /**
- * Wet obsidian mirror floor glow beneath the tree.
+ * Rolling Moonlit Winter Snow Hill:
+ * Gently arches as a curved alpine hilltop covering ONLY the bottom ~20–24% of the portrait frame,
+ * leaving 76–80% deep starry night sky + fireworks behind the entire glowing Christmas tree!
  */
+export function buildSnowLandscape(theme) {
+  const geo = new THREE.PlaneGeometry(46, 30, 84, 56);
+  geo.rotateX(-Math.PI / 2);
+
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i += 1) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+
+    // Gentle picturesque hilltop crest directly under the tree, curving smoothly DOWN in back so horizon stays low (~22% height)!
+    const centerHill = Math.exp(-r * r * 0.055) * 0.34;
+    // Soft side rolling snowdrifts creating an organic curved hill horizon (NOT a straight flat ruler line!)
+    const sideHills = Math.sin(x * 0.22 - 0.5) * 0.32 + Math.cos(x * 0.13 + z * 0.12) * 0.22;
+    const backRollOff = -Math.max(0, -z - 2.2) * 0.16;
+    const frontSlope = -Math.max(0, z - 2.6) * 0.095;
+
+    const y = centerHill + backRollOff + frontSlope + sideHills * Math.min(1, r / 3.8);
+    pos.setY(i, y);
+  }
+  geo.computeVertexNormals();
+
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: SNOW_SLOPE_VERTEX,
+    fragmentShader: SNOW_SLOPE_FRAGMENT,
+    transparent: true,
+    depthWrite: true,
+    uniforms: {
+      uTime: { value: 0 },
+      uSnowBase: { value: new THREE.Color(theme.snowBase) },
+      uSnowHighlight: { value: new THREE.Color(theme.snowHighlight) },
+      uSnowShadow: { value: new THREE.Color(theme.snowShadow) },
+      uBounce: { value: new THREE.Color(theme.snowBounce) },
+      uBounceAccent: { value: new THREE.Color(theme.snowBounceAccent) },
+      uHorizonSky: { value: new THREE.Color(theme.bgHorizon) },
+      uOpacity: { value: 1.0 },
+    },
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.y = TREE_BASE_Y - 0.62;
+  mesh.renderOrder = 0;
+
+  function updateTheme(nextTheme) {
+    mat.uniforms.uSnowBase.value.set(nextTheme.snowBase);
+    mat.uniforms.uSnowHighlight.value.set(nextTheme.snowHighlight);
+    mat.uniforms.uSnowShadow.value.set(nextTheme.snowShadow);
+    mat.uniforms.uBounce.value.set(nextTheme.snowBounce);
+    mat.uniforms.uBounceAccent.value.set(nextTheme.snowBounceAccent);
+    mat.uniforms.uHorizonSky.value.set(nextTheme.bgHorizon);
+  }
+
+  return { mesh, mat, updateTheme };
+}
+
+/**
+ * 3 Tasteful Distant Night-Sky Fireworks blooming behind the upper tree.
+ */
+export function buildFireworks(theme) {
+  const rand = mulberry32(20261231);
+
+  const BURSTS = [
+    // Upper-left hero golden chrysanthemum burst
+    { origin: [-4.05, 5.15, -10.2], radius: 2.05, rays: 64, trailSteps: 18, cycleOffset: 0.44, role: 0 },
+    // Upper-right vibrant champagne-rose peony burst
+    { origin: [4.25, 4.75, -10.8], radius: 1.85, rays: 58, trailSteps: 17, cycleOffset: 0.58, role: 1 },
+    // Mid-left crisp frost-blue secondary burst
+    { origin: [-4.65, 2.30, -11.6], radius: 1.38, rays: 44, trailSteps: 15, cycleOffset: 0.32, role: 2 },
+  ];
+
+  let totalPts = 0;
+  for (const b of BURSTS) totalPts += b.rays * b.trailSteps;
+
+  const pos = new Float32Array(totalPts * 3);
+  const origins = new Float32Array(totalPts * 3);
+  const dirs = new Float32Array(totalPts * 3);
+  const trailFracs = new Float32Array(totalPts);
+  const cycleOffsets = new Float32Array(totalPts);
+  const radii = new Float32Array(totalPts);
+  const colors = new Float32Array(totalPts * 3);
+  const seeds = new Float32Array(totalPts);
+  const roles = new Uint8Array(totalPts);
+
+  let idx = 0;
+  for (const b of BURSTS) {
+    for (let r = 0; r < b.rays; r += 1) {
+      const yDir = 1 - (r / Math.max(1, b.rays - 1)) * 2;
+      const radXY = Math.sqrt(Math.max(0, 1 - yDir * yDir));
+      const theta = r * 2.399963 + (rand() - 0.5) * 0.24;
+      const dx = Math.cos(theta) * radXY + (rand() - 0.5) * 0.12;
+      const dy = yDir + (rand() - 0.5) * 0.12;
+      const dz = (Math.sin(theta) * radXY) * 0.42;
+      const len = Math.hypot(dx, dy, dz) || 1;
+      const speedJitter = 0.74 + rand() * 0.34;
+      const raySeed = rand();
+
+      for (let s = 0; s < b.trailSteps; s += 1) {
+        const tf = s / Math.max(1, b.trailSteps - 1);
+        pos[idx * 3] = b.origin[0];
+        pos[idx * 3 + 1] = b.origin[1];
+        pos[idx * 3 + 2] = b.origin[2];
+
+        origins[idx * 3] = b.origin[0];
+        origins[idx * 3 + 1] = b.origin[1];
+        origins[idx * 3 + 2] = b.origin[2];
+
+        dirs[idx * 3] = (dx / len) * speedJitter;
+        dirs[idx * 3 + 1] = (dy / len) * speedJitter;
+        dirs[idx * 3 + 2] = (dz / len) * speedJitter;
+
+        trailFracs[idx] = tf;
+        cycleOffsets[idx] = b.cycleOffset;
+        radii[idx] = b.radius;
+        seeds[idx] = raySeed + tf * 0.3;
+        roles[idx] = b.role;
+        idx += 1;
+      }
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aOrigin', new THREE.BufferAttribute(origins, 3));
+  geo.setAttribute('aDir', new THREE.BufferAttribute(dirs, 3));
+  geo.setAttribute('aTrailFrac', new THREE.BufferAttribute(trailFracs, 1));
+  geo.setAttribute('aCycleOffset', new THREE.BufferAttribute(cycleOffsets, 1));
+  geo.setAttribute('aRadius', new THREE.BufferAttribute(radii, 1));
+  geo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 4.5, -11), 16);
+
+  function updateTheme(nextTheme) {
+    const c0 = new THREE.Color(nextTheme.fwPrimary || '#ffdf88');
+    const c1 = new THREE.Color(nextTheme.fwSecondary || '#ffd0e0');
+    const c2 = new THREE.Color(nextTheme.fwTertiary || '#8ce0ff');
+    const colAttr = geo.getAttribute('aColor');
+    const arr = colAttr.array;
+    for (let i = 0; i < roles.length; i += 1) {
+      const c = roles[i] === 0 ? c0 : roles[i] === 1 ? c1 : c2;
+      arr[i * 3] = c.r;
+      arr[i * 3 + 1] = c.g;
+      arr[i * 3 + 2] = c.b;
+    }
+    colAttr.needsUpdate = true;
+  }
+  updateTheme(theme);
+
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: FIREWORK_VERTEX,
+    fragmentShader: FIREWORK_FRAGMENT,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      uOpacity: { value: 0.92 },
+    },
+  });
+
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  points.renderOrder = 1;
+  return { points, mat, updateTheme };
+}
+
 export function buildFloorMirror(theme) {
   const geo = new THREE.PlaneGeometry(24, 24);
   const mat = new THREE.ShaderMaterial({
@@ -763,7 +945,7 @@ export function buildFloorMirror(theme) {
       uTime: { value: 0 },
       uGlow: { value: new THREE.Color(theme.floorGlow) },
       uAccent: { value: new THREE.Color(theme.floorAccent) },
-      uOpacity: { value: 0.92 },
+      uOpacity: { value: 0.0 },
       uGlobeMode: { value: 0.0 },
     },
   });
@@ -773,11 +955,8 @@ export function buildFloorMirror(theme) {
   return { mesh, mat };
 }
 
-/**
- * Deep velvet night sky dome with whisper-soft northern aurora veil.
- */
 export function buildSkyDome(theme) {
-  const geo = new THREE.SphereGeometry(48, 32, 24);
+  const geo = new THREE.SphereGeometry(56, 36, 28);
   const mat = new THREE.ShaderMaterial({
     vertexShader: SKY_VERTEX,
     fragmentShader: SKY_FRAGMENT,
@@ -795,24 +974,37 @@ export function buildSkyDome(theme) {
   return { mesh: new THREE.Mesh(geo, mat), mat };
 }
 
-/**
- * Layered depth-of-field falling snow motes.
- */
 export function buildAmbientSnow(theme) {
-  const rand = mulberry32(55109);
-  const COUNT = 1550;
+  const rand = mulberry32(55118);
+  const CRISP_COUNT = 2000;
+  const BOKEH_COUNT = 340;
+  const COUNT = CRISP_COUNT + BOKEH_COUNT;
+
   const pos = new Float32Array(COUNT * 3);
   const size = new Float32Array(COUNT);
   const phase = new Float32Array(COUNT);
   const speed = new Float32Array(COUNT);
+  const layer = new Float32Array(COUNT);
 
   for (let i = 0; i < COUNT; i += 1) {
-    pos[i * 3] = (rand() - 0.5) * 26;
-    pos[i * 3 + 1] = rand() * 18 - 6;
-    pos[i * 3 + 2] = (rand() - 0.5) * 22;
-    size[i] = 0.08 + Math.pow(rand(), 1.8) * 0.34;
+    const isBokeh = i >= CRISP_COUNT;
+    if (isBokeh) {
+      const isFront = rand() > 0.45;
+      pos[i * 3] = (rand() - 0.5) * 18;
+      pos[i * 3 + 1] = rand() * 16 - 5;
+      pos[i * 3 + 2] = isFront ? (3.5 + rand() * 5.2) : (-4.5 - rand() * 7.5);
+      size[i] = 0.48 + Math.pow(rand(), 1.35) * 1.15;
+      speed[i] = 0.16 + rand() * 0.28;
+      layer[i] = 1.0;
+    } else {
+      pos[i * 3] = (rand() - 0.5) * 26;
+      pos[i * 3 + 1] = rand() * 21 - 6;
+      pos[i * 3 + 2] = (rand() - 0.5) * 24;
+      size[i] = 0.055 + Math.pow(rand(), 2.0) * 0.19;
+      speed[i] = 0.36 + rand() * 0.72;
+      layer[i] = 0.0;
+    }
     phase[i] = rand();
-    speed[i] = 0.38 + rand() * 0.78;
   }
 
   const geo = new THREE.BufferGeometry();
@@ -820,6 +1012,7 @@ export function buildAmbientSnow(theme) {
   geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
   geo.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
   geo.setAttribute('aSpeed', new THREE.BufferAttribute(speed, 1));
+  geo.setAttribute('aLayer', new THREE.BufferAttribute(layer, 1));
 
   const mat = new THREE.ShaderMaterial({
     vertexShader: SNOW_VERTEX,
@@ -831,16 +1024,16 @@ export function buildAmbientSnow(theme) {
       uTime: { value: 0 },
       uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
       uColor: { value: new THREE.Color(theme.snowTint) },
+      uBokehWarm: { value: new THREE.Color(theme.bokehWarm || '#ffe094') },
+      uBokehFade: { value: 1.0 },
     },
   });
 
-  return { points: new THREE.Points(geo, mat), mat };
+  const points = new THREE.Points(geo, mat);
+  points.renderOrder = 6;
+  return { points, mat };
 }
 
-/**
- * Precomputed 3D sample cloud used by Mode 3 (Cyber ASCII Matrix).
- * Reproduces the exact sculpted botanical silhouette + garland lights + star.
- */
 export function buildAsciiSamplePoints() {
   const rand = mulberry32(314159);
   const pts = [];
@@ -864,7 +1057,6 @@ export function buildAsciiSamplePoints() {
     });
   }
 
-  // Fairy lights spiral
   for (let i = 0; i < 220; i += 1) {
     const h = 0.05 + (i / 220) * 0.9;
     const angle = h * Math.PI * 2 * 7.4;
@@ -879,7 +1071,6 @@ export function buildAsciiSamplePoints() {
     });
   }
 
-  // Gifts / trunk base
   for (let i = 0; i < 120; i += 1) {
     const angle = rand() * Math.PI * 2;
     const r = rand() * 0.32;

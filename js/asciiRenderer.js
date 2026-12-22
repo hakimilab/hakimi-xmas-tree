@@ -119,7 +119,7 @@ function sampleTierProfile(u) {
   // Subtle botanical flare blended gently with shared treeOuterRadius curve
   const flare = Math.pow(localT, 0.92);
   const tierRadiusFrac = f0 + (f1 - f0) * flare;
-  const refNorm = clamp(treeOuterRadius(1 - u) / 2.94, 0.02, 1);
+  const refNorm = clamp(treeOuterRadius(1 - u) / 3.50, 0.02, 1);
   const widthFrac = u < 0.02 ? 0 : tierRadiusFrac * 0.88 + refNorm * 0.12;
   // Soft ambient occlusion directly beneath the overhanging bough above
   const overhangShade = tierIdx > 0 && localT < 0.22 ? 0.76 + (localT / 0.22) * 0.24 : 1.0;
@@ -326,9 +326,11 @@ export class AsciiTreeRenderer {
     let reflRows;
 
     if (isPortrait) {
-      cellH = Math.max(15, Math.round(w / (uiHidden ? 46 : 50)));
       treeRows = uiHidden ? 34 : 31;
       maxHalfCols = uiHidden ? 22 : 21;
+      const cellByW = Math.round(w / (uiHidden ? 46 : 50));
+      const cellByH = Math.floor((h * (uiHidden ? 0.62 : 0.56)) / treeRows);
+      cellH = Math.max(10, Math.min(cellByW, cellByH));
       promptY = Math.round(h * (uiHidden ? 0.068 : 0.088));
       treeTopY = Math.round(h * (uiHidden ? 0.194 : 0.214));
       captionY = uiHidden ? Math.round(h * 0.93) : h - 172;

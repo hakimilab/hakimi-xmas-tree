@@ -6,7 +6,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 import { THEMES, THEME_ORDER, applyThemeCss } from './themes.js';
-import { PARTICLE_VERTEX, PARTICLE_FRAGMENT } from './shaders.js';
+import { FOLIAGE_VERTEX, FOLIAGE_FRAGMENT, PARTICLE_VERTEX, PARTICLE_FRAGMENT } from './shaders.js';
 import {
   buildHeroParticleData,
   recolorHeroParticles,
@@ -14,6 +14,8 @@ import {
   buildTreeCoreGlow,
   buildOrnamentsAndGifts,
   buildStarTopper,
+  buildSnowLandscape,
+  buildFireworks,
   buildFloorMirror,
   buildSkyDome,
   buildAmbientSnow,
@@ -91,12 +93,12 @@ const renderer = new THREE.WebGLRenderer({
 });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.96;
+renderer.toneMappingExposure = 1.04;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 120);
-camera.position.set(0, 1.35, 12.2);
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 140);
+camera.position.set(0, 1.35, 13.0);
 
 // Studio PMREM environment map so metallic baubles, gift ribbons, and antique brass gleam luxuriously
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -125,9 +127,9 @@ const composer = new EffectComposer(renderer);
 const renderPass = new RenderPass(scene, camera);
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.34, // strength (silky, zero whiteout!)
-  0.42, // radius
-  0.76, // threshold (protects cream Polaroids & snow globe!)
+  0.44, // silky cinema bloom on fairy lights, fireworks & star topper
+  0.48, // lush dreamy radius
+  0.86, // protects moonlit snow slope, Polaroids & snow globe from whiteout!
 );
 const outputPass = new OutputPass();
 composer.addPass(renderPass);
@@ -144,6 +146,28 @@ const worldGroup = new THREE.Group();
 scene.add(worldGroup);
 
 const heroData = buildHeroParticleData(initialTheme);
+
+// Layer 1: Normal-blended sculpted 12-tier botanical evergreen foliage (ZERO milky whiteout!)
+const foliageMat = new THREE.ShaderMaterial({
+  vertexShader: FOLIAGE_VERTEX,
+  fragmentShader: FOLIAGE_FRAGMENT,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.NormalBlending,
+  uniforms: {
+    uTime: { value: 0 },
+    uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+    uMorphNebula: { value: 0 },
+    uMorphGlobe: { value: 0 },
+    uSizeScale: { value: 1.0 },
+    uBrightnessBoost: { value: 1.08 },
+  },
+});
+const foliagePoints = new THREE.Points(heroData.foliageGeometry, foliageMat);
+foliagePoints.renderOrder = 2;
+worldGroup.add(foliagePoints);
+
+// Layer 2: Additive jewel fairy lights, draped garland sparkles, bokeh & Mode 4 snow globe flakes!
 const heroMat = new THREE.ShaderMaterial({
   vertexShader: PARTICLE_VERTEX,
   fragmentShader: PARTICLE_FRAGMENT,
@@ -159,8 +183,8 @@ const heroMat = new THREE.ShaderMaterial({
     uSizeScale: { value: 1.0 },
   },
 });
-const heroPoints = new THREE.Points(heroData.geometry, heroMat);
-heroPoints.renderOrder = 2; // stays behind Mode 4 Hakimi sprite (renderOrder 9) so snow never hazes over her!
+const heroPoints = new THREE.Points(heroData.sparkleGeometry, heroMat);
+heroPoints.renderOrder = 4; // sits cleanly over foliage & baubles, behind Mode 4 Hakimi sprite (renderOrder 9)!
 worldGroup.add(heroPoints);
 
 const ribbons = buildSilkRibbons(initialTheme);
@@ -174,6 +198,12 @@ worldGroup.add(ornaments.group);
 
 const topper = buildStarTopper(initialTheme);
 worldGroup.add(topper.group);
+
+const snowLandscape = buildSnowLandscape(initialTheme);
+scene.add(snowLandscape.mesh);
+
+const fireworks = buildFireworks(initialTheme);
+scene.add(fireworks.points);
 
 const floor = buildFloorMirror(initialTheme);
 scene.add(floor.mesh);
@@ -371,12 +401,16 @@ function handleResize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 
+  foliageMat.uniforms.uPixelRatio.value = dpr;
   heroMat.uniforms.uPixelRatio.value = dpr;
   ambientSnow.mat.uniforms.uPixelRatio.value = dpr;
+  fireworks.mat.uniforms.uPixelRatio.value = dpr;
 
-  // Frame tree gracefully in both wide 16:9 AND narrow 3:4 portrait!
+  // Frame tree majestically in both wide 16:9 AND narrow 3:4 portrait!
   const isPortrait = h > w * 1.05;
-  heroMat.uniforms.uSizeScale.value = isPortrait ? 0.92 : 1.0;
+  const sScale = isPortrait ? 1.0 : 1.04;
+  foliageMat.uniforms.uSizeScale.value = sScale;
+  heroMat.uniforms.uSizeScale.value = sScale;
   updateCameraTargetForMode();
 
   asciiRenderer.resize(w, h, dpr);
@@ -391,8 +425,9 @@ function updateCameraTargetForMode() {
     state.targetCamDist = isPortrait ? 14.8 : 11.0;
     state.targetCamPitch = 0.04;
   } else {
-    state.targetCamDist = isPortrait ? 17.8 : 15.6;
-    state.targetCamPitch = 0.06;
+    // Commanding cinema framing: tree + star + curved snow hill fill ~85% height with lush breathing room!
+    state.targetCamDist = isPortrait ? 15.2 : 13.6;
+    state.targetCamPitch = 0.085;
   }
 }
 
@@ -405,15 +440,19 @@ function applyTheme(themeId) {
   state.themeId = themeId;
   const theme = applyThemeCss(themeId);
 
-  recolorHeroParticles(heroData.geometry, heroData.roleFlags, theme);
+  recolorHeroParticles(heroData, theme);
   ribbons.materials.forEach(({ mat }) => {
     mat.uniforms.uColorA.value.set(theme.ribbonA);
     mat.uniforms.uColorB.value.set(theme.ribbonB);
   });
-  treeCore.mat.uniforms.uColorInner.value.set(theme.needlesInner);
-  treeCore.mat.uniforms.uColorTip.value.set(theme.needlesMid);
+  treeCore.mat.uniforms.uColorInner.value.set(theme.coreInner || theme.needlesInner);
+  treeCore.mat.uniforms.uColorMid.value.set(theme.coreMid || theme.needlesMid);
+  treeCore.mat.uniforms.uColorGlow.value.set(theme.coreGlow || theme.needlesTip);
+  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 1.34 : themeId === 'champagne' ? 1.20 : 0.96;
   ornaments.updateTheme(theme);
   topper.updateTheme(theme);
+  snowLandscape.updateTheme(theme);
+  fireworks.updateTheme(theme);
   const isGlobe = state.mode === 'globe';
   floor.mat.uniforms.uGlow.value.set(isGlobe ? (theme.globeFloorGlow || '#0c2042') : theme.floorGlow);
   floor.mat.uniforms.uAccent.value.set(isGlobe ? (theme.globeFloorAccent || '#ffd482') : theme.floorAccent);
@@ -423,6 +462,7 @@ function applyTheme(themeId) {
   sky.mat.uniforms.uAuroraA.value.set(theme.auroraA);
   sky.mat.uniforms.uAuroraB.value.set(theme.auroraB);
   ambientSnow.mat.uniforms.uColor.value.set(theme.snowTint);
+  ambientSnow.mat.uniforms.uBokehWarm.value.set(theme.bokehWarm || '#ffe094');
   snowGlobe.updateTheme(theme);
   underFill.color.set(theme.globeGlow);
 
@@ -856,7 +896,7 @@ function renderFrame(dt) {
   state.camDist = THREE.MathUtils.lerp(state.camDist, state.targetCamDist, 1 - Math.exp(-dt * 5.0));
   state.camPitch = THREE.MathUtils.lerp(state.camPitch, state.targetCamPitch, 1 - Math.exp(-dt * 5.0));
 
-  const lookY = state.mode === 'globe' ? -0.68 : state.mode === 'gesture' && state.gestureExpanded ? 0.3 : 0.22;
+  const lookY = state.mode === 'globe' ? -0.68 : state.mode === 'gesture' && state.gestureExpanded ? 0.3 : 0.45;
   camera.position.set(
     0,
     lookY + Math.sin(state.camPitch) * state.camDist,
@@ -870,35 +910,43 @@ function renderFrame(dt) {
   camera.updateMatrixWorld();
   snowGlobe.group.rotation.y = totalRot * 0.55;
 
-  // Morph uniforms
+  // Morph uniforms for BOTH Normal-blended foliage & Additive sparkle clouds
+  foliageMat.uniforms.uTime.value = t;
+  foliageMat.uniforms.uMorphNebula.value = state.morphNebula;
+  foliageMat.uniforms.uMorphGlobe.value = state.morphGlobe;
+  foliagePoints.visible = state.morphGlobe < 0.92;
+
   heroMat.uniforms.uTime.value = t;
   heroMat.uniforms.uMorphNebula.value = state.morphNebula;
   heroMat.uniforms.uMorphGlobe.value = state.morphGlobe;
   heroMat.uniforms.uSwirlBoost.value = state.swirlBoost;
 
-  // Update solid ornaments / ribbons / core glow / star topper visibility gracefully
+  // Update solid ornaments / ribbons / volumetric core / star topper visibility gracefully
   const treeVis = Math.max(0, 1 - state.morphGlobe * 1.5);
+  const coreFade = treeVis * Math.max(0, 1 - state.morphNebula * 1.45);
   ribbons.materials.forEach(({ mat, baseOpacity }) => {
     mat.uniforms.uTime.value = t;
     mat.uniforms.uOpacity.value = baseOpacity * treeVis * Math.max(0, 1 - state.morphNebula * 1.2);
   });
-  treeCore.mat.uniforms.uOpacity.value = 0.34 * treeVis * Math.max(0, 1 - state.morphNebula * 1.35);
+  treeCore.mesh.visible = coreFade > 0.03;
+  treeCore.mat.depthWrite = false;
+  treeCore.mat.uniforms.uOpacity.value = 0.45 * coreFade;
   ornaments.updateMorph(state.morphNebula, state.morphGlobe);
 
   const starScale = Math.max(0.001, treeVis * Math.max(0, 1 - state.morphNebula * 1.25));
   topper.group.visible = starScale > 0.04;
   topper.group.scale.setScalar(starScale);
-  topper.starMesh.rotation.y = Math.sin(t * 0.55) * 0.35; // keep faceted front visible cleanly!
+  topper.starMesh.rotation.y = Math.sin(t * 0.55) * 0.26;
   topper.catCrown.rotation.y = Math.sin(t * 0.8) * 0.14;
-  const pulse = 2.4 + Math.sin(t * 2.1) * 0.25;
+  const pulse = 2.55 + Math.sin(t * 2.1) * 0.24;
   topper.glowSprite.scale.set(pulse, pulse, 1);
 
-  // Tune selective bloom per mode (including full tree->nebula morph!) so Polaroids & Snow Globe stay RAZOR CRISP with zero bloom glare!
+  // Tune selective bloom per mode so Polaroids & Snow Globe stay RAZOR CRISP while Mode 1 jewels radiate softly!
   const polaroidsActive = state.mode === 'gesture' || state.morphNebula > 0.03;
-  bloomPass.threshold = polaroidsActive ? 1.45 : state.mode === 'globe' ? 1.15 : 0.78;
+  bloomPass.threshold = polaroidsActive ? 1.45 : state.mode === 'globe' ? 1.15 : 0.88;
   bloomPass.strength = polaroidsActive
     ? (state.focusedPolaroid >= 0 ? 0.16 : 0.22)
-    : state.mode === 'globe' ? 0.22 : 0.34;
+    : state.mode === 'globe' ? 0.22 : (state.themeId === 'hakimi' ? 0.38 : 0.42);
 
   // Polaroid animation (Mode 2)
   const isGesture = state.mode === 'gesture';
@@ -998,16 +1046,28 @@ function renderFrame(dt) {
     snowGlobe.update(t, renderer.getPixelRatio());
   }
 
-  // Floor & sky & ambient snow
+  // Rolling Winter Snow Slope, Distant Fireworks, Mirror Floor (Mode 4), Sky & 2-Depth Bokeh Snow
+  const landscapeVis = Math.max(0, 1 - state.morphGlobe * 1.6) * Math.max(0, 1 - state.morphNebula * 1.25);
+  snowLandscape.mesh.visible = landscapeVis > 0.02;
+  snowLandscape.mat.uniforms.uTime.value = t;
+  snowLandscape.mat.uniforms.uOpacity.value = landscapeVis;
+
+  const fwVis = Math.max(0, 1 - state.morphGlobe * 1.6) * (1.0 - state.morphNebula * 0.72);
+  fireworks.points.visible = fwVis > 0.03;
+  fireworks.mat.uniforms.uTime.value = t;
+  fireworks.mat.uniforms.uOpacity.value = 0.94 * fwVis;
+
   floor.mat.uniforms.uTime.value = t;
   floor.mat.uniforms.uGlobeMode.value = state.mode === 'globe' ? 1.0 : 0.0;
-  floor.mat.uniforms.uOpacity.value = state.mode === 'globe' ? 0.68 : (0.78 * (1 - state.morphNebula * 0.78));
+  floor.mat.uniforms.uOpacity.value = state.mode === 'globe' ? 0.68 : 0.0;
+  floor.mesh.visible = floor.mat.uniforms.uOpacity.value > 0.01;
   floor.mesh.position.y = state.mode === 'globe' ? -2.96 : TREE_BASE_Y - 0.74;
-  // Soften ambient/under-fill in Snow Globe mode so deep emerald pines, Hakimi, & midnight navy floor shine!
-  underFill.intensity = state.mode === 'globe' ? 0.22 : 0.85;
-  keyLight.intensity = state.mode === 'globe' ? 1.15 : 1.85;
+
+  underFill.intensity = state.mode === 'globe' ? 0.22 : 0.95;
+  keyLight.intensity = state.mode === 'globe' ? 1.15 : 1.95;
   sky.mat.uniforms.uTime.value = t;
   ambientSnow.mat.uniforms.uTime.value = t;
+  ambientSnow.mat.uniforms.uBokehFade.value = state.mode === 'globe' ? 0.28 : (state.focusedPolaroid >= 0 ? 0.35 : 1.0);
 
   if (state.mode === 'ascii') {
     asciiRenderer.render(t, totalRot, THEMES[state.themeId], state.catEars);
