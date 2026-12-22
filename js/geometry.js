@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {
   RIBBON_VERTEX,
   RIBBON_FRAGMENT,
+  TREE_CORE_VERTEX,
+  TREE_CORE_FRAGMENT,
   FLOOR_VERTEX,
   FLOOR_FRAGMENT,
   SKY_VERTEX,
@@ -258,7 +260,7 @@ export function buildHeroParticleData(theme) {
     colors[idx * 3 + 1] = tmpColor.g;
     colors[idx * 3 + 2] = tmpColor.b;
 
-    sizes[idx] = 0.1 + rand() * 0.16;
+    sizes[idx] = 0.14 + Math.pow(rand(), 1.3) * 0.28;
     phases[idx] = rand();
     kinds[idx] = 3.0;
     idx += 1;
@@ -319,36 +321,44 @@ export function recolorHeroParticles(geometry, roleFlags, theme) {
 }
 
 /**
- * Dual-helix glowing silk ribbons sweeping delicately up the tree.
+ * Graceful tapered glowing silk ribbon sweeping ~5.4 turns up the tree
+ * with smooth width & alpha taper to 0 at both ends (zero abrupt bar artifacts).
  */
 export function buildSilkRibbons(theme) {
   const group = new THREE.Group();
   const materials = [];
 
   const configs = [
-    { phase: 0, turns: 4.3, width: 0.078, offset: 0.09, opacity: 0.56 },
-    { phase: Math.PI, turns: 3.9, width: 0.052, offset: 0.14, opacity: 0.38 },
+    { phase: 0.35, turns: 5.4, width: 0.082, offset: 0.045, opacity: 0.58 },
   ];
 
   for (const cfg of configs) {
-    const segs = 220;
+    const segs = 320;
     const positions = [];
+    const normals = [];
     const uvs = [];
     const indices = [];
 
     for (let i = 0; i <= segs; i += 1) {
       const t = i / segs;
-      const h = 0.04 + t * 0.89;
+      const h = 0.055 + t * 0.875;
       const angle = cfg.phase + t * Math.PI * 2 * cfg.turns;
-      const r = treeOuterRadius(h) * 1.01 + cfg.offset;
+      const r = treeOuterRadius(h) * 0.985 + cfg.offset;
       const y = TREE_BASE_Y + h * TREE_HEIGHT;
-      const halfW = cfg.width * (1 - t * 0.62);
+      // Smoothly taper width to 0 at both endpoints
+      const endTaper = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.65);
+      const halfW = cfg.width * (1 - t * 0.48) * endTaper;
 
-      // Ribbon tilts outward nicely along cone tangent
       const nx = Math.cos(angle);
       const nz = Math.sin(angle);
+      const nLen = Math.hypot(nx, 0.26, nz) || 1;
+      const nnx = nx / nLen;
+      const nny = 0.26 / nLen;
+      const nnz = nz / nLen;
+
       positions.push(nx * r, y - halfW, nz * r);
       positions.push(nx * r, y + halfW, nz * r);
+      normals.push(nnx, nny, nnz, nnx, nny, nnz);
       uvs.push(t, 0, t, 1);
 
       if (i < segs) {
@@ -359,6 +369,7 @@ export function buildSilkRibbons(theme) {
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     geo.setIndex(indices);
 
@@ -384,33 +395,55 @@ export function buildSilkRibbons(theme) {
 }
 
 /**
+ * Subtle velvet luminous inner-core cone so the tree's sculpted silhouette
+ * reads cleanly behind the pine needles & jewels without ever washing out.
+ */
+export function buildTreeCoreGlow(theme) {
+  const segsY = 28;
+  const profile = [];
+  for (let i = 0; i <= segsY; i += 1) {
+    const h = i / segsY;
+    const r = Math.max(0.02, treeOuterRadius(h) * 0.72);
+    const y = TREE_BASE_Y + h * TREE_HEIGHT;
+    profile.push(new THREE.Vector2(r, y));
+  }
+  const geo = new THREE.LatheGeometry(profile, 32);
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: TREE_CORE_VERTEX,
+    fragmentShader: TREE_CORE_FRAGMENT,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.FrontSide,
+    uniforms: {
+      uColorInner: { value: new THREE.Color(theme.needlesInner) },
+      uColorTip: { value: new THREE.Color(theme.needlesMid) },
+      uOpacity: { value: 0.34 },
+    },
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  return { mesh, mat };
+}
+
+/**
  * Instanced sculpted metallic ornaments (baubles) + wrapped luxury gift boxes.
  */
 export function buildOrnamentsAndGifts(theme) {
   const rand = mulberry32(88421);
   const group = new THREE.Group();
 
-  // Slender recessed trunk nestled tightly behind the lower gifts
-  const trunkMat = new THREE.MeshStandardMaterial({
-    color: 0x3b2416,
-    roughness: 0.88,
-    metalness: 0.05,
-  });
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.58, 14), trunkMat);
-  trunk.position.y = TREE_BASE_Y - 0.44;
-  group.add(trunk);
-
-  // Glossy metallic baubles
+  // Glossy jewel-grade metallic baubles (gleam richly under RoomEnvironment PMREM!)
   const BAUBLE_COUNT = 82;
-  const baubleGeo = new THREE.SphereGeometry(0.115, 22, 16);
+  const baubleGeo = new THREE.SphereGeometry(0.115, 24, 18);
   const baubleMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    roughness: 0.14,
-    metalness: 0.88,
+    roughness: 0.16,
+    metalness: 0.9,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.08,
-    emissive: 0x16120c,
-    emissiveIntensity: 0.25,
+    clearcoatRoughness: 0.06,
+    envMapIntensity: 1.5,
+    emissive: 0x120d08,
+    emissiveIntensity: 0.14,
   });
   const baubles = new THREE.InstancedMesh(baubleGeo, baubleMat, BAUBLE_COUNT);
   const dummy = new THREE.Object3D();
@@ -450,34 +483,38 @@ export function buildOrnamentsAndGifts(theme) {
   if (baubles.instanceColor) baubles.instanceColor.needsUpdate = true;
   group.add(baubles);
 
-  // Miniature luxury wrapped gift parcels around the base skirt
+  // Tightly clustered varied-size luxury wrapped gift parcels covering the base center naturally
   const giftGroup = new THREE.Group();
   const giftMeshes = [];
   const GIFT_LAYOUT = [
-    { x: -1.18, z: 1.05, w: 0.62, h: 0.44, d: 0.56, ry: 0.35 },
-    { x: 1.02, z: 1.24, w: 0.52, h: 0.56, d: 0.52, ry: -0.45 },
-    { x: -0.25, z: 1.62, w: 0.46, h: 0.34, d: 0.44, ry: 0.18 },
-    { x: 1.62, z: 0.18, w: 0.58, h: 0.42, d: 0.52, ry: 0.65 },
-    { x: -1.65, z: -0.28, w: 0.54, h: 0.52, d: 0.54, ry: -0.3 },
-    { x: 0.72, z: -1.48, w: 0.6, h: 0.4, d: 0.54, ry: 0.42 },
-    { x: -0.88, z: -1.35, w: 0.5, h: 0.48, d: 0.46, ry: -0.58 },
-    { x: 0.34, z: 1.38, w: 0.38, h: 0.3, d: 0.38, ry: -0.2 },
-    { x: -1.1, z: 0.42, w: 0.42, h: 0.36, d: 0.42, ry: 0.8 },
+    { x: -0.18, z: 0.22, w: 0.72, h: 0.58, d: 0.66, ry: 0.22 },
+    { x: 0.54, z: 0.12, w: 0.62, h: 0.66, d: 0.58, ry: -0.34 },
+    { x: -0.88, z: 0.64, w: 0.64, h: 0.46, d: 0.56, ry: 0.42 },
+    { x: 0.82, z: 0.78, w: 0.52, h: 0.44, d: 0.5, ry: -0.52 },
+    { x: -0.22, z: 1.08, w: 0.56, h: 0.36, d: 0.5, ry: 0.14 },
+    { x: 0.34, z: 1.16, w: 0.38, h: 0.3, d: 0.38, ry: -0.26 },
+    { x: 1.32, z: 0.24, w: 0.54, h: 0.42, d: 0.5, ry: 0.62 },
+    { x: -1.32, z: -0.14, w: 0.56, h: 0.52, d: 0.54, ry: -0.32 },
+    { x: 0.46, z: -0.82, w: 0.64, h: 0.5, d: 0.58, ry: 0.38 },
+    { x: -0.58, z: -0.76, w: 0.58, h: 0.48, d: 0.54, ry: -0.48 },
+    { x: -0.92, z: 0.04, w: 0.42, h: 0.34, d: 0.42, ry: 0.76 },
   ];
 
   GIFT_LAYOUT.forEach((g, i) => {
     const pal = theme.giftColors[i % theme.giftColors.length];
     const boxMat = new THREE.MeshStandardMaterial({
       color: pal.box,
-      roughness: 0.48,
+      roughness: 0.44,
       metalness: 0.18,
+      envMapIntensity: 0.85,
     });
     const ribMat = new THREE.MeshStandardMaterial({
       color: pal.ribbon,
-      roughness: 0.25,
-      metalness: 0.82,
+      roughness: 0.22,
+      metalness: 0.86,
+      envMapIntensity: 1.35,
       emissive: pal.ribbon,
-      emissiveIntensity: 0.14,
+      emissiveIntensity: 0.12,
     });
     const wrap = new THREE.Group();
     const body = new THREE.Mesh(new THREE.BoxGeometry(g.w, g.h, g.d), boxMat);
@@ -520,8 +557,6 @@ export function buildOrnamentsAndGifts(theme) {
     const nebFade = Math.max(0, 1 - nebulaFactor * 1.15);
     giftGroup.visible = scaleFade * nebFade > 0.04;
     giftGroup.scale.setScalar(Math.max(0.001, scaleFade * nebFade));
-    trunk.visible = scaleFade * nebFade > 0.04;
-    trunk.scale.setScalar(Math.max(0.001, scaleFade * nebFade));
 
     const baubleScaleFade = scaleFade * (1 - nebulaFactor * 0.45);
     baubles.visible = baubleScaleFade > 0.04;
@@ -632,62 +667,72 @@ export function buildStarTopper(theme) {
   glowSprite.scale.set(2.3, 2.3, 1);
   group.add(glowSprite);
 
-  // Toggleable sleek jewelry-style 🐱 Hakimi Cat-Ear Crown!
+  // Toggleable luminous jewelry-style 🐱 Hakimi Cat-Ear Crown (crisp outer-white + glowing inner-pink!)
   const catCrown = new THREE.Group();
   catCrown.visible = false;
 
-  const hoopMat = new THREE.MeshStandardMaterial({
-    color: theme.catAccent,
-    emissive: theme.catAccent,
-    emissiveIntensity: 0.42,
-    metalness: 0.88,
-    roughness: 0.16,
+  const earOuterMat = new THREE.MeshStandardMaterial({
+    color: 0xfff5fb,
+    emissive: theme.starHalo,
+    emissiveIntensity: 0.28,
+    metalness: 0.16,
+    roughness: 0.22,
+    envMapIntensity: 0.65,
   });
   const earInnerMat = new THREE.MeshStandardMaterial({
-    color: 0xffd6ec,
-    emissive: theme.catAccent,
-    emissiveIntensity: 0.65,
-    roughness: 0.25,
+    color: 0xff62b2,
+    emissive: 0xe63b96,
+    emissiveIntensity: 0.42,
+    roughness: 0.28,
+    metalness: 0.04,
+    envMapIntensity: 0.35,
+  });
+  const hoopMat = new THREE.MeshStandardMaterial({
+    color: 0xffeef8,
+    emissive: theme.starHalo,
+    emissiveIntensity: 0.32,
+    metalness: 0.65,
+    roughness: 0.18,
+    envMapIntensity: 0.9,
   });
 
-  // Elegant headband arc hugging the star
-  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.036, 12, 42, Math.PI * 1.18), hoopMat);
-  haloRing.rotation.z = -Math.PI * 0.09;
-  haloRing.position.y = -0.02;
+  // Slender luminous halo arc nestled cleanly behind the star
+  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.022, 12, 42, Math.PI * 1.12), hoopMat);
+  haloRing.rotation.z = -Math.PI * 0.06;
+  haloRing.position.set(0, 0.01, -0.03);
   catCrown.add(haloRing);
 
   const makeEar = (side) => {
     const earShape = new THREE.Shape();
     earShape.moveTo(0, 0);
-    earShape.quadraticCurveTo(side * 0.1, 0.42, side * 0.26, 0.46);
-    earShape.quadraticCurveTo(side * 0.36, 0.24, side * 0.24, -0.02);
+    earShape.quadraticCurveTo(side * 0.06, 0.36, side * 0.22, 0.42);
+    earShape.quadraticCurveTo(side * 0.34, 0.22, side * 0.24, -0.02);
     earShape.closePath();
     const earGeo = new THREE.ExtrudeGeometry(earShape, {
-      depth: 0.06,
+      depth: 0.048,
       bevelEnabled: true,
-      bevelThickness: 0.025,
-      bevelSize: 0.02,
-      bevelSegments: 2,
+      bevelThickness: 0.022,
+      bevelSize: 0.018,
+      bevelSegments: 3,
     });
     earGeo.center();
-    const earOuter = new THREE.Mesh(earGeo, hoopMat);
-    earOuter.position.set(side * 0.42, 0.46, 0);
-    earOuter.rotation.z = side * -0.18;
+    const earOuter = new THREE.Mesh(earGeo, earOuterMat);
+    earOuter.position.set(side * 0.34, 0.37, 0.01);
+    earOuter.rotation.z = side * -0.2;
 
     const innerGeo = earGeo.clone();
-    innerGeo.scale(0.56, 0.56, 1.35);
+    innerGeo.scale(0.58, 0.56, 0.9);
     const earInner = new THREE.Mesh(innerGeo, earInnerMat);
-    earInner.position.copy(earOuter.position);
-    earInner.position.y -= 0.03;
+    earInner.position.set(earOuter.position.x + side * 0.008, earOuter.position.y - 0.022, 0.034);
     earInner.rotation.copy(earOuter.rotation);
 
     return [earOuter, earInner];
   };
   catCrown.add(...makeEar(-1), ...makeEar(1));
 
-  // Tiny twinkling bell jewel underneath the ears
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), starMat);
-  bell.position.set(0, -0.45, 0.14);
+  // Tiny luminous jewel drop tucked below the star
+  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 12), starMat);
+  bell.position.set(0, -0.4, 0.08);
   catCrown.add(bell);
 
   group.add(catCrown);
@@ -696,9 +741,8 @@ export function buildStarTopper(theme) {
     starMat.color.set(nextTheme.starCore);
     starMat.emissive.set(nextTheme.starHalo);
     glowMat.color.set(nextTheme.starHalo);
-    hoopMat.color.set(nextTheme.catAccent);
-    hoopMat.emissive.set(nextTheme.catAccent);
-    earInnerMat.emissive.set(nextTheme.catAccent);
+    earOuterMat.emissive.set(nextTheme.starHalo);
+    hoopMat.emissive.set(nextTheme.starHalo);
   }
 
   return { group, starMesh, glowSprite, catCrown, updateTheme };
@@ -720,6 +764,7 @@ export function buildFloorMirror(theme) {
       uGlow: { value: new THREE.Color(theme.floorGlow) },
       uAccent: { value: new THREE.Color(theme.floorAccent) },
       uOpacity: { value: 0.92 },
+      uGlobeMode: { value: 0.0 },
     },
   });
   const mesh = new THREE.Mesh(geo, mat);

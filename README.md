@@ -24,10 +24,10 @@
 
 | 模式 | 效果亮点 | 互动方式 |
 | :--- | :--- | :--- |
-| **1. ✨ 电影级辉光星云树**<br/>*Cinematic Bloom Nebula* | `20,000` 颗自定义 GLSL 径向辉光粒子（零方形像素！），10 层黄金螺旋自然垂坠松枝 + 双螺旋流光丝带 + 金属彩球与礼盒 + 冰晶光晕倒影 + **3 套高级配色主题**（祖母绿鎏金 / 香槟金暖冬 / 粉紫哈基米梦境）+ **🐱 哈基米猫耳星冠彩蛋**。 | 拖拽旋转、滚轮缩放、切换主题与猫耳星冠、一键隐藏 UI（快捷键 `H`）进入纯净录屏/观赏模式。 |
-| **2. 🖐️ 隔空手势 + 拍立得星云**<br/>*Gesture Polaroid Galaxy* | 懒加载 **MediaPipe Hands** 摄像头手势控制（开启才请求权限）；默认内置 **12 张纯 Canvas 原创圣诞插画拍立得**（0 外部图片版权风险），支持 **一键上传本地合照挂上树**（纯前端内存预览，绝不上传任何服务器！）。 | **✊ 握拳**聚树 · **🖐️ 张手**炸裂 360° 拍立得星云 · **👌 捏合/点击**拉近放大看祝福 · **👋 挥手**旋转视角；没开摄像头也能用下方演示按钮零门槛玩！ |
-| **3. 💻 赛博发光 ASCII 字符树**<br/>*Cyber ASCII Matrix* | 将同一棵 3D 旋转圣诞树实时投影渲染为高密度发光字符矩阵（`· + : * # @ ✦ ★`），带呼吸彩灯、飘雪字符、CRT 细微扫描线，配色与猫耳星冠同步切换！ | 点击 **「📋 复制纯文本圣诞树」**，直接粘贴发微信 / 朋友圈 / 评论区不折行！ |
-| **4. 🔮 玻璃水晶球 + 圣诞八音盒**<br/>*Crystal Snow Globe & Music Box* | Fresnel 折射透明玻璃球 + 车削胡桃木与鎏金底座 + `HAKIMI · 2026` 铭牌 + 温暖透光微缩木屋与雪松森林；内置 **100% Web Audio API 代码合成圣诞八音盒**（《Jingle Bells》/《We Wish You a Merry Christmas》，默认静音、点击即播、零外部版权音频！）。 | 点击/拖拽摇晃水晶球加速漫天旋雪；点击顶部「八音盒」播放/暂停或切换曲目。 |
+| **1. ✨ 电影级辉光星云树**<br/>*Cinematic Bloom Nebula* | `20,000` 颗自定义 GLSL 径向辉光粒子（零方形像素！），10 层黄金螺旋自然垂坠松枝 + 丝滑渐隐鎏金丝带 + `RoomEnvironment` 珠宝级金属彩球与礼盒 + 暖金冰晶倒影 + **3 套高级配色主题**（祖母绿鎏金 / 香槟金暖冬 / 粉紫哈基米梦境）+ **🐱 发光白粉哈基米猫耳星冠彩蛋**。 | 拖拽旋转、滚轮缩放、切换主题与猫耳星冠、一键隐藏 UI（快捷键 `H`）进入纯净录屏/观赏模式。 |
+| **2. 🖐️ 隔空手势 + 拍立得星云**<br/>*Gesture Polaroid Galaxy* | 懒加载 **MediaPipe Hands** 摄像头手势控制（开启才请求权限）；默认内置 **12 张原创透明底哈基米贴纸 × 奶油冬日散景 × 和纸胶带拍立得**（单文件版自动 base64 内嵌），支持 **一键上传本地合照挂上树**（纯前端内存预览，绝不上传任何服务器！）。 | **✊ 握拳**聚树 · **🖐️ 张手**炸裂 360° 拍立得星云 · **👌 捏合/点击**拉近放大看祝福 · **👋 挥手**旋转视角；没开摄像头也能用下方演示按钮零门槛玩！ |
+| **3. 💻 赛博发光 ASCII 字符树**<br/>*Cyber ASCII Matrix* | 逐格解析 3D 雕塑感 4 层纯 ASCII 发光字符圣诞树（`· + * / \ ^ ~ o O`），带流动双螺旋金色丝带、闪烁珠宝彩灯、赛博猫头星冠 `/\_/\`、终端命令行提示符、地面倒影与逐行打字机入场动效！ | 点击 **「📋 复制纯文本圣诞树」**，直接粘贴发微信 / 朋友圈 / 评论区不折行！ |
+| **4. 🔮 玻璃水晶球 + 圣诞八音盒**<br/>*Crystal Snow Globe & Music Box* | 光学 Fresnel 通透玻璃球 + 窗格反光高光 + 车削胡桃木底座 + 猫头雕刻 `HAKIMI · 2026` 铜牌 + 午夜蓝星光倒影 + **被窝里的小哈基米**与雪松微缩木屋；内置 **100% Web Audio API 代码合成圣诞八音盒**（《Jingle Bells》/《We Wish You a Merry Christmas》，默认静音、点击即播、零外部版权音频！）。 | 点击/拖拽摇晃水晶球加速漫天旋雪；点击顶部「八音盒」播放/暂停或切换曲目。 |
 
 ---
 
@@ -78,7 +78,7 @@ python -m http.server 8000
    ```bash
    node build-standalone.mjs
    ```
-   会把最新 `css/` + `js/` 打包进根目录的 `hakimi-xmas-tree-standalone.html`，直接发给对方即可！
+   会把最新 `css/` + `js/` + `assets/stickers/`（12 张 base64 哈基米贴纸）打包进根目录的 `hakimi-xmas-tree-standalone.html`，直接发给对方即可！
 
 ### 快捷键 / Shortcuts
 - `1` / `2` / `3` / `4`：秒切 4 大模式
@@ -93,19 +93,21 @@ python -m http.server 8000
 hakimi-xmas-tree/
 ├── index.html                        # 主入口（ES Module + ImportMap）
 ├── hakimi-xmas-tree-standalone.html  # 单文件便携版（一键下载分享）
-├── build-standalone.mjs              # 零依赖 Node 打包脚本
+├── build-standalone.mjs              # 零依赖 Node 打包脚本（内嵌 12 张贴纸 base64）
+├── assets/
+│   └── stickers/                     # 12 张轻量透明底原创哈基米贴纸（01.png .. 12.png）
 ├── css/
-│   └── styles.css                    # 极简毛玻璃自适应样式（16:9 & 3:4）
+│   └── styles.css                    # 极简毛玻璃自适应样式（16:9 & 3:4，纯净模式零浮层）
 ├── js/
 │   ├── themes.js                     # 3 套高级配色主题令牌
-│   ├── shaders.js                    # 自定义 GLSL 粒子/丝带/镜面/极光/玻璃球 Shader
-│   ├── geometry.js                   # 10 层黄金螺旋松枝树冠、彩球礼盒、星芒与猫耳星冠
-│   ├── globeScene.js                 # Mode 4 玻璃水晶球、胡桃木底座与微缩木屋森林
-│   ├── polaroids.js                  # 12 张纯 Canvas 圣诞拍立得插画生成器
-│   ├── asciiRenderer.js              # Mode 3 实时 3D 投影 ASCII 渲染器 & 文本树复制
+│   ├── shaders.js                    # 自定义 GLSL 粒子/丝带/镜面/极光/光学玻璃球 Shader
+│   ├── geometry.js                   # 10 层黄金螺旋松枝树冠、彩球礼盒、星芒与白粉猫耳星冠
+│   ├── globeScene.js                 # Mode 4 光学玻璃水晶球、胡桃木底座、微缩雪松与小哈基米
+│   ├── polaroids.js                  # 12 张哈基米贴纸 × 奶油冬日圣诞拍立得生成器
+│   ├── asciiRenderer.js              # Mode 3 逐格解析 4 层 ASCII 树渲染器 & 纯文本复制
 │   ├── gestures.js                   # Mode 2 懒加载 MediaPipe Hands 手势识别
 │   ├── audio.js                      # 纯 Web Audio API 程序化圣诞八音盒
-│   └── app.js                        # 总控循环、交互与平滑形态插值
+│   └── app.js                        # 总控循环、RoomEnvironment 反射、交互与平滑形态插值
 └── docs/screenshots/                 # 16:9 & 3:4 真机实拍图
 ```
 

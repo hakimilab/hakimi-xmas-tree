@@ -93,6 +93,12 @@ body.ui-hidden .hud-layer button {
   pointer-events: none;
 }
 
+body.ui-hidden .polaroid-caption {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .hud-top {
   display: flex;
   align-items: flex-start;

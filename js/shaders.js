@@ -68,9 +68,12 @@ export const PARTICLE_VERTEX = /* glsl */ `
     vec3 col = aColor;
 
     if (aKind < 0.5) {
-      // Lush saturated jewel pine needles — rich glow without washing to white!
-      col *= (1.02 + wave * 0.34) * (0.88 + 0.22 * twinkle);
-      alpha = mix(0.68, 0.42, uMorphNebula) * (1.0 - smoothstep(0.0, 0.5, uMorphGlobe));
+      // Lush saturated jewel pine needles with subtle silhouette rim lift so cone shape reads crisply
+      vec3 viewDir = normalize(-mvPosition.xyz);
+      vec3 approxNorm = normalize(normalMatrix * normalize(vec3(treePos.x, 0.35, treePos.z) + vec3(0.0001)));
+      float rimLift = pow(1.0 - max(0.0, abs(dot(approxNorm, viewDir))), 2.2) * 0.36;
+      col *= (1.12 + wave * 0.34 + rimLift) * (0.9 + 0.2 * twinkle);
+      alpha = mix(0.76, 0.44, uMorphNebula) * (1.0 - smoothstep(0.0, 0.5, uMorphGlobe));
     } else if (aKind < 1.5) {
       // Crisp jewel fairy lights (sparkle gently above bloom threshold)
       float glowPulse = 0.55 + 0.65 * pow(max(0.0, sin(t * 2.4 + aPhase * 31.0)), 2.0);
@@ -80,16 +83,19 @@ export const PARTICLE_VERTEX = /* glsl */ `
     } else if (aKind < 2.5) {
       // Whisper-soft outer ambient bokeh dust
       kindSize *= (0.95 + 0.22 * twinkle);
-      alpha = mix(0.36, 0.4, uMorphNebula) * (0.5 + 0.5 * twinkle) * (1.0 - smoothstep(0.0, 0.35, uMorphGlobe));
+      alpha = mix(0.34, 0.38, uMorphNebula) * (0.5 + 0.5 * twinkle) * (1.0 - smoothstep(0.0, 0.35, uMorphGlobe));
     } else {
-      // Sparkling delicate snow motes swirling clearly inside the crystal globe
-      kindSize *= 0.88;
-      alpha = smoothstep(0.35, 1.0, uMorphGlobe) * (0.62 + 0.32 * twinkle);
-      if (fract(aPhase * 17.3) > 0.52) alpha = 0.0;
+      // Restrained, magical swirling snow flakes inside the crystal globe (1.5-4.5px, depth-faded, zero blizzard noise)
+      kindSize *= 1.05;
+      float zDepth = smoothstep(-2.0, 1.6, globePos.z);
+      col *= (0.76 + 0.18 * twinkle);
+      alpha = smoothstep(0.32, 1.0, uMorphGlobe) * (0.52 + 0.30 * twinkle) * (0.35 + 0.65 * zDepth);
+      if (fract(aPhase * 17.3) > 0.34) alpha = 0.0;
     }
 
     float ptSize = kindSize * uPixelRatio * uSizeScale * (175.0 / dist);
-    gl_PointSize = clamp(ptSize, 0.0, aKind > 1.5 && aKind < 2.5 ? 36.0 : 28.0);
+    float maxPt = aKind > 2.5 ? 5.2 * uPixelRatio : (aKind > 1.5 ? 32.0 : 28.0);
+    gl_PointSize = clamp(ptSize, aKind > 2.5 && alpha > 0.05 ? 1.5 * uPixelRatio : 0.0, maxPt);
     gl_Position = projectionMatrix * mvPosition;
 
     vColor = col;
@@ -127,8 +133,11 @@ export const PARTICLE_FRAGMENT = /* glsl */ `
       // Soft creamy ambient orb
       intensity = smoothstep(1.0, 0.25, r) * 0.42 + exp(-r * r * 5.0) * 0.3;
     } else if (vKind > 2.5) {
-      // Tiny crisp globe snow speck
-      intensity = exp(-r * r * 6.5) * edgeFade;
+      // Delicate crisp snowflake without bloom blowout
+      float snowCore = exp(-r * r * 5.8);
+      float snowHalo = smoothstep(1.0, 0.3, r) * 0.28;
+      intensity = (snowCore * 0.88 + snowHalo) * edgeFade;
+      finalCol = mix(vColor, vec3(0.95, 0.97, 1.0), snowCore * 0.35);
     }
 
     gl_FragColor = vec4(finalCol, intensity * vAlpha);
@@ -156,12 +165,13 @@ export const SNOW_VERTEX = /* glsl */ `
     vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
     float dist = max(1.8, -mvPos.z);
 
-    gl_PointSize = clamp(aSize * uPixelRatio * (135.0 / dist), 1.4, 24.0);
+    gl_PointSize = clamp(aSize * uPixelRatio * (115.0 / dist), 1.3, 10.5);
     gl_Position = projectionMatrix * mvPos;
 
-    vBlur = smoothstep(8.0, 3.0, dist);
+    vBlur = smoothstep(9.0, 4.2, dist) * 0.65;
+    float nearFade = smoothstep(4.5, 8.2, dist);
     float heightFade = smoothstep(-6.2, -3.5, p.y) * smoothstep(10.5, 7.6, p.y);
-    vAlpha = (0.28 + 0.38 * fract(aPhase * 5.7)) * heightFade;
+    vAlpha = (0.24 + 0.34 * fract(aPhase * 5.7)) * heightFade * nearFade;
   }
 `;
 
@@ -183,9 +193,14 @@ export const SNOW_FRAGMENT = /* glsl */ `
 
 export const RIBBON_VERTEX = /* glsl */ `
   varying vec2 vUv;
+  varying vec3 vNormalView;
+  varying vec3 vViewPos;
   void main() {
     vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vViewPos = -mvPos.xyz;
+    vNormalView = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * mvPos;
   }
 `;
 
@@ -195,18 +210,61 @@ export const RIBBON_FRAGMENT = /* glsl */ `
   uniform vec3 uColorB;
   uniform float uOpacity;
   varying vec2 vUv;
+  varying vec3 vNormalView;
+  varying vec3 vViewPos;
 
   void main() {
     // Graceful silky taper on both ends so ribbon dissolves seamlessly
-    float ends = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
+    float ends = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
     float edge = 1.0 - abs(vUv.y - 0.5) * 2.0;
-    edge = pow(max(0.0, edge), 1.9);
+    edge = pow(max(0.0, edge), 1.85);
 
-    float flow = sin(vUv.x * 32.0 - uTime * 2.1) * 0.5 + 0.5;
-    float sparkle = pow(max(0.0, sin(vUv.x * 78.0 - uTime * 3.4)), 12.0);
+    // Prevent grazing-angle additive pileup at silhouette turnarounds (eliminates bright horizontal bar)
+    float facing = abs(dot(normalize(vNormalView), normalize(vViewPos)));
+    float grazingDamp = mix(0.22, 1.0, smoothstep(0.04, 0.48, facing));
 
-    vec3 col = mix(uColorA, uColorB, 0.25 + 0.5 * flow) + uColorB * sparkle * 0.65;
-    float alpha = ends * edge * (0.48 + 0.52 * flow) * uOpacity;
+    float flow = sin(vUv.x * 26.0 - uTime * 1.9) * 0.5 + 0.5;
+    float sparkle = pow(max(0.0, sin(vUv.x * 64.0 - uTime * 3.1)), 14.0) * facing;
+
+    vec3 col = mix(uColorA, uColorB, 0.25 + 0.45 * flow) + uColorB * sparkle * 0.42;
+    float alpha = ends * edge * grazingDamp * (0.46 + 0.54 * flow) * uOpacity;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+export const TREE_CORE_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vNormalView;
+  varying vec3 vViewPos;
+  void main() {
+    vUv = uv;
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vViewPos = -mvPos.xyz;
+    vNormalView = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+export const TREE_CORE_FRAGMENT = /* glsl */ `
+  uniform vec3 uColorInner;
+  uniform vec3 uColorTip;
+  uniform float uOpacity;
+  varying vec2 vUv;
+  varying vec3 vNormalView;
+  varying vec3 vViewPos;
+
+  void main() {
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(vViewPos);
+    float ndv = max(0.0, abs(dot(N, V)));
+    // Soft luminous velvet interior with gentle Fresnel contour glow
+    float body = pow(ndv, 1.25) * 0.55;
+    float edgeSoft = smoothstep(0.02, 0.36, ndv);
+    float fresnel = pow(1.0 - ndv, 2.4) * edgeSoft * 0.65;
+    float vFade = smoothstep(0.0, 0.12, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
+
+    vec3 col = mix(uColorInner, uColorTip, vUv.y * 0.55 + fresnel * 0.65);
+    float alpha = (body + fresnel) * vFade * uOpacity;
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -224,6 +282,7 @@ export const FLOOR_FRAGMENT = /* glsl */ `
   uniform vec3 uGlow;
   uniform vec3 uAccent;
   uniform float uOpacity;
+  uniform float uGlobeMode;
   varying vec2 vUv;
 
   float hash(vec2 p) {
@@ -250,7 +309,10 @@ export const FLOOR_FRAGMENT = /* glsl */ `
     float blink = 0.3 + 0.7 * (sin(uTime * 2.4 + h * 55.0) * 0.5 + 0.5);
     float glint = step(0.955, h) * star * blink * exp(-r * 2.2);
 
-    vec3 col = uGlow * (widePool + rings) + uAccent * (innerMirror * 0.55 + glint * 1.15);
+    // In Snow Globe mode, keep the entire floor pool rich midnight navy while bokeh glints sparkle warm gold!
+    vec3 treeCol = uGlow * (widePool + rings) + uAccent * (innerMirror * 0.55 + glint * 1.15);
+    vec3 globeCol = uGlow * (innerMirror * 0.85 + widePool * 1.15 + rings * 0.9) + uAccent * (glint * 1.25);
+    vec3 col = mix(treeCol, globeCol, uGlobeMode);
     float fade = smoothstep(1.0, 0.28, r);
     gl_FragColor = vec4(col, fade * (innerMirror + widePool + rings + glint * 0.9) * uOpacity);
   }
@@ -309,26 +371,33 @@ export const GLASS_FRAGMENT = /* glsl */ `
     vec3 N = normalize(vNormalView);
     vec3 V = normalize(vViewPos);
     float ndv = max(0.0, abs(dot(N, V)));
-    // Razor-clean optical rim so interior stays crystal transparent!
-    float fresnel = pow(1.0 - ndv, 3.8);
-    float rim = pow(1.0 - ndv, 8.5);
+    // Zero-haze crystal optical center: alpha -> 0 in middle so interior trees & Hakimi stay 100% razor crisp!
+    float fresnel = pow(1.0 - ndv, 4.4);
+    float rim = pow(1.0 - ndv, 9.2);
 
-    // Crisp curved window reflections (kept toned down below white blowout)
-    vec3 L1 = normalize(vec3(-0.56, 0.64, 0.52));
-    vec3 H1 = normalize(L1 + V);
-    float spec1 = pow(max(0.0, dot(N, H1)), 140.0);
+    // Sharp, museum-grade curved studio-window softbox reflection on upper-left quadrant
+    float rad = length(N.xy);
+    float ang = atan(N.y, N.x); // PI/2 = top, PI = left
 
-    vec3 L2 = normalize(vec3(0.68, 0.24, 0.68));
-    vec3 H2 = normalize(L2 + V);
-    float spec2 = pow(max(0.0, dot(N, H2)), 48.0) * 0.35;
+    float wRad = smoothstep(0.57, 0.60, rad) * smoothstep(0.75, 0.72, rad);
+    float wAng = smoothstep(1.94, 2.02, ang) * smoothstep(2.74, 2.66, ang);
+    float mullion = 1.0 - 0.80 * exp(-pow((ang - 2.34) / 0.032, 2.0));
+    float paneGradient = 0.52 + 0.48 * smoothstep(1.96, 2.68, ang);
+    float studioWindow = wRad * wAng * mullion * paneGradient * 0.64;
 
-    // Curved vertical window sheen on upper left quadrant
-    float sheenX = smoothstep(-0.78, -0.52, N.x) * smoothstep(-0.22, -0.44, N.x);
-    float sheenY = smoothstep(0.12, 0.36, N.y) * smoothstep(0.86, 0.58, N.y);
-    float arc = sheenX * sheenY * 0.28;
+    // Fine slender secondary rim glint on upper-left inner edge
+    float sliverRad = smoothstep(0.47, 0.49, rad) * smoothstep(0.53, 0.51, rad);
+    float sliverAng = smoothstep(2.04, 2.12, ang) * smoothstep(2.64, 2.56, ang);
+    float sliver = sliverRad * sliverAng * 0.18;
 
-    vec3 col = uTint * (0.25 + fresnel * 0.9) + vec3(1.0, 0.97, 0.92) * (rim * 0.95 + spec1 * 1.15 + spec2 + arc);
-    float alpha = (0.015 + fresnel * 0.36 + rim * 0.42 + spec1 * 0.72 + spec2 * 0.3 + arc * 0.42) * uOpacity;
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.85));
+    // Crisp subtle secondary catchlight on lower-right curve
+    float subRad = smoothstep(0.68, 0.71, rad) * smoothstep(0.77, 0.74, rad);
+    float subAng = smoothstep(-0.92, -0.82, ang) * smoothstep(-0.36, -0.46, ang);
+    float subCatch = subRad * subAng * 0.28;
+
+    float highlights = studioWindow + sliver + subCatch;
+    vec3 col = uTint * (fresnel * 0.82) + vec3(0.96, 0.98, 1.0) * (rim * 0.88 + highlights * 0.92);
+    float alpha = (fresnel * 0.30 + rim * 0.44 + highlights * 0.72) * uOpacity;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.84));
   }
 `;

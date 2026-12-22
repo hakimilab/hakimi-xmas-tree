@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 import { THEMES, THEME_ORDER, applyThemeCss } from './themes.js';
 import { PARTICLE_VERTEX, PARTICLE_FRAGMENT } from './shaders.js';
@@ -10,6 +11,7 @@ import {
   buildHeroParticleData,
   recolorHeroParticles,
   buildSilkRibbons,
+  buildTreeCoreGlow,
   buildOrnamentsAndGifts,
   buildStarTopper,
   buildFloorMirror,
@@ -21,7 +23,13 @@ import {
   TREE_HEIGHT,
 } from './geometry.js';
 import { buildSnowGlobe } from './globeScene.js';
-import { getDefaultPolaroidSpecs, createPolaroidCanvas } from './polaroids.js';
+import {
+  getDefaultPolaroidSpecs,
+  createPolaroidCanvas,
+  hydratePolaroidCard,
+  whenPolaroidsReady,
+  loadStickerImage,
+} from './polaroids.js';
 import { AsciiTreeRenderer, generateCopyableAsciiTree } from './asciiRenderer.js';
 import { GestureController } from './gestures.js';
 import { MusicBoxAudio } from './audio.js';
@@ -90,6 +98,12 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 120);
 camera.position.set(0, 1.35, 12.2);
 
+// Studio PMREM environment map so metallic baubles, gift ribbons, and antique brass gleam luxuriously
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+const envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+scene.environment = envRT.texture;
+pmremGenerator.dispose();
+
 // Soft studio lighting for ornaments, gifts, and snow globe pedestal
 const ambientLight = new THREE.AmbientLight(0xc8d8f0, 0.34);
 scene.add(ambientLight);
@@ -146,10 +160,14 @@ const heroMat = new THREE.ShaderMaterial({
   },
 });
 const heroPoints = new THREE.Points(heroData.geometry, heroMat);
+heroPoints.renderOrder = 2; // stays behind Mode 4 Hakimi sprite (renderOrder 9) so snow never hazes over her!
 worldGroup.add(heroPoints);
 
 const ribbons = buildSilkRibbons(initialTheme);
 worldGroup.add(ribbons.group);
+
+const treeCore = buildTreeCoreGlow(initialTheme);
+worldGroup.add(treeCore.mesh);
 
 const ornaments = buildOrnamentsAndGifts(initialTheme);
 worldGroup.add(ornaments.group);
@@ -166,62 +184,110 @@ scene.add(ambientSnow.points);
 const snowGlobe = buildSnowGlobe(initialTheme);
 scene.add(snowGlobe.group);
 
-// --- 12 Glowing Polaroid Keepsake Frames (Mode 2 star attraction!) ---
+// Hydrate miniature Hakimi sticker inside Mode 4 Snow Globe (cozy winter blanket Hakimi, works 100% offline!)
+const globeHakimiReady = loadStickerImage('03')
+  .then((img) => {
+    if (img) snowGlobe.setHakimiTexture(img);
+  })
+  .catch(() => {});
+
+// --- 12 Glowing Hakimi Polaroid Keepsake Frames (Mode 2 star attraction!) ---
 const polaroidSpecs = getDefaultPolaroidSpecs();
 const polaroidGroup = new THREE.Group();
 const polaroidCards = [];
 const polaroidTextures = [];
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4);
+const COLOR_CARD_CRISP = new THREE.Color(1.42, 1.40, 1.37);
+const COLOR_CARD_DIM = new THREE.Color(0.56, 0.52, 0.50);
+const CARD_W = 1.14;
+const CARD_H = 1.385; // exact 1024/1244 Polaroid ratio
 let customPhotoCursor = 0;
+
+// Soft warm-gold radial halo sprite rendered behind the focused Polaroid card
+function createFocusHaloSprite() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(128, 128, 12, 128, 128, 124);
+  g.addColorStop(0, 'rgba(255, 224, 152, 0.58)');
+  g.addColorStop(0.45, 'rgba(255, 192, 102, 0.24)');
+  g.addColorStop(0.78, 'rgba(255, 168, 92, 0.06)');
+  g.addColorStop(1, 'rgba(255, 168, 92, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({
+    map: tex,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const sprite = new THREE.Sprite(mat);
+  sprite.renderOrder = 18;
+  sprite.visible = false;
+  return { sprite, mat };
+}
+const focusHalo = createFocusHaloSprite();
+scene.add(focusHalo.sprite);
 
 function createPolaroidCardMesh(spec, idx) {
   const texCanvas = createPolaroidCanvas(spec, idx);
   const tex = new THREE.CanvasTexture(texCanvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = maxAniso;
   polaroidTextures.push(tex);
 
+  // Async hydrate crisp Hakimi sticker onto the Polaroid canvas & refresh GPU texture cleanly
+  hydratePolaroidCard(texCanvas, spec, idx, () => {
+    tex.needsUpdate = true;
+  });
+
   const cardGroup = new THREE.Group();
-  const faceGeo = new THREE.PlaneGeometry(1.12, 1.36);
+  const faceGeo = new THREE.PlaneGeometry(CARD_W, CARD_H);
   const faceMat = new THREE.MeshBasicMaterial({
     map: tex,
-    color: 0xc2bcb3, // safely below bloom threshold for ultra-crisp text & art!
+    color: COLOR_CARD_CRISP.clone(),
+    toneMapped: false,
     side: THREE.DoubleSide,
     transparent: true,
     opacity: 0,
+    depthWrite: true,
   });
   const face = new THREE.Mesh(faceGeo, faceMat);
   face.userData.polaroidIndex = idx;
+  cardGroup.add(face);
 
-  // Soft golden hairline backing frame glow
-  const rimGeo = new THREE.PlaneGeometry(1.17, 1.41);
-  const rimMat = new THREE.MeshBasicMaterial({
-    color: 0xc9a362,
-    transparent: true,
-    opacity: 0,
-    side: THREE.DoubleSide,
-  });
-  const rim = new THREE.Mesh(rimGeo, rimMat);
-  rim.position.z = -0.015;
-  cardGroup.add(rim, face);
-
-  // Orbit positions: subtly tucked on tree skirt vs wide 360 nebula gallery
+  // Orbit positions: tucked on tree skirt vs lush 3-tier curved arc gallery filling 3:4 & 16:9
   const frac = idx / polaroidSpecs.length;
   const treeAngle = frac * Math.PI * 2 + 0.4;
   const treeH = 0.14 + (idx % 4) * 0.17;
   const treeR = treeOuterRadius(treeH) + 0.42;
 
-  const nebAngle = frac * Math.PI * 2;
-  const nebRadius = 4.65 + (idx % 2) * 0.65;
-  const nebY = 0.55 + Math.sin(frac * Math.PI * 4) * 0.95;
+  const row = idx % 3; // 0: upper arc, 1: hero middle arc, 2: lower arc
+  const col = Math.floor(idx / 3); // 0..3 around the ring
+  const rowAngleShift = row === 0 ? 0.52 : row === 1 ? 0.08 : -0.46;
+  const nebAngle = (col / 4) * Math.PI * 2 + rowAngleShift;
+  const nebRadius = row === 1 ? 2.92 : row === 0 ? 3.22 : 3.28;
+  const rowYBase = row === 0 ? 2.42 : row === 1 ? 0.25 : -1.96;
+  const nebY = rowYBase + Math.sin(col * 1.9 + row) * 0.22;
+  const tiltRad = THREE.MathUtils.degToRad(
+    typeof spec.tiltDeg === 'number' ? spec.tiltDeg : (idx % 2 === 0 ? -2.8 : 2.8),
+  );
 
   cardGroup.userData = {
     idx,
     face,
     faceMat,
-    rimMat,
     spec,
+    tiltRad,
     treePos: new THREE.Vector3(Math.cos(treeAngle) * treeR, TREE_BASE_Y + treeH * TREE_HEIGHT, Math.sin(treeAngle) * treeR),
     nebPos: new THREE.Vector3(Math.cos(nebAngle) * nebRadius, nebY, Math.sin(nebAngle) * nebRadius),
     phase: idx * 0.85,
@@ -322,8 +388,8 @@ function updateCameraTargetForMode() {
     state.targetCamDist = isPortrait ? 13.8 : 10.6;
     state.targetCamPitch = 0.14;
   } else if (state.mode === 'gesture' && state.gestureExpanded) {
-    state.targetCamDist = isPortrait ? 15.2 : 11.4;
-    state.targetCamPitch = 0.05;
+    state.targetCamDist = isPortrait ? 14.8 : 11.0;
+    state.targetCamPitch = 0.04;
   } else {
     state.targetCamDist = isPortrait ? 17.8 : 15.6;
     state.targetCamPitch = 0.06;
@@ -344,10 +410,13 @@ function applyTheme(themeId) {
     mat.uniforms.uColorA.value.set(theme.ribbonA);
     mat.uniforms.uColorB.value.set(theme.ribbonB);
   });
+  treeCore.mat.uniforms.uColorInner.value.set(theme.needlesInner);
+  treeCore.mat.uniforms.uColorTip.value.set(theme.needlesMid);
   ornaments.updateTheme(theme);
   topper.updateTheme(theme);
-  floor.mat.uniforms.uGlow.value.set(theme.floorGlow);
-  floor.mat.uniforms.uAccent.value.set(theme.floorAccent);
+  const isGlobe = state.mode === 'globe';
+  floor.mat.uniforms.uGlow.value.set(isGlobe ? (theme.globeFloorGlow || '#0c2042') : theme.floorGlow);
+  floor.mat.uniforms.uAccent.value.set(isGlobe ? (theme.globeFloorAccent || '#ffd482') : theme.floorAccent);
   sky.mat.uniforms.uTop.value.set(theme.bgTop);
   sky.mat.uniforms.uMid.value.set(theme.bgMid);
   sky.mat.uniforms.uHorizon.value.set(theme.bgHorizon);
@@ -396,6 +465,10 @@ function setMode(nextMode) {
   }
 
   updateCameraTargetForMode();
+  const activeTheme = THEMES[state.themeId] || THEMES.emerald;
+  const isGlobeMode = nextMode === 'globe';
+  floor.mat.uniforms.uGlow.value.set(isGlobeMode ? (activeTheme.globeFloorGlow || '#0c2042') : activeTheme.floorGlow);
+  floor.mat.uniforms.uAccent.value.set(isGlobeMode ? (activeTheme.globeFloorAccent || '#ffd482') : activeTheme.floorAccent);
   if (statusEl) statusEl.textContent = `已切换至 ${MODE_LABELS[nextMode]}`;
 }
 
@@ -648,6 +721,9 @@ uploadInput?.addEventListener('change', async (e) => {
       const canvasCard = createPolaroidCanvas(nextSpec, slot, img);
       const tex = new THREE.CanvasTexture(canvasCard);
       tex.colorSpace = THREE.SRGBColorSpace;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.anisotropy = maxAniso;
       const oldMap = card.userData.faceMat.map;
       card.userData.faceMat.map = tex;
       card.userData.faceMat.needsUpdate = true;
@@ -790,6 +866,8 @@ function renderFrame(dt) {
 
   const totalRot = state.rotY + state.userRotOffset;
   worldGroup.rotation.y = totalRot;
+  worldGroup.updateMatrixWorld();
+  camera.updateMatrixWorld();
   snowGlobe.group.rotation.y = totalRot * 0.55;
 
   // Morph uniforms
@@ -798,12 +876,13 @@ function renderFrame(dt) {
   heroMat.uniforms.uMorphGlobe.value = state.morphGlobe;
   heroMat.uniforms.uSwirlBoost.value = state.swirlBoost;
 
-  // Update solid ornaments / ribbons / star topper visibility gracefully
+  // Update solid ornaments / ribbons / core glow / star topper visibility gracefully
   const treeVis = Math.max(0, 1 - state.morphGlobe * 1.5);
   ribbons.materials.forEach(({ mat, baseOpacity }) => {
     mat.uniforms.uTime.value = t;
     mat.uniforms.uOpacity.value = baseOpacity * treeVis * Math.max(0, 1 - state.morphNebula * 1.2);
   });
+  treeCore.mat.uniforms.uOpacity.value = 0.34 * treeVis * Math.max(0, 1 - state.morphNebula * 1.35);
   ornaments.updateMorph(state.morphNebula, state.morphGlobe);
 
   const starScale = Math.max(0.001, treeVis * Math.max(0, 1 - state.morphNebula * 1.25));
@@ -814,71 +893,118 @@ function renderFrame(dt) {
   const pulse = 2.4 + Math.sin(t * 2.1) * 0.25;
   topper.glowSprite.scale.set(pulse, pulse, 1);
 
+  // Tune selective bloom per mode so Polaroids & Snow Globe interior stay RAZOR CRISP with zero milky haze!
+  bloomPass.threshold = state.mode === 'gesture' ? 1.48 : state.mode === 'globe' ? 1.12 : 0.78;
+  bloomPass.strength = state.mode === 'gesture'
+    ? (state.focusedPolaroid >= 0 ? 0.2 : 0.24)
+    : state.mode === 'globe' ? 0.22 : 0.34;
+
   // Polaroid animation (Mode 2)
   const isGesture = state.mode === 'gesture';
   const showCards = isGesture ? 1.0 : 0.0;
-  const focusActive = state.focusedPolaroid >= 0;
+  const focusActive = isGesture && state.focusedPolaroid >= 0;
+  const isPortraitView = window.innerHeight > window.innerWidth * 1.05;
 
   polaroidGroup.visible = isGesture || state.morphNebula > 0.05;
   if (polaroidGroup.visible) {
     const invWorldQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -totalRot, 0));
-    const camDir = new THREE.Vector3(0, 0, 1);
-    const localTargetPos = new THREE.Vector3(0, lookY + 0.18, state.camDist - 3.65).applyAxisAngle(
-      new THREE.Vector3(0, 1, 0),
-      -totalRot,
-    );
-    // Project camera-forward position for focused polaroid (centered cleanly above bottom dock!)
-    const focusAnchorY = lookY + (window.innerHeight > window.innerWidth ? 0.35 : 0.52);
-    const camWorldTarget = camera.position.clone().add(
-      new THREE.Vector3(0, focusAnchorY, 0).sub(camera.position).normalize().multiplyScalar(4.45),
-    );
+    const focusDist = 4.6;
+    const focusAnchorY = lookY + (isPortraitView ? 0.14 : 0.22);
+    const camForward = new THREE.Vector3(0, focusAnchorY, 0).sub(camera.position).normalize();
+    const camWorldTarget = camera.position.clone().add(camForward.clone().multiplyScalar(focusDist));
     const focusLocal = worldGroup.worldToLocal(camWorldTarget.clone());
+
+    // Exact responsive framing: ~60% viewport width on 3:4 portrait, capped at ~72% height on 16:9
+    const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+    const visH = 2 * focusDist * Math.tan(vFovRad * 0.5);
+    const visW = visH * camera.aspect;
+    const targetCardW = Math.min(visW * 0.6, (visH * 0.72) * (CARD_W / CARD_H));
+    const focusScale = targetCardW / CARD_W;
+
+    const lRate = state._snapNext ? 1.0 : 0.18;
+
+    // Warm golden radial halo right behind the focused hero Polaroid
+    focusHalo.sprite.visible = focusActive || focusHalo.mat.opacity > 0.02;
+    if (focusHalo.sprite.visible) {
+      const haloPos = camera.position.clone().add(camForward.clone().multiplyScalar(focusDist + 0.35));
+      focusHalo.sprite.position.copy(haloPos);
+      const haloSize = targetCardW * 2.15;
+      focusHalo.sprite.scale.set(haloSize, haloSize * 1.15, 1);
+      focusHalo.mat.opacity = THREE.MathUtils.lerp(focusHalo.mat.opacity, focusActive ? 0.92 : 0.0, lRate);
+    }
+
+    const tmpWorld = new THREE.Vector3();
+    const tmpTiltQ = new THREE.Quaternion();
+    const zAxis = new THREE.Vector3(0, 0, 1);
 
     for (let i = 0; i < polaroidCards.length; i += 1) {
       const card = polaroidCards[i];
       const ud = card.userData;
-      const isFocused = i === state.focusedPolaroid;
-      const bob = Math.sin(t * 1.1 + ud.phase) * 0.09;
+      const isFocused = focusActive && i === state.focusedPolaroid;
+      const bob = Math.sin(t * 1.1 + ud.phase) * 0.08;
 
       const baseTarget = new THREE.Vector3().lerpVectors(ud.treePos, ud.nebPos, state.morphNebula);
       baseTarget.y += bob;
 
-      const lRate = state._snapNext ? 1.0 : 0.18;
+      // In focus mode, part background cards cleanly outside hero card frame so zero overlap occurs
+      if (focusActive && !isFocused) {
+        tmpWorld.copy(baseTarget).applyAxisAngle(new THREE.Vector3(0, 1, 0), totalRot);
+        if (Math.abs(tmpWorld.x) < 3.45) {
+          const sign = tmpWorld.x >= 0 ? 1 : -1;
+          tmpWorld.x = sign * Math.max(3.55, Math.abs(tmpWorld.x) + 1.15);
+          tmpWorld.z -= 1.05;
+          baseTarget.copy(tmpWorld).applyAxisAngle(new THREE.Vector3(0, 1, 0), -totalRot);
+        }
+      }
+
       if (isFocused) {
         card.position.lerp(focusLocal, lRate);
-        card.quaternion.slerp(camera.quaternion.clone().premultiply(invWorldQ), lRate);
-        card.scale.lerp(new THREE.Vector3(1.1, 1.1, 1.1), lRate);
+        tmpTiltQ.setFromAxisAngle(zAxis, ud.tiltRad * 0.42);
+        const focusQuat = camera.quaternion.clone().multiply(tmpTiltQ).premultiply(invWorldQ);
+        card.quaternion.slerp(focusQuat, lRate);
+        card.scale.lerp(new THREE.Vector3(focusScale, focusScale, focusScale), lRate);
+        card.renderOrder = 20;
+        ud.face.renderOrder = 20;
+        ud.faceMat.depthWrite = true;
+        ud.faceMat.color.lerp(COLOR_CARD_CRISP, lRate);
         ud.faceMat.opacity = THREE.MathUtils.lerp(ud.faceMat.opacity, 1.0, lRate);
-        ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, 0.38, lRate);
       } else {
         card.position.lerp(baseTarget, lRate);
-        const faceCam = camera.quaternion.clone().premultiply(invWorldQ);
+        tmpTiltQ.setFromAxisAngle(zAxis, ud.tiltRad);
+        const faceCam = camera.quaternion.clone().multiply(tmpTiltQ).premultiply(invWorldQ);
         card.quaternion.slerp(faceCam, lRate);
-        const s = state.morphNebula > 0.2 ? 0.96 : 0.42;
-        card.scale.lerp(new THREE.Vector3(s, s, s), lRate);
-        const targetOp = showCards * (focusActive ? 0.32 : state.morphNebula > 0.2 ? 0.98 : 0.72);
+        const baseS = state.morphNebula > 0.2 ? (focusActive ? 0.84 : 1.08) : 0.44;
+        card.scale.lerp(new THREE.Vector3(baseS, baseS, baseS), lRate);
+        card.renderOrder = 1;
+        ud.face.renderOrder = 1;
+        ud.faceMat.depthWrite = showCards > 0.5;
+        ud.faceMat.color.lerp(focusActive ? COLOR_CARD_DIM : COLOR_CARD_CRISP, lRate);
+        const targetOp = showCards * (focusActive ? 0.86 : state.morphNebula > 0.2 ? 1.0 : 0.92);
         ud.faceMat.opacity = THREE.MathUtils.lerp(ud.faceMat.opacity, targetOp, lRate);
-        ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, targetOp * 0.35, lRate);
       }
-      void camDir;
-      void localTargetPos;
     }
+  } else if (focusHalo.sprite.visible) {
+    focusHalo.sprite.visible = false;
+    focusHalo.mat.opacity = 0;
   }
 
-  // Snow globe visibility & subtle floating scale transition
+  // Snow globe visibility, subtle floating transition & sparkle/Hakimi animation
   snowGlobe.group.visible = state.morphGlobe > 0.03;
   if (snowGlobe.group.visible) {
     const gs = 0.76 + 0.24 * state.morphGlobe;
     snowGlobe.group.scale.setScalar(gs);
-    snowGlobe.group.position.y = Math.sin(t * 0.9) * 0.06 - (1 - state.morphGlobe) * 0.8;
+    snowGlobe.group.position.y = Math.sin(t * 0.9) * 0.05 - (1 - state.morphGlobe) * 0.8;
+    snowGlobe.update(t, renderer.getPixelRatio());
   }
 
   // Floor & sky & ambient snow
   floor.mat.uniforms.uTime.value = t;
-  floor.mat.uniforms.uOpacity.value = state.mode === 'globe' ? 0.42 : (0.76 * (1 - state.morphNebula * 0.78));
+  floor.mat.uniforms.uGlobeMode.value = state.mode === 'globe' ? 1.0 : 0.0;
+  floor.mat.uniforms.uOpacity.value = state.mode === 'globe' ? 0.68 : (0.78 * (1 - state.morphNebula * 0.78));
   floor.mesh.position.y = state.mode === 'globe' ? -2.96 : TREE_BASE_Y - 0.74;
-  // Slightly soften ambient fill in Snow Globe mode so walnut wood & glowing cabin pop dramatically!
-  underFill.intensity = state.mode === 'globe' ? 0.32 : 0.85;
+  // Soften ambient/under-fill in Snow Globe mode so deep emerald pines, Hakimi, & midnight navy floor shine!
+  underFill.intensity = state.mode === 'globe' ? 0.22 : 0.85;
+  keyLight.intensity = state.mode === 'globe' ? 1.15 : 1.85;
   sky.mat.uniforms.uTime.value = t;
   ambientSnow.mat.uniforms.uTime.value = t;
 
@@ -938,6 +1064,16 @@ window.__HAKIMI_TREE__ = {
     state._snapNext = true;
     renderFrame(0.016);
     state._snapNext = false;
+  },
+  async whenReady() {
+    await Promise.all([
+      whenPolaroidsReady(),
+      globeHakimiReady,
+      document.fonts?.ready?.catch(() => {}) || Promise.resolve(),
+    ]);
+    polaroidTextures.forEach((tex) => { tex.needsUpdate = true; });
+    renderFrame(0.016);
+    return true;
   },
   getCopyableAscii() { return generateCopyableAsciiTree(state.catEars); },
   getState() { return { ...state }; },

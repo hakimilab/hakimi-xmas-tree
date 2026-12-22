@@ -1,646 +1,589 @@
 /**
- * Pure Canvas procedural Christmas Polaroid generator.
- * Zero external images, zero copyright risks — 12 illustrated holiday keepsakes
- * (featuring cute cat-ear silhouettes, cozy winter scenes, and bilingual wishes).
+ * Hakimi Christmas Polaroid Card Renderer & Offline Sticker Loader.
+ * Renders 1024x1244 cozy scrapbook-style Polaroids featuring official
+ * transparent Hakimi stickers on pastel winter studio backdrops with
+ * translucent washi tape, soft snow hills, and warm bilingual wishes.
  */
+
+export const POLAROID_WIDTH = 1024;
+export const POLAROID_HEIGHT = 1244;
 
 const CARD_SPECS = [
   {
-    id: 'cat-star',
-    title: 'Wish Upon a Star',
-    caption: '愿你今夜被星光与温柔接住',
+    id: 'gift-box',
+    stickerId: '01',
+    title: 'GIFT BOX HAKIMI',
+    caption: '拆箱啦！圣诞猫猫报到',
     sub: 'DEC 24 · 2026',
-    palette: ['#0c1c36', '#1e3c5c', '#ffd68a', '#ff9ec8'],
-    scene: 'catWindow',
+    bgTop: '#fffaf3',
+    bgBottom: '#fbe3ea',
+    glowColor: 'rgba(255, 198, 214, 0.55)',
+    snowTint: '#fff9fb',
+    starColor: '#e7b963',
+    washiColor: 'rgba(244, 174, 196, 0.66)',
+    washiPattern: 'dots',
+    washiAngle: -6,
+    tiltDeg: -3.2,
   },
   {
-    id: 'aurora-pine',
-    title: 'Aurora Over Pines',
-    caption: '极光落满松林，好事正在发生',
+    id: 'star-trophy',
+    stickerId: '02',
+    title: 'STAR AWARD',
+    caption: '今年的满分星星送给你',
     sub: 'DEC 25 · 2026',
-    palette: ['#051520', '#134e4a', '#5ef2b6', '#8ec5ff'],
-    scene: 'aurora',
+    bgTop: '#fffdf5',
+    bgBottom: '#fcede0',
+    glowColor: 'rgba(255, 224, 148, 0.52)',
+    snowTint: '#fffdf8',
+    starColor: '#dfaa46',
+    washiColor: 'rgba(237, 200, 122, 0.64)',
+    washiPattern: 'stripes',
+    washiAngle: 5,
+    tiltDeg: 2.8,
   },
   {
-    id: 'warm-cocoa',
-    title: 'Warm Cocoa Night',
-    caption: '热可可和彩灯都刚刚好',
+    id: 'cozy-blanket',
+    stickerId: '03',
+    title: 'COZY WINTER NAP',
+    caption: '降温啦，钻进暖暖小被窝',
     sub: 'WINTER TALE',
-    palette: ['#24130c', '#5e2c1a', '#f5c07a', '#fff1d6'],
-    scene: 'cocoa',
+    bgTop: '#f7fbff',
+    bgBottom: '#dceeff',
+    glowColor: 'rgba(176, 216, 255, 0.52)',
+    snowTint: '#f7fbff',
+    starColor: '#d9b56c',
+    washiColor: 'rgba(154, 212, 198, 0.65)',
+    washiPattern: 'dots',
+    washiAngle: -5.5,
+    tiltDeg: -2.4,
   },
   {
-    id: 'cat-moon',
-    title: 'Moonlight Hakimi',
-    caption: '本喵替你守着一整年的好运',
+    id: 'golden-luck',
+    stickerId: '04',
+    title: 'GOLDEN LUCK',
+    caption: '本喵抱住全年黄金好运',
     sub: 'MEOW · XMAS',
-    palette: ['#180b2d', '#44206e', '#ff9ad6', '#ffe8a8'],
-    scene: 'moonCat',
+    bgTop: '#fef9ff',
+    bgBottom: '#f2e0fa',
+    glowColor: 'rgba(255, 218, 132, 0.56)',
+    snowTint: '#fffafd',
+    starColor: '#e2ae48',
+    washiColor: 'rgba(199, 168, 240, 0.64)',
+    washiPattern: 'stripes',
+    washiAngle: -6.5,
+    tiltDeg: 3.4,
   },
   {
-    id: 'snow-globe',
-    title: 'Crystal Snowglobe',
-    caption: '把漫天雪花悄悄藏进玻璃球',
-    sub: 'SILENT NIGHT',
-    palette: ['#091726', '#1f4966', '#d8f1ff', '#ffd580'],
-    scene: 'globe',
-  },
-  {
-    id: 'ribbon-gifts',
-    title: 'Wrapped With Love',
-    caption: '拆开圣诞礼物：平安、自由、暴富',
-    sub: 'HAPPY HOLIDAYS',
-    palette: ['#2b0f17', '#6a1f2e', '#f2c873', '#fff2d9'],
-    scene: 'gifts',
-  },
-  {
-    id: 'lantern-walk',
-    title: 'Lantern Snow Path',
-    caption: '雪夜慢走，灯火永远为你亮着',
+    id: 'holiday-cheers',
+    stickerId: '05',
+    title: 'HOLIDAY CHEERS',
+    caption: '干杯！敬平安与小确幸',
     sub: 'NOEL · 2026',
-    palette: ['#0d1828', '#243a56', '#ffc970', '#ffeed1'],
-    scene: 'lantern',
+    bgTop: '#fffbf2',
+    bgBottom: '#fce6cc',
+    glowColor: 'rgba(255, 204, 138, 0.54)',
+    snowTint: '#fffbf5',
+    starColor: '#dea650',
+    washiColor: 'rgba(242, 168, 162, 0.66)',
+    washiPattern: 'dots',
+    washiAngle: 4.5,
+    tiltDeg: -3.6,
   },
   {
-    id: 'cat-scarf',
-    title: 'Cozy Scarf Cat',
-    caption: '降温啦，记得系好小围巾',
-    sub: 'STAY WARM',
-    palette: ['#20142a', '#4f2f5c', '#ff96c0', '#ffe29c'],
-    scene: 'catScarf',
+    id: 'magic-storybook',
+    stickerId: '06',
+    title: 'WINTER STORYBOOK',
+    caption: '翻开冬夜里的童话星光',
+    sub: 'SILENT NIGHT',
+    bgTop: '#f5fdf9',
+    bgBottom: '#daf3e8',
+    glowColor: 'rgba(166, 232, 206, 0.50)',
+    snowTint: '#f7fefb',
+    starColor: '#d7af58',
+    washiColor: 'rgba(244, 180, 202, 0.64)',
+    washiPattern: 'stripes',
+    washiAngle: -6,
+    tiltDeg: 2.1,
   },
   {
-    id: 'starry-bells',
-    title: 'Jingle In The Sky',
-    caption: '听，远处的雪橇铃声响起来了',
-    sub: 'JINGLE BELLS',
-    palette: ['#0a1829', '#1e424e', '#f7d17e', '#b2f0e8'],
-    scene: 'bells',
+    id: 'surprise-egg',
+    stickerId: '07',
+    title: 'SURPRISE GIFT',
+    caption: '猜猜圣诞盲盒藏着什么',
+    sub: 'MERRY WISH',
+    bgTop: '#fff8fc',
+    bgBottom: '#f7dff0',
+    glowColor: 'rgba(242, 188, 232, 0.52)',
+    snowTint: '#fff9fd',
+    starColor: '#dfb466',
+    washiColor: 'rgba(168, 206, 245, 0.66)',
+    washiPattern: 'dots',
+    washiAngle: 5.5,
+    tiltDeg: -1.9,
   },
   {
-    id: 'candle-glow',
-    title: 'Candlelit Wish',
-    caption: '许下明年一定会闪闪发光的愿望',
-    sub: 'WISH · 2027',
-    palette: ['#1d0e0a', '#4f2518', '#ffbb66', '#fff2cc'],
-    scene: 'candle',
-  },
-  {
-    id: 'shooting-star',
-    title: 'Comet Over Town',
-    caption: '这一刻的愿望，流星一定收到',
+    id: 'lucky-wink',
+    stickerId: '08',
+    title: 'LUCKY WINK',
+    caption: '就决定是你啦，好运加满',
     sub: 'STARDUST',
-    palette: ['#080b20', '#2a1f5c', '#b794ff', '#ffe294'],
-    scene: 'comet',
+    bgTop: '#f8f9ff',
+    bgBottom: '#e1e5ff',
+    glowColor: 'rgba(186, 198, 255, 0.54)',
+    snowTint: '#fafbff',
+    starColor: '#dfb45c',
+    washiColor: 'rgba(154, 218, 194, 0.64)',
+    washiPattern: 'stripes',
+    washiAngle: -5,
+    tiltDeg: 3.1,
   },
   {
-    id: 'mini-tree',
-    title: 'Tiny Pine Magic',
-    caption: '愿每一天都像圣诞夜一样闪亮',
+    id: 'crafting-joy',
+    stickerId: '09',
+    title: 'CRAFTING JOY',
+    caption: '亲手拼出闪闪发光的新年',
+    sub: 'WISH · 2027',
+    bgTop: '#fffdf3',
+    bgBottom: '#faecc8',
+    glowColor: 'rgba(255, 224, 152, 0.52)',
+    snowTint: '#fffdf7',
+    starColor: '#dca94c',
+    washiColor: 'rgba(242, 178, 196, 0.64)',
+    washiPattern: 'dots',
+    washiAngle: -6,
+    tiltDeg: -2.9,
+  },
+  {
+    id: 'wish-list',
+    stickerId: '10',
+    title: 'SMART WISHLIST',
+    caption: '推推眼镜，愿望全安排上',
+    sub: 'HAPPY HOLIDAYS',
+    bgTop: '#f6fcf9',
+    bgBottom: '#dcf0e4',
+    glowColor: 'rgba(180, 228, 202, 0.50)',
+    snowTint: '#f8fdfb',
+    starColor: '#d9ac50',
+    washiColor: 'rgba(238, 204, 132, 0.66)',
+    washiPattern: 'stripes',
+    washiAngle: 5,
+    tiltDeg: 2.5,
+  },
+  {
+    id: 'winter-find',
+    stickerId: '11',
+    title: 'SWEET DISCOVERY',
+    caption: '放大镜发现一枚可爱人类',
+    sub: 'STAY WARM',
+    bgTop: '#fff8f6',
+    bgBottom: '#fae2dc',
+    glowColor: 'rgba(252, 196, 184, 0.50)',
+    snowTint: '#fffaf8',
+    starColor: '#ddae58',
+    washiColor: 'rgba(196, 174, 238, 0.64)',
+    washiPattern: 'dots',
+    washiAngle: -6.5,
+    tiltDeg: -3.5,
+  },
+  {
+    id: 'dear-santa',
+    stickerId: '12',
+    title: 'DEAR SANTA',
+    caption: '偷偷记下你的圣诞心愿',
     sub: 'MERRY XMAS',
-    palette: ['#061b18', '#145343', '#ffd27a', '#ff8ab8'],
-    scene: 'miniTree',
+    bgTop: '#f6fbff',
+    bgBottom: '#dbeeff',
+    glowColor: 'rgba(255, 224, 150, 0.48)',
+    snowTint: '#f8fcff',
+    starColor: '#e0af4c',
+    washiColor: 'rgba(244, 176, 188, 0.64)',
+    washiPattern: 'stripes',
+    washiAngle: 4.5,
+    tiltDeg: 2.2,
   },
 ];
 
-function drawCuteCatSilhouette(ctx, cx, cy, scale, fill, earInner, hasScarf = false, scarfColor = '#ff7ab8') {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(scale, scale);
+const imageCache = new Map();
+const pendingHydrations = [];
 
-  // Soft body mound
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.ellipse(0, 44, 50, 42, 0, Math.PI, Math.PI * 2);
-  ctx.lineTo(50, 65);
-  ctx.lineTo(-50, 65);
-  ctx.closePath();
-  ctx.fill();
-
-  // Tail curl
-  ctx.strokeStyle = fill;
-  ctx.lineWidth = 11;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(42, 54);
-  ctx.bezierCurveTo(78, 52, 82, 16, 62, 6);
-  ctx.stroke();
-
-  // Round head
-  ctx.beginPath();
-  ctx.arc(0, 0, 38, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Cat ears
-  const drawEar = (sign) => {
-    ctx.beginPath();
-    ctx.moveTo(sign * 10, -28);
-    ctx.quadraticCurveTo(sign * 28, -68, sign * 38, -56);
-    ctx.quadraticCurveTo(sign * 40, -34, sign * 32, -16);
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(sign * 15, -28);
-    ctx.quadraticCurveTo(sign * 28, -55, sign * 33, -48);
-    ctx.quadraticCurveTo(sign * 34, -34, sign * 28, -21);
-    ctx.closePath();
-    ctx.fillStyle = earInner;
-    ctx.fill();
-  };
-  drawEar(-1);
-  drawEar(1);
-
-  if (hasScarf) {
-    ctx.fillStyle = scarfColor;
-    ctx.beginPath();
-    ctx.roundRect(-30, 26, 60, 15, 7);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.roundRect(10, 34, 15, 34, 6);
-    ctx.fill();
-    ctx.fillStyle = '#fff3d8';
-    ctx.fillRect(10, 56, 15, 4);
-    ctx.fillRect(10, 62, 15, 3);
-  }
-
-  // Soft glowing eyes
-  ctx.fillStyle = '#fff7e8';
-  ctx.beginPath();
-  ctx.ellipse(-13, 0, 4.5, 5.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(13, 0, 4.5, 5.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
+function normalizeStickerKey(idOrPath) {
+  const match = String(idOrPath || '01').match(/(\d{2})/);
+  return match ? match[1] : '01';
 }
 
-function drawStars(ctx, w, h, seed, count = 46, color = '#fff7de') {
-  let s = seed;
-  const rand = () => {
+/**
+ * Resolves a sticker ID ('01'..'12') or relative path to either the
+ * base64 data URI embedded in standalone HTML or the lightweight asset path.
+ */
+export function getStickerUrl(idOrPath) {
+  const key = normalizeStickerKey(idOrPath);
+  const embedded = globalThis.__HAKIMI_STICKERS__?.[key];
+  if (embedded) return embedded;
+  return `assets/stickers/${key}.png`;
+}
+
+/**
+ * Loads and decodes a transparent Hakimi sticker image once, caching the promise.
+ * Safe to share across Mode 2 Polaroids and Mode 4 Crystal Snow Globe.
+ */
+export function loadStickerImage(idOrPath) {
+  const key = normalizeStickerKey(idOrPath);
+  if (imageCache.has(key)) return imageCache.get(key);
+
+  const promise = new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = async () => {
+      try {
+        if (typeof img.decode === 'function') await img.decode();
+      } catch {
+        // Already loaded via onload; safe to draw
+      }
+      resolve(img);
+    };
+    img.onerror = () => resolve(null);
+    img.src = getStickerUrl(key);
+  });
+
+  imageCache.set(key, promise);
+  return promise;
+}
+
+/**
+ * Preloads all 12 Hakimi stickers in parallel.
+ */
+export function preloadAllStickers() {
+  return Promise.all(CARD_SPECS.map((s) => loadStickerImage(s.stickerId)));
+}
+
+/**
+ * Resolves once every sticker load & Polaroid canvas hydration has completed.
+ */
+export async function whenPolaroidsReady() {
+  await preloadAllStickers();
+  if (pendingHydrations.length > 0) {
+    await Promise.allSettled(pendingHydrations);
+  }
+}
+
+function makePolaroidRand(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
     s = (s * 16807) % 2147483647;
     return (s - 1) / 2147483646;
   };
-  for (let i = 0; i < count; i += 1) {
-    const x = rand() * w;
-    const y = rand() * h * 0.72;
-    const r = 0.9 + rand() * 2.4;
-    ctx.save();
-    ctx.globalAlpha = 0.35 + rand() * 0.65;
-    ctx.fillStyle = color;
+}
+
+function drawPolaroidStar(ctx, cx, cy, outerR, innerR) {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i += 1) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (i * Math.PI) / 4 - Math.PI / 2;
+    const px = cx + Math.cos(a) * r;
+    const py = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawCozyStudioBackdrop(ctx, spec, x, y, w, h, idx) {
+  const rand = makePolaroidRand(317 + idx * 131);
+
+  // Soft pastel cream-to-tint studio wash
+  const bg = ctx.createLinearGradient(x, y, x + w * 0.25, y + h);
+  bg.addColorStop(0, spec.bgTop);
+  bg.addColorStop(1, spec.bgBottom);
+  ctx.fillStyle = bg;
+  ctx.fillRect(x, y, w, h);
+
+  // Warm radial studio backlight behind Hakimi
+  const cx = x + w * 0.5;
+  const cy = y + h * 0.48;
+  const halo = ctx.createRadialGradient(cx, cy, w * 0.04, cx, cy, w * 0.54);
+  halo.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+  halo.addColorStop(0.55, spec.glowColor);
+  halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(x, y, w, h);
+
+  // Dreamy winter fairy bokeh orbs (very soft, restrained opacity)
+  for (let i = 0; i < 12; i += 1) {
+    const bx = x + rand() * w;
+    const by = y + rand() * h * 0.78;
+    const br = 22 + rand() * 52;
+    const orb = ctx.createRadialGradient(bx, by, 2, bx, by, br);
+    orb.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+    orb.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = orb;
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
     ctx.fill();
-    if (rand() > 0.82) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1;
+  }
+
+  // Subtle 8-10% alpha golden four-point stars & gentle snow speckles
+  for (let i = 0; i < 24; i += 1) {
+    const sx = x + 32 + rand() * (w - 64);
+    const sy = y + 32 + rand() * (h * 0.72);
+    const sr = 5 + rand() * 11;
+    ctx.save();
+    if (i % 3 === 0) {
+      ctx.globalAlpha = 0.14 + rand() * 0.12;
+      ctx.fillStyle = spec.starColor;
+      drawPolaroidStar(ctx, sx, sy, sr, sr * 0.34);
+    } else {
+      ctx.globalAlpha = 0.25 + rand() * 0.28;
+      ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.moveTo(x - r * 3.2, y);
-      ctx.lineTo(x + r * 3.2, y);
-      ctx.moveTo(x, y - r * 3.2);
-      ctx.lineTo(x, y + r * 3.2);
-      ctx.stroke();
+      ctx.arc(sx, sy, 2.5 + rand() * 4.5, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
-}
 
-function drawPine(ctx, cx, by, height, width, color) {
-  ctx.fillStyle = color;
-  for (let t = 0; t < 4; t += 1) {
-    const f = t / 4;
-    const topY = by - height * (1 - f * 0.52);
-    const botY = by - height * (0.62 - f * 0.22) + (t === 3 ? height * 0.14 : 0);
-    const halfW = width * (0.28 + f * 0.28);
-    ctx.beginPath();
-    ctx.moveTo(cx, topY);
-    ctx.lineTo(cx - halfW, botY);
-    ctx.lineTo(cx + halfW, botY);
-    ctx.closePath();
-    ctx.fill();
-  }
-}
-
-function drawIllustration(ctx, spec, x, y, w, h, idx) {
+  // Soft curved snow hills at bottom so Hakimi sits naturally in the scene
   ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 8);
-  ctx.clip();
+  ctx.moveTo(x - 10, y + h);
+  ctx.lineTo(x - 10, y + h * 0.80);
+  ctx.quadraticCurveTo(x + w * 0.32, y + h * 0.70, x + w * 0.68, y + h * 0.79);
+  ctx.quadraticCurveTo(x + w * 0.88, y + h * 0.84, x + w + 10, y + h * 0.76);
+  ctx.lineTo(x + w + 10, y + h + 10);
+  ctx.closePath();
+  ctx.fill();
 
-  const [c0, c1, c2, c3] = spec.palette;
-  const sky = ctx.createLinearGradient(0, y, 0, y + h);
-  sky.addColorStop(0, c0);
-  sky.addColorStop(0.68, c1);
-  sky.addColorStop(1, c0);
-  ctx.fillStyle = sky;
-  ctx.fillRect(x, y, w, h);
-
-  // Ambient soft glow
-  const glow = ctx.createRadialGradient(x + w * 0.5, y + h * 0.42, 10, x + w * 0.5, y + h * 0.42, w * 0.65);
-  glow.addColorStop(0, `${c2}55`);
-  glow.addColorStop(1, 'transparent');
-  ctx.fillStyle = glow;
-  ctx.fillRect(x, y, w, h);
-
-  drawStars(ctx, x + w, y + h, 101 + idx * 79, 52, '#fff8e8');
-
-  const cx = x + w * 0.5;
-  const by = y + h;
-
-  switch (spec.scene) {
-    case 'catWindow': {
-      // Glowing full moon
-      const mg = ctx.createRadialGradient(cx + 95, y + 110, 6, cx + 95, y + 110, 74);
-      mg.addColorStop(0, '#fff9e6');
-      mg.addColorStop(0.55, `${c2}cc`);
-      mg.addColorStop(1, 'transparent');
-      ctx.fillStyle = mg;
-      ctx.beginPath();
-      ctx.arc(cx + 95, y + 110, 74, 0, Math.PI * 2);
-      ctx.fill();
-      drawPine(ctx, cx - 105, by - 58, 220, 120, '#091827');
-      drawPine(ctx, cx + 118, by - 58, 175, 95, '#0b1d2e');
-      // Snow sill
-      ctx.fillStyle = '#e7f1ff';
-      ctx.fillRect(x, by - 64, w, 64);
-      drawCuteCatSilhouette(ctx, cx, by - 122, 1.32, '#161124', c3, true, '#ff8cb8');
-      // Mini window panes
-      ctx.strokeStyle = 'rgba(255,230,190,0.28)';
-      ctx.lineWidth = 8;
-      ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
-      ctx.beginPath();
-      ctx.moveTo(cx, y);
-      ctx.lineTo(cx, by - 64);
-      ctx.stroke();
-      break;
-    }
-    case 'aurora': {
-      for (let i = 0; i < 3; i += 1) {
-        const ag = ctx.createLinearGradient(x, y + 60 + i * 38, x + w, y + 210 + i * 25);
-        ag.addColorStop(0, 'transparent');
-        ag.addColorStop(0.35, `${i % 2 ? c3 : c2}aa`);
-        ag.addColorStop(0.7, `${i % 2 ? c2 : c3}66`);
-        ag.addColorStop(1, 'transparent');
-        ctx.fillStyle = ag;
-        ctx.beginPath();
-        ctx.moveTo(x - 20, y + 130 + i * 32);
-        ctx.bezierCurveTo(x + w * 0.3, y + 40 + i * 36, x + w * 0.65, y + 210 + i * 20, x + w + 20, y + 110 + i * 24);
-        ctx.lineTo(x + w + 20, y + 265 + i * 18);
-        ctx.bezierCurveTo(x + w * 0.62, y + 320, x + w * 0.32, y + 160, x - 20, y + 245);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.fillStyle = '#071b1c';
-      ctx.beginPath();
-      ctx.ellipse(cx, by - 36, w * 0.65, 90, 0, Math.PI, Math.PI * 2);
-      ctx.fill();
-      for (let i = 0; i < 5; i += 1) {
-        drawPine(ctx, x + 55 + i * 95, by - 12, 130 + (i % 2) * 58, 72, '#030d10');
-      }
-      break;
-    }
-    case 'cocoa': {
-      // Bokeh fairy lights
-      for (let i = 0; i < 14; i += 1) {
-        const bx = x + 36 + ((i * 73) % (w - 72));
-        const by2 = y + 48 + ((i * 47) % 190);
-        const br = 12 + (i % 4) * 8;
-        ctx.fillStyle = i % 2 ? `${c2}55` : `${c3}40`;
-        ctx.beginPath();
-        ctx.arc(bx, by2, br, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Steam curls
-      ctx.strokeStyle = 'rgba(255, 244, 224, 0.45)';
-      ctx.lineWidth = 7;
-      ctx.lineCap = 'round';
-      for (let i = -1; i <= 1; i += 1) {
-        ctx.beginPath();
-        ctx.moveTo(cx + i * 38, by - 220);
-        ctx.bezierCurveTo(cx + i * 38 - 22, by - 270, cx + i * 38 + 24, by - 315, cx + i * 38 - 6, by - 365);
-        ctx.stroke();
-      }
-      // Ceramic mug
-      ctx.fillStyle = '#f6ead9';
-      ctx.beginPath();
-      ctx.roundRect(cx - 88, by - 210, 176, 150, [14, 14, 48, 48]);
-      ctx.fill();
-      ctx.strokeStyle = '#f6ead9';
-      ctx.lineWidth = 18;
-      ctx.beginPath();
-      ctx.arc(cx + 96, by - 140, 34, -Math.PI * 0.45, Math.PI * 0.45);
-      ctx.stroke();
-      // Cocoa rim + marshmallows
-      ctx.fillStyle = '#5a2d1b';
-      ctx.beginPath();
-      ctx.ellipse(cx, by - 205, 80, 18, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fff9f0';
-      ctx.beginPath();
-      ctx.roundRect(cx - 38, by - 222, 24, 18, 6);
-      ctx.roundRect(cx - 6, by - 226, 26, 18, 6);
-      ctx.roundRect(cx + 24, by - 218, 22, 16, 6);
-      ctx.fill();
-      // Cute heart on mug
-      ctx.fillStyle = '#c84b58';
-      ctx.beginPath();
-      ctx.arc(cx - 12, by - 142, 14, 0, Math.PI * 2);
-      ctx.arc(cx + 12, by - 142, 14, 0, Math.PI * 2);
-      ctx.moveTo(cx - 25, by - 136);
-      ctx.lineTo(cx, by - 108);
-      ctx.lineTo(cx + 25, by - 136);
-      ctx.fill();
-      break;
-    }
-    case 'moonCat': {
-      // Proper true crescent moon using offscreen cutout (matches sky perfectly!)
-      ctx.save();
-      const moonCanvas = document.createElement('canvas');
-      moonCanvas.width = 280;
-      moonCanvas.height = 280;
-      const mctx = moonCanvas.getContext('2d');
-      mctx.fillStyle = '#ffe9b8';
-      mctx.beginPath();
-      mctx.arc(140, 140, 114, 0, Math.PI * 2);
-      mctx.fill();
-      mctx.globalCompositeOperation = 'destination-out';
-      mctx.beginPath();
-      mctx.arc(182, 114, 98, 0, Math.PI * 2);
-      mctx.fill();
-      ctx.shadowColor = c3;
-      ctx.shadowBlur = 32;
-      ctx.drawImage(moonCanvas, cx - 140, y + 66);
-      ctx.restore();
-      drawCuteCatSilhouette(ctx, cx - 22, y + 275, 1.0, '#130824', c2, false);
-      break;
-    }
-    case 'globe': {
-      // Pedestal
-      ctx.fillStyle = '#6f4222';
-      ctx.beginPath();
-      ctx.roundRect(cx - 108, by - 115, 216, 56, 14);
-      ctx.fill();
-      ctx.fillStyle = '#e6bd6b';
-      ctx.fillRect(cx - 88, by - 115, 176, 10);
-      // Sphere
-      const sg = ctx.createRadialGradient(cx - 45, y + 180, 16, cx, y + 235, 148);
-      sg.addColorStop(0, 'rgba(255,255,255,0.45)');
-      sg.addColorStop(0.65, 'rgba(130,195,235,0.18)');
-      sg.addColorStop(1, 'rgba(215,245,255,0.48)');
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(cx, y + 235, 145, 0, Math.PI * 2);
-      ctx.fill();
-      drawPine(ctx, cx, y + 328, 165, 108, '#175947');
-      drawPine(ctx, cx - 58, y + 328, 110, 62, '#114135');
-      drawPine(ctx, cx + 62, y + 328, 104, 58, '#114135');
-      ctx.fillStyle = '#eef7ff';
-      ctx.beginPath();
-      ctx.arc(cx, y + 318, 92, 0.25, Math.PI - 0.25);
-      ctx.fill();
-      ctx.fillStyle = '#ffe082';
-      ctx.beginPath();
-      ctx.arc(cx, y + 162, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(cx, y + 235, 145, 0, Math.PI * 2);
-      ctx.stroke();
-      break;
-    }
-    case 'gifts': {
-      const drawGift = (gx, gy, gw, gh, bc, rc) => {
-        ctx.fillStyle = bc;
-        ctx.beginPath();
-        ctx.roundRect(gx, gy, gw, gh, 10);
-        ctx.fill();
-        ctx.fillStyle = rc;
-        ctx.fillRect(gx + gw * 0.42, gy, gw * 0.16, gh);
-        ctx.fillRect(gx, gy + gh * 0.36, gw, gh * 0.16);
-        ctx.beginPath();
-        ctx.ellipse(gx + gw * 0.36, gy - 8, 22, 14, -0.35, 0, Math.PI * 2);
-        ctx.ellipse(gx + gw * 0.64, gy - 8, 22, 14, 0.35, 0, Math.PI * 2);
-        ctx.fill();
-      };
-      ctx.fillStyle = 'rgba(255,220,160,0.14)';
-      ctx.beginPath();
-      ctx.ellipse(cx, by - 55, 220, 48, 0, 0, Math.PI * 2);
-      ctx.fill();
-      drawGift(cx - 170, by - 190, 145, 130, '#8d1d2f', '#f4cc74');
-      drawGift(cx + 28, by - 170, 140, 110, '#1f5a46', '#f7e4b6');
-      drawGift(cx - 66, by - 255, 138, 185, '#c99345', '#fff2d8');
-      break;
-    }
-    case 'lantern': {
-      ctx.fillStyle = '#e6f0ff';
-      ctx.beginPath();
-      ctx.moveTo(x, by - 120);
-      ctx.quadraticCurveTo(cx, by - 175, x + w, by - 115);
-      ctx.lineTo(x + w, by);
-      ctx.lineTo(x, by);
-      ctx.closePath();
-      ctx.fill();
-      drawPine(ctx, x + 78, by - 118, 210, 110, '#102438');
-      drawPine(ctx, x + w - 72, by - 112, 195, 102, '#102438');
-      // Hanging street lantern
-      ctx.fillStyle = '#182434';
-      ctx.fillRect(cx - 6, y + 120, 12, by - 245);
-      const lg = ctx.createRadialGradient(cx, y + 150, 8, cx, y + 150, 120);
-      lg.addColorStop(0, '#fff4cf');
-      lg.addColorStop(0.3, `${c2}aa`);
-      lg.addColorStop(1, 'transparent');
-      ctx.fillStyle = lg;
-      ctx.beginPath();
-      ctx.arc(cx, y + 150, 120, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fff5d4';
-      ctx.beginPath();
-      ctx.roundRect(cx - 18, y + 122, 36, 48, 8);
-      ctx.fill();
-      break;
-    }
-    case 'catScarf': {
-      const halo = ctx.createRadialGradient(cx, y + 250, 18, cx, y + 250, 175);
-      halo.addColorStop(0, `${c2}66`);
-      halo.addColorStop(1, 'transparent');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, y + 250, 175, 0, Math.PI * 2);
-      ctx.fill();
-      drawCuteCatSilhouette(ctx, cx, by - 150, 1.85, '#190f24', c2, true, '#ff86b8');
-      break;
-    }
-    case 'bells': {
-      ctx.save();
-      ctx.translate(cx, y + 250);
-      for (const angle of [-0.26, 0.26]) {
-        ctx.save();
-        ctx.rotate(angle);
-        ctx.fillStyle = c2;
-        ctx.beginPath();
-        ctx.moveTo(0, -108);
-        ctx.bezierCurveTo(64, -108, 66, 20, 88, 62);
-        ctx.lineTo(-88, 62);
-        ctx.bezierCurveTo(-66, 20, -64, -108, 0, -108);
-        ctx.fill();
-        ctx.fillStyle = '#fff4d4';
-        ctx.beginPath();
-        ctx.arc(0, 72, 18, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      // Holly bow
-      ctx.fillStyle = '#d94158';
-      ctx.beginPath();
-      ctx.ellipse(-42, -96, 42, 22, -0.35, 0, Math.PI * 2);
-      ctx.ellipse(42, -96, 42, 22, 0.35, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      break;
-    }
-    case 'candle': {
-      const cg = ctx.createRadialGradient(cx, y + 170, 6, cx, y + 170, 165);
-      cg.addColorStop(0, '#fff7d4');
-      cg.addColorStop(0.26, `${c2}aa`);
-      cg.addColorStop(1, 'transparent');
-      ctx.fillStyle = cg;
-      ctx.beginPath();
-      ctx.arc(cx, y + 170, 165, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#f6e7cf';
-      ctx.beginPath();
-      ctx.roundRect(cx - 42, y + 215, 84, 210, 14);
-      ctx.fill();
-      ctx.fillStyle = '#ffdf7e';
-      ctx.beginPath();
-      ctx.moveTo(cx, y + 115);
-      ctx.quadraticCurveTo(cx + 32, y + 175, cx, y + 204);
-      ctx.quadraticCurveTo(cx - 32, y + 175, cx, y + 115);
-      ctx.fill();
-      ctx.fillStyle = '#fffef0';
-      ctx.beginPath();
-      ctx.ellipse(cx, y + 172, 10, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    }
-    case 'comet': {
-      const tg = ctx.createLinearGradient(x + 40, y + 80, cx + 120, y + 260);
-      tg.addColorStop(0, 'transparent');
-      tg.addColorStop(0.65, `${c2}aa`);
-      tg.addColorStop(1, '#fff6da');
-      ctx.strokeStyle = tg;
-      ctx.lineWidth = 14;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x + 46, y + 82);
-      ctx.quadraticCurveTo(cx - 20, y + 170, cx + 115, y + 230);
-      ctx.stroke();
-      ctx.fillStyle = '#fff9e6';
-      ctx.beginPath();
-      ctx.arc(cx + 115, y + 230, 18, 0, Math.PI * 2);
-      ctx.fill();
-      // Silhouetted rooftops
-      ctx.fillStyle = '#09091a';
-      ctx.fillRect(x, by - 90, 95, 90);
-      ctx.fillRect(x + 102, by - 135, 110, 135);
-      ctx.fillRect(x + 218, by - 102, 128, 102);
-      ctx.fillRect(x + 354, by - 148, 150, 148);
-      // Warm little lit windows
-      ctx.fillStyle = '#ffd57a';
-      ctx.fillRect(x + 132, by - 96, 20, 22);
-      ctx.fillRect(x + 166, by - 96, 20, 22);
-      ctx.fillRect(x + 392, by - 104, 24, 28);
-      break;
-    }
-    default: {
-      // Glowing miniature tree
-      const tg = ctx.createRadialGradient(cx, y + 240, 10, cx, y + 240, 180);
-      tg.addColorStop(0, `${c2}70`);
-      tg.addColorStop(1, 'transparent');
-      ctx.fillStyle = tg;
-      ctx.beginPath();
-      ctx.arc(cx, y + 240, 180, 0, Math.PI * 2);
-      ctx.fill();
-      drawPine(ctx, cx, by - 64, 340, 210, '#135744');
-      for (let i = 0; i < 18; i += 1) {
-        const px = cx + Math.sin(i * 2.1) * (18 + (i % 5) * 18);
-        const py = y + 130 + i * 16;
-        ctx.fillStyle = i % 3 === 0 ? c3 : c2;
-        ctx.beginPath();
-        ctx.arc(px, py, 5 + (i % 2) * 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#fff3b8';
-      ctx.beginPath();
-      ctx.arc(cx, y + 96, 16, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    }
-  }
-
-  // Gentle falling snow dots across scene
-  drawStars(ctx, x + w, y + h, 900 + idx * 31, 28, '#ffffff');
+  const frontSnow = ctx.createLinearGradient(0, y + h * 0.76, 0, y + h);
+  frontSnow.addColorStop(0, spec.snowTint);
+  frontSnow.addColorStop(1, 'rgba(255, 255, 255, 0.96)');
+  ctx.fillStyle = frontSnow;
+  ctx.beginPath();
+  ctx.moveTo(x - 10, y + h + 10);
+  ctx.lineTo(x - 10, y + h * 0.86);
+  ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.74, x + w + 10, y + h * 0.86);
+  ctx.lineTo(x + w + 10, y + h + 10);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 }
 
-export function createPolaroidCanvas(spec, idx, customImage = null) {
-  const width = 560;
-  const height = 680;
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
+function drawWashiTape(ctx, width, spec) {
+  const tapeW = 248;
+  const tapeH = 52;
+  const cx = width * 0.5;
+  const cy = 44;
+  const rad = ((spec.washiAngle ?? -6) * Math.PI) / 180;
 
-  // Warm cream Polaroid paper card (kept soft so ACES+bloom never washes it white)
-  const paper = ctx.createLinearGradient(0, 0, width, height);
-  paper.addColorStop(0, '#eee6da');
-  paper.addColorStop(1, '#ddd2c1');
-  ctx.fillStyle = paper;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rad);
+
+  // Subtle paper lift shadow under tape
+  ctx.shadowColor = 'rgba(84, 58, 46, 0.14)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+
+  // Torn-edge translucent washi tape path
+  const left = -tapeW / 2;
+  const right = tapeW / 2;
+  const top = -tapeH / 2;
+  const bot = tapeH / 2;
   ctx.beginPath();
-  ctx.roundRect(0, 0, width, height, 18);
+  ctx.moveTo(left + 6, top);
+  ctx.lineTo(right - 4, top);
+  ctx.lineTo(right, top + 12);
+  ctx.lineTo(right - 5, top + 24);
+  ctx.lineTo(right + 1, top + 38);
+  ctx.lineTo(right - 6, bot);
+  ctx.lineTo(left + 4, bot);
+  ctx.lineTo(left - 2, bot - 13);
+  ctx.lineTo(left + 5, bot - 26);
+  ctx.lineTo(left, top + 12);
+  ctx.closePath();
+  ctx.fillStyle = spec.washiColor;
   ctx.fill();
 
-  // Subtle gold hairline border
-  ctx.strokeStyle = 'rgba(180, 148, 96, 0.35)';
-  ctx.lineWidth = 3;
+  // Clip delicate pattern inside tape
+  ctx.shadowColor = 'transparent';
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+  if (spec.washiPattern === 'dots') {
+    for (let dx = left + 16; dx < right; dx += 28) {
+      ctx.beginPath();
+      ctx.arc(dx, -9, 4.2, 0, Math.PI * 2);
+      ctx.arc(dx + 14, 11, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+    ctx.lineWidth = 6;
+    for (let dx = left - 40; dx < right + 40; dx += 26) {
+      ctx.beginPath();
+      ctx.moveTo(dx, top - 6);
+      ctx.lineTo(dx + 22, bot + 6);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawPolaroidTrackedText(ctx, text, cx, y, trackingPx) {
+  const chars = Array.from(text);
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const totalW = widths.reduce((sum, w) => sum + w, 0) + Math.max(0, chars.length - 1) * trackingPx;
+  let cursor = cx - totalW / 2;
+  ctx.save();
+  ctx.textAlign = 'left';
+  for (let i = 0; i < chars.length; i += 1) {
+    ctx.fillText(chars[i], cursor, y);
+    cursor += widths[i] + trackingPx;
+  }
+  ctx.restore();
+}
+
+/**
+ * Renders a 1024x1244 Polaroid card canvas.
+ * - If `customImage` is passed (user-uploaded photo), cover-crops cleanly inside the photo area.
+ * - If `options.stickerImage` is passed, composites the transparent Hakimi sticker over the cozy studio scene.
+ * - Otherwise renders the cozy studio backdrop with a warm sparkle placeholder until async hydration completes.
+ */
+export function createPolaroidCanvas(spec, idx, customImage = null, options = {}) {
+  const width = POLAROID_WIDTH;
+  const height = POLAROID_HEIGHT;
+  const canvas = options.existingCanvas || document.createElement('canvas');
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, width, height);
+
+  // Authentic warm-white Polaroid card paper (#FBF7F0)
+  const paper = ctx.createLinearGradient(0, 0, width * 0.4, height);
+  paper.addColorStop(0, '#fbf7f0');
+  paper.addColorStop(1, '#f4ede1');
+  ctx.fillStyle = paper;
   ctx.beginPath();
-  ctx.roundRect(6, 6, width - 12, height - 12, 14);
+  ctx.roundRect(0, 0, width, height, 26);
+  ctx.fill();
+
+  // Ultra-subtle outer paper edge hairline (NO thick gold frame!)
+  ctx.strokeStyle = 'rgba(162, 140, 118, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(2, 2, width - 4, height - 4, 24);
   ctx.stroke();
 
-  const imgX = 34;
-  const imgY = 34;
-  const imgW = width - 68;
-  const imgH = 492;
+  // Authentic Polaroid proportions: ~6% side/top margin, ~23% bottom chin
+  const marginX = 62;
+  const marginTop = 64;
+  const imgW = width - marginX * 2; // 900
+  const imgH = 892; // bottom at y=956 -> chin = 288px (23.1%)
 
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(marginX, marginTop, imgW, imgH, 12);
+  ctx.clip();
+
+  const stickerImg = options.stickerImage || null;
   if (customImage) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(imgX, imgY, imgW, imgH, 8);
-    ctx.clip();
-    // Cover crop
-    const iw = customImage.naturalWidth || customImage.width;
-    const ih = customImage.naturalHeight || customImage.height;
+    const iw = customImage.naturalWidth || customImage.width || 1;
+    const ih = customImage.naturalHeight || customImage.height || 1;
     const scale = Math.max(imgW / iw, imgH / ih);
     const dw = iw * scale;
     const dh = ih * scale;
-    ctx.drawImage(customImage, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
-    ctx.restore();
+    ctx.drawImage(customImage, marginX + (imgW - dw) / 2, marginTop + (imgH - dh) / 2, dw, dh);
   } else {
-    drawIllustration(ctx, spec, imgX, imgY, imgW, imgH, idx);
+    drawCozyStudioBackdrop(ctx, spec, marginX, marginTop, imgW, imgH, idx);
+
+    if (stickerImg) {
+      const iw = stickerImg.naturalWidth || stickerImg.width || 1;
+      const ih = stickerImg.naturalHeight || stickerImg.height || 1;
+      const maxW = imgW * 0.79;
+      const maxH = imgH * 0.79;
+      const scale = Math.min(maxW / iw, maxH / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = marginX + (imgW - dw) / 2;
+      const dy = marginTop + (imgH - dh) * 0.56;
+
+      // Grounding soft snow contact shadow under Hakimi
+      ctx.save();
+      const contact = ctx.createRadialGradient(
+        marginX + imgW * 0.5,
+        dy + dh * 0.91,
+        dw * 0.05,
+        marginX + imgW * 0.5,
+        dy + dh * 0.91,
+        dw * 0.36,
+      );
+      contact.addColorStop(0, 'rgba(92, 54, 72, 0.16)');
+      contact.addColorStop(1, 'rgba(92, 54, 72, 0)');
+      ctx.fillStyle = contact;
+      ctx.beginPath();
+      ctx.ellipse(marginX + imgW * 0.5, dy + dh * 0.91, dw * 0.36, dh * 0.08, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Soft warm studio drop shadow + razor-sharp sticker composite
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.shadowColor = 'rgba(80, 40, 60, 0.20)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 11;
+      ctx.drawImage(stickerImg, dx, dy, dw, dh);
+      ctx.restore();
+    } else {
+      // Gentle twinkling golden star placeholder while PNG decodes
+      ctx.save();
+      ctx.fillStyle = spec.starColor;
+      ctx.globalAlpha = 0.45;
+      drawPolaroidStar(ctx, marginX + imgW * 0.5, marginTop + imgH * 0.48, 56, 18);
+      ctx.restore();
+    }
   }
 
-  // Handwritten-feel bilingual caption
-  ctx.fillStyle = '#2d2420';
-  ctx.textAlign = 'center';
-  ctx.font = '600 28px "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText(spec.caption, width / 2, 588);
+  // Delicate photographic recess inner edge
+  ctx.strokeStyle = 'rgba(88, 66, 52, 0.12)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(marginX + 1.5, marginTop + 1.5, imgW - 3, imgH - 3, 11);
+  ctx.stroke();
+  ctx.restore();
 
-  ctx.fillStyle = '#8b735f';
-  ctx.font = '500 18px "Georgia", "Times New Roman", serif';
-  ctx.fillText(`${spec.title}  ·  ${spec.sub}`, width / 2, 628);
+  // Translucent angled washi tape along top border
+  drawWashiTape(ctx, width, spec);
+
+  // Warm charcoal Chinese holiday wish (<= 12 chars)
+  ctx.fillStyle = '#3a2e2a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = '700 48px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif';
+  ctx.fillText(spec.caption, width / 2, 1076);
+
+  // Uppercase tracked warm-taupe English subtitle
+  ctx.fillStyle = '#8b796e';
+  ctx.font = '600 23px "Georgia", "Times New Roman", serif';
+  drawPolaroidTrackedText(ctx, `${spec.title}  ·  ${spec.sub}`.toUpperCase(), width / 2, 1142, 2.4);
 
   return canvas;
+}
+
+/**
+ * Asynchronously loads the card's Hakimi sticker and repaints `canvas` in place.
+ * Calls `onUpdated(canvas, img)` once ready so Three.js can set `texture.needsUpdate = true`.
+ */
+export function hydratePolaroidCard(canvas, spec, idx, onUpdated) {
+  const job = loadStickerImage(spec.stickerId).then((img) => {
+    if (!img) return null;
+    createPolaroidCanvas(spec, idx, null, { existingCanvas: canvas, stickerImage: img });
+    onUpdated?.(canvas, img);
+    return img;
+  });
+  pendingHydrations.push(job);
+  return job;
 }
 
 export function getDefaultPolaroidSpecs() {
