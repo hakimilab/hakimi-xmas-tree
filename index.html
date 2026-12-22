@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="emerald">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Hakimi 4-in-1 Interactive Christmas Tree — Cinematic Bloom Nebula, Hand-Gesture Polaroid Galaxy, Cyber ASCII Matrix, and Crystal Snow Globe with Music Box." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071420'/%3E%3Cpolygon points='32,8 14,34 24,34 10,50 54,50 40,34 50,34' fill='%2323a374'/%3E%3Crect x='28' y='50' width='8' height='8' fill='%236e4226'/%3E%3Ccircle cx='32' cy='9' r='5' fill='%23ffd97a'/%3E%3C/svg%3E" />
+    <title>Hakimi Xmas Tree · 电影级 4 合 1 互动圣诞树</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body data-mode="nebula">
+    <!-- Fullscreen WebGL2 stage -->
+    <canvas id="scene-canvas" class="stage-canvas" aria-label="3D 互动圣诞树画布"></canvas>
+
+    <!-- Mode 3: Cyber Luminous ASCII Matrix stage -->
+    <canvas id="ascii-canvas" class="stage-canvas" hidden aria-label="赛博发光字符圣诞树画布"></canvas>
+
+    <!-- Live region for screen readers -->
+    <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+
+    <!-- Transient gentle notification -->
+    <div id="toast-banner" class="toast-banner" aria-hidden="true"></div>
+
+    <!-- Restrained luxury frosted HUD -->
+    <div class="hud-layer">
+      <header class="hud-top">
+        <div class="brand-badge">
+          <h1 class="brand-title">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span>Hakimi Xmas Tree</span>
+          </h1>
+          <p class="brand-subtitle">4-in-1 Interactive · 2026</p>
+        </div>
+
+        <div class="utility-row">
+          <div class="theme-group" role="group" aria-label="配色主题">
+            <button
+              type="button"
+              class="swatch-btn"
+              data-theme-btn="emerald"
+              aria-pressed="true"
+              aria-label="祖母绿鎏金主题"
+              title="祖母绿鎏金"
+              style="--swatch: linear-gradient(135deg, #1b7f5e 0%, #e8c378 55%, #8ecbff 100%)"
+            ></button>
+            <button
+              type="button"
+              class="swatch-btn"
+              data-theme-btn="champagne"
+              aria-pressed="false"
+              aria-label="香槟金暖冬主题"
+              title="香槟金暖冬"
+              style="--swatch: linear-gradient(135deg, #6d4728 0%, #f0c980 55%, #fff0cc 100%)"
+            ></button>
+            <button
+              type="button"
+              class="swatch-btn"
+              data-theme-btn="hakimi"
+              aria-pressed="false"
+              aria-label="粉紫哈基米梦境主题"
+              title="粉紫哈基米梦境"
+              style="--swatch: linear-gradient(135deg, #4b2d83 0%, #c084fc 48%, #ff8cc6 100%)"
+            ></button>
+          </div>
+
+          <button
+            type="button"
+            id="btn-cat-ears"
+            class="pill-btn"
+            aria-pressed="false"
+            aria-label="切换哈基米猫耳星冠彩蛋"
+            title="哈基米猫耳星冠彩蛋"
+          >
+            <span aria-hidden="true">🐱</span>
+            <span class="btn-label">猫耳星冠</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-music"
+            class="pill-btn"
+            aria-pressed="false"
+            aria-label="播放或暂停圣诞八音盒"
+            title="圣诞八音盒"
+          >
+            <span aria-hidden="true">🎵</span>
+            <span class="btn-label">八音盒</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-pause"
+            class="icon-btn"
+            aria-label="暂停旋转"
+            title="暂停旋转"
+          >
+            <span class="icon-slot" aria-hidden="true">⏸</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-hide-ui"
+            class="icon-btn"
+            aria-label="隐藏界面进入纯净观赏模式"
+            title="隐藏界面 (H)"
+          >
+            <span aria-hidden="true">👁</span>
+          </button>
+        </div>
+      </header>
+
+      <footer class="hud-bottom">
+        <!-- Contextual sub-controls for Mode 2 (Hand Gestures & Polaroids) -->
+        <div id="gesture-controls" class="sub-bar" hidden role="group" aria-label="手势与拍立得操作">
+          <button type="button" id="btn-gesture-cam" class="pill-btn" aria-pressed="false">
+            <span aria-hidden="true">📷</span>
+            <span class="btn-label">开启手势</span>
+          </button>
+          <button type="button" id="btn-demo-tree" class="pill-btn" aria-pressed="true">✊ 聚树</button>
+          <button type="button" id="btn-demo-nebula" class="pill-btn" aria-pressed="false">🖐️ 爆星云</button>
+          <button type="button" id="btn-demo-pick" class="pill-btn">👌 抽拍立得</button>
+          <button type="button" id="btn-upload-photo" class="pill-btn">📸 上传合照</button>
+          <span id="gesture-hint-text" class="sub-hint">没开摄像头也能直接点按钮或拖拽旋转</span>
+          <input id="photo-upload-input" type="file" accept="image/*" multiple hidden />
+        </div>
+
+        <!-- Contextual sub-controls for Mode 3 (ASCII Matrix) -->
+        <div id="ascii-controls" class="sub-bar" hidden role="group" aria-label="字符树操作">
+          <button type="button" id="btn-copy-ascii" class="pill-btn">📋 复制纯文本圣诞树</button>
+          <button type="button" id="btn-preview-ascii" class="pill-btn">👀 预览文本</button>
+          <span class="sub-hint">可直接粘贴到微信 / 朋友圈 / 评论区</span>
+        </div>
+
+        <!-- Contextual sub-controls for Mode 4 (Snow Globe & Music Box) -->
+        <div id="globe-controls" class="sub-bar" hidden role="group" aria-label="水晶球操作">
+          <button type="button" id="btn-shake-globe" class="pill-btn">❄️ 摇一摇起雪</button>
+          <button type="button" id="btn-next-song" class="pill-btn">🎶 切换八音盒曲目</button>
+          <span class="sub-hint">拖动或点击玻璃球可让雪花旋舞</span>
+        </div>
+
+        <!-- Primary 4-in-1 Mode Switcher Toolbar -->
+        <nav class="dock-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="圣诞树模式切换" aria-controls="scene-canvas">
+          <button type="button" class="pill-btn mode-btn" data-mode-btn="nebula" aria-pressed="true">✨ 星云树</button>
+          <button type="button" class="pill-btn mode-btn" data-mode-btn="gesture" aria-pressed="false">🖐️ 手势相册</button>
+          <button type="button" class="pill-btn mode-btn" data-mode-btn="ascii" aria-pressed="false">💻 字符树</button>
+          <button type="button" class="pill-btn mode-btn" data-mode-btn="globe" aria-pressed="false">🔮 水晶球</button>
+        </nav>
+      </footer>
+    </div>
+
+    <!-- Focused Polaroid memory caption -->
+    <div id="polaroid-focus-caption" class="polaroid-caption" hidden>
+      <div class="polaroid-caption-text">
+        <span id="polaroid-focus-title"></span>
+        <span id="polaroid-focus-sub"></span>
+      </div>
+      <button type="button" id="btn-close-polaroid" class="icon-btn" aria-label="收起拍立得">✕</button>
+    </div>
+
+    <!-- Small mirrored camera PIP for active hand tracking -->
+    <div id="gesture-pip" class="gesture-pip" hidden aria-hidden="true">
+      <video id="gesture-video" playsinline muted></video>
+      <canvas id="gesture-overlay" width="160" height="120"></canvas>
+    </div>
+
+    <!-- Restore button shown only during pure cinema mode -->
+    <button type="button" id="btn-restore-ui" class="restore-ui-btn" hidden aria-label="显示界面">
+      显示界面 (H)
+    </button>
+
+    <!-- Friendly file:// camera guidance dialog -->
+    <dialog id="file-protocol-dialog" class="glass-dialog" closedby="any" aria-labelledby="file-dlg-title">
+      <h2 id="file-dlg-title">需要本地服务或线上地址才能开启摄像头</h2>
+      <p>你目前是直接双击本地 HTML 文件打开的（<code>file://</code> 协议）。出于浏览器安全策略，摄像头手势控制需要在 <strong>HTTPS 线上地址</strong> 或 <strong>localhost</strong> 下运行。</p>
+      <p>两个超简单解决办法：</p>
+      <pre>方式一：直接打开 GitHub Pages 线上地址
+https://hakimilab.github.io/hakimi-xmas-tree/
+
+方式二：在项目目录终端运行 1 行命令
+npx serve .   （或 python -m http.server 8000）</pre>
+      <p>现在也可以直接点下方「✊ 聚树 / 🖐️ 爆星云 / 👌 抽拍立得」按钮畅玩全部效果！</p>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" class="pill-btn" autofocus>知道啦</button>
+      </form>
+    </dialog>
+
+    <!-- Pure-text ASCII tree preview dialog -->
+    <dialog id="ascii-preview-dialog" class="glass-dialog" closedby="any" aria-labelledby="ascii-dlg-title">
+      <h2 id="ascii-dlg-title">纯文本圣诞树预览</h2>
+      <pre id="ascii-preview-text"></pre>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" class="pill-btn" autofocus>关闭</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
