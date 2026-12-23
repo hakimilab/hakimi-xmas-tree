@@ -1,10 +1,9 @@
 /**
- * Custom GLSL shaders for Hakimi Xmas Tree v2.2 Cinema Masterpiece.
- * Upgrades:
- * - Sculptural pine-tier negative space & deep velvet recessed bough shadow
- * - Bright continuous 3D warm-gold spiral light ribbon readable even at 225px thumbnail
- * - 1.6x brighter champagne-gold distant fireworks with long trails & ZERO square bloom blocks
- * - Deep midnight obsidian-navy floor (#040814 -> #091326) with crisp warm-gold candlelight glints
+ * Custom GLSL shaders for Hakimi Xmas Tree v2.3 — Velvet Night Light-Art Edition.
+ * - Soft feathered volumetric pine foliage (eliminates harsh confetti/sand grain completely!)
+ * - Silky hugging warm-gold spiral fairy streams + photographic bokeh halation
+ * - Dreamy warm-gold & spruce-teal out-of-focus snow bokeh orbs
+ * - Seamless dark obsidian-teal floor with whisper warm-gold stardust reflection
  */
 
 export const FOLIAGE_VERTEX = /* glsl */ `
@@ -44,25 +43,27 @@ export const FOLIAGE_VERTEX = /* glsl */ `
     vec4 mvPosition = modelViewMatrix * vec4(morphed, 1.0);
     float dist = max(1.5, -mvPosition.z);
 
-    // Sculptural 3D cylindrical directional shading + deep velvet tier negative space!
-    vec3 worldNorm = normalize(normalMatrix * normalize(vec3(treePos.x, 0.48, treePos.z) + vec3(0.0001)));
-    float keyLit = clamp(dot(worldNorm, normalize(vec3(-0.34, 0.56, 0.76))) * 0.5 + 0.5, 0.0, 1.0);
-    // Dramatic velvet shadow in inner recesses & under-boughs vs crisp sunlit outer drooping pine tips
-    float depthShadow = mix(0.24, 1.18, pow(keyLit, 1.35));
-    float boughAO = mix(0.22, 1.24, pow(aShade, 1.15));
-    float shimmer = 0.95 + 0.10 * sin(t * 1.5 + aPhase * 22.0 + treePos.y * 0.9);
+    // Soft 3D cylindrical directional shading + velvety dark pine inner volume
+    vec3 worldNorm = normalize(normalMatrix * normalize(vec3(treePos.x, 0.45, treePos.z) + vec3(0.0001)));
+    float keyLit = clamp(dot(worldNorm, normalize(vec3(-0.30, 0.54, 0.78))) * 0.5 + 0.5, 0.0, 1.0);
+    float depthShadow = mix(0.28, 1.16, pow(keyLit, 1.25));
+    float boughAO = mix(0.26, 1.20, pow(aShade, 1.1));
+    float shimmer = 0.96 + 0.08 * sin(t * 1.4 + aPhase * 22.0 + treePos.y * 0.8);
 
-    vec3 col = aColor * depthShadow * boughAO * shimmer * uBrightnessBoost;
+    // Soft warm-gold candlelight bounce onto outer fir needles so the tree glows organically!
+    vec3 warmBounce = vec3(0.22, 0.14, 0.03) * pow(aShade, 1.85) * keyLit;
+    vec3 col = (aColor * depthShadow * boughAO * shimmer + warmBounce) * uBrightnessBoost;
 
     float vis = 1.0 - smoothstep(0.0, 0.42, uMorphGlobe);
     float nebThin = 1.0;
     if (uMorphNebula > 0.08 && fract(aPhase * 23.7) > 0.22) {
       nebThin = 1.0 - smoothstep(0.08, 0.72, uMorphNebula);
     }
-    float alpha = mix(mix(0.76, 0.96, aShade), 0.42, uMorphNebula) * vis * nebThin;
+    // Deep soft inner clouds + fine feathery outer fir needles (ZERO pale polka dots!)
+    float alpha = mix(mix(0.56, 0.72, aShade), 0.36, uMorphNebula) * vis * nebThin;
 
     float ptSize = aSize * uPixelRatio * uSizeScale * (186.0 / dist);
-    gl_PointSize = clamp(ptSize, 0.0, 32.0 * uPixelRatio);
+    gl_PointSize = clamp(ptSize, 0.0, 34.0 * uPixelRatio);
     gl_Position = projectionMatrix * mvPosition;
 
     vColor = col;
@@ -80,14 +81,15 @@ export const FOLIAGE_FRAGMENT = /* glsl */ `
     if (vAlpha <= 0.01) discard;
     vec2 uv = gl_PointCoord - 0.5;
     float d = length(uv);
-    if (d > 0.48) discard;
+    if (d > 0.49) discard;
 
-    float r = d / 0.48;
-    float tuft = 1.0 - smoothstep(0.18, 0.96, r);
-    float core = exp(-r * r * 3.2);
-    float shape = mix(tuft * 0.90, core * 0.95 + tuft * 0.34, vShade);
+    float r = d / 0.49;
+    // Silky Gaussian feathered pine sprig — blends overlapping particles into velvety evergreen boughs!
+    float softCloud = exp(-r * r * 3.0) * (1.0 - smoothstep(0.55, 1.0, r));
+    float gentleCore = exp(-r * r * 6.5);
+    float shape = mix(softCloud * 0.92, softCloud * 0.70 + gentleCore * 0.42, vShade);
 
-    vec3 col = vColor + vec3(0.04, 0.045, 0.05) * core * vShade;
+    vec3 col = vColor + vec3(0.045, 0.04, 0.02) * gentleCore * vShade;
     gl_FragColor = vec4(col, clamp(shape, 0.0, 1.0) * vAlpha);
   }
 `;
@@ -158,24 +160,24 @@ export const PARTICLE_VERTEX = /* glsl */ `
     vec3 col = aColor;
 
     if (aKind < 1.4) {
-      // Kind 1: Restrained jewel fairy-light micro-bulbs (boost capped cleanly at 0.95 -> zero white blowout!)
-      float spark = pow(max(0.0, sin(t * (2.2 + fract(aPhase * 7.1) * 2.4) + aPhase * 37.0)), 2.4);
-      kindSize *= (0.94 + 0.32 * spark);
-      col *= (0.95 + spark * 0.52);
-      float treeDepth = mix(0.26, 1.0, frontFace);
-      alpha = mix(0.92 * treeDepth, 0.72, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
+      // Kind 1: Warm incandescent fairy micro-bulbs nestled deep & outer inside lush fir boughs!
+      float spark = pow(max(0.0, sin(t * (2.0 + fract(aPhase * 7.1) * 2.2) + aPhase * 37.0)), 2.2);
+      kindSize *= (1.08 + 0.42 * spark);
+      col *= (1.06 + spark * 0.68);
+      float treeDepth = mix(0.20, 1.0, frontFace);
+      alpha = mix(0.94 * treeDepth, 0.72, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
     } else if (aKind < 1.95) {
-      // Kind 1.8: Warm 24k-Gold 3D Spiral Light Garland Beads (crisp & warm, never stark white!)
-      float flow = 0.84 + 0.16 * sin(treePos.y * 2.4 - t * 2.2 + aPhase * 10.0);
-      float spark = pow(max(0.0, sin(t * 2.6 + aPhase * 38.0)), 2.6);
-      kindSize *= (1.12 + 0.32 * spark);
-      col *= (1.06 + spark * 0.42) * flow;
-      float wrapDepth = mix(0.16, 1.0, smoothstep(-0.28, 0.42, viewNorm.z));
+      // Kind 1.8: Delicate Hugging Warm-Gold Spiral Fairy Stream (front shines warmly, back dims cleanly for 3D depth!)
+      float flow = 0.80 + 0.20 * sin(treePos.y * 2.6 - t * 2.0 + aPhase * 12.0);
+      float spark = pow(max(0.0, sin(t * 2.4 + aPhase * 42.0)), 2.8);
+      kindSize *= (1.08 + 0.44 * spark);
+      col *= (1.12 + spark * 0.62) * flow;
+      float wrapDepth = mix(0.05, 1.0, smoothstep(-0.18, 0.48, viewNorm.z));
       alpha = mix(0.94 * wrapDepth, 0.62, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
     } else if (aKind < 2.5) {
-      // Kind 2: Subtle atmospheric stardust (trimmed so night sky stays crisp & dark!)
-      kindSize *= (0.88 + 0.22 * twinkle);
-      alpha = mix(0.22, 0.28, uMorphNebula) * (0.52 + 0.48 * twinkle) * (1.0 - smoothstep(0.0, 0.35, uMorphGlobe));
+      // Kind 2: Dreamy golden winter stardust & soft skirt shimmer
+      kindSize *= (0.92 + 0.28 * twinkle);
+      alpha = mix(0.32, 0.30, uMorphNebula) * (0.48 + 0.52 * twinkle) * (1.0 - smoothstep(0.0, 0.35, uMorphGlobe));
     } else {
       // Kind 3: Mode 4 Snow Globe snowflakes
       kindSize *= 1.05;
@@ -262,10 +264,10 @@ export const SNOW_VERTEX = /* glsl */ `
     vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
     float dist = max(1.8, -mvPos.z);
 
-    float rawSize = aSize * uPixelRatio * (aLayer > 0.5 ? (145.0 / dist) : (108.0 / dist));
+    float rawSize = aSize * uPixelRatio * (aLayer > 0.5 ? (175.0 / dist) : (104.0 / dist));
     gl_PointSize = aLayer > 0.5
-      ? clamp(rawSize, 4.0 * uPixelRatio, 26.0 * uPixelRatio)
-      : clamp(rawSize, 1.0 * uPixelRatio, 5.5 * uPixelRatio);
+      ? clamp(rawSize, 5.0 * uPixelRatio, 36.0 * uPixelRatio)
+      : clamp(rawSize, 1.0 * uPixelRatio, 4.8 * uPixelRatio);
     gl_Position = projectionMatrix * mvPos;
 
     float heightFade = smoothstep(-5.0, -2.0, p.y) * (1.0 - smoothstep(7.2, 10.8, p.y));
@@ -273,10 +275,11 @@ export const SNOW_VERTEX = /* glsl */ `
     float twinkle = 0.68 + 0.32 * sin(uTime * 1.3 + aPhase * 23.0);
 
     if (aLayer > 0.5) {
-      float centerSoft = smoothstep(1.2, 3.8, length(p.xy - vec2(0.0, 0.8)));
-      vAlpha = (0.07 + 0.11 * fract(aPhase * 7.3)) * heightFade * nearFade * twinkle * (0.25 + 0.75 * centerSoft) * uBokehFade;
+      // Dreamy warm-gold & soft winter-teal out-of-focus bokeh orbs framing the tree (Jinji breathing room!)
+      float centerSoft = smoothstep(0.9, 3.6, length(p.xy - vec2(0.0, 0.6)));
+      vAlpha = (0.14 + 0.20 * fract(aPhase * 7.3)) * heightFade * nearFade * twinkle * (0.35 + 0.65 * centerSoft) * uBokehFade;
     } else {
-      vAlpha = (0.22 + 0.32 * fract(aPhase * 5.7)) * heightFade * nearFade;
+      vAlpha = (0.28 + 0.38 * fract(aPhase * 5.7)) * heightFade * nearFade;
     }
     vLayer = aLayer;
     vWarmMix = fract(aPhase * 11.3);
@@ -492,25 +495,25 @@ export const RIBBON_FRAGMENT = /* glsl */ `
   varying vec3 vViewPos;
 
   void main() {
-    // Silky continuous 24k warm-gold wire + golden aura (wraps smoothly around tree edges with ZERO blunt cutoffs!)
+    // Whisper-fine silky warm-gold thread hugging the tree (NO thick white-hot neon tube!)
     float ends = smoothstep(0.0, 0.08, vUv.x) * (1.0 - smoothstep(0.90, 1.0, vUv.x));
     float distCenter = abs(vUv.y - 0.5) * 2.0;
-    float coreWire = exp(-distCenter * distCenter * 12.0);
-    float softHalo = pow(max(0.0, 1.0 - distCenter), 1.85);
+    float coreWire = exp(-distCenter * distCenter * 15.0);
+    float softHalo = pow(max(0.0, 1.0 - distCenter), 2.1);
 
     vec3 N = normalize(vNormalView);
     vec3 V = normalize(vViewPos);
     float ndv = dot(N, V);
-    float frontMask = smoothstep(-0.42, 0.42, ndv);
-    float edgeSoft = smoothstep(0.02, 0.28, abs(ndv));
+    // Clean 3D front-wrapping spiral glow (back wrap whispers at 0.05 so lines NEVER read as flat wireframe!)
+    float frontMask = smoothstep(-0.18, 0.48, ndv);
+    float edgeSoft = smoothstep(0.04, 0.30, abs(ndv));
 
-    float flow = 0.84 + 0.16 * sin(vUv.x * 22.0 - uTime * 1.8);
-    float sparkle = pow(max(0.0, sin(vUv.x * 68.0 - uTime * 2.8)), 7.0) * frontMask;
+    float flow = 0.78 + 0.22 * sin(vUv.x * 26.0 - uTime * 1.6);
+    float sparkle = pow(max(0.0, sin(vUv.x * 76.0 - uTime * 2.6)), 8.0) * frontMask;
 
-    // Rich 24k gold sheen (warm amber -> champagne gold core, NOT blown-out white!)
-    vec3 col = mix(uColorA, uColorB, 0.22 + 0.50 * coreWire) * (0.96 + 0.18 * coreWire) + uColorB * sparkle * 0.36;
-    float shape = clamp(coreWire * 0.84 + softHalo * 0.46, 0.0, 1.0);
-    float alpha = ends * shape * (0.20 + 0.80 * frontMask) * (0.35 + 0.65 * edgeSoft) * flow * uOpacity;
+    vec3 col = mix(uColorA, uColorB, 0.24 + 0.46 * coreWire) * (1.04 + 0.22 * coreWire) + uColorB * sparkle * 0.48;
+    float shape = clamp(coreWire * 0.82 + softHalo * 0.48, 0.0, 1.0);
+    float alpha = ends * shape * (0.05 + 0.95 * frontMask) * (0.28 + 0.72 * edgeSoft) * flow * uOpacity;
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -635,8 +638,11 @@ export const SKY_FRAGMENT = /* glsl */ `
     float band = sin(d.x * 3.2 + uTime * 0.12) * 0.09 + cos(d.z * 2.4 - uTime * 0.09) * 0.05;
     float ay = smoothstep(0.06, 0.28, d.y - band) * (1.0 - smoothstep(0.28, 0.72, d.y - band));
     float curtain = sin(d.x * 9.5 + d.z * 4.2 + uTime * 0.22) * 0.5 + 0.5;
-    float aurora = ay * (0.25 + 0.75 * curtain) * 0.08;
+    float aurora = ay * (0.25 + 0.75 * curtain) * 0.14;
     col += mix(uAuroraA, uAuroraB, smoothstep(-0.6, 0.6, d.x)) * aurora;
+    // Soft deep spruce-teal winter glow behind the tree silhouette (like Jinji's iconic lush night air!)
+    float centerGlow = exp(-pow(d.x * 2.2, 2.0) - pow((d.y - 0.05) * 2.4, 2.0)) * 0.095;
+    col += uAuroraA * centerGlow;
 
     if (d.y > -0.08) {
       vec2 skyUv = vec2(atan(d.z, d.x), asin(clamp(d.y, -1.0, 1.0)));

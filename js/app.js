@@ -47,6 +47,7 @@ const state = {
   mode: 'nebula', // 'nebula' | 'gesture' | 'ascii' | 'globe'
   themeId: 'emerald',
   catEars: false,
+  coverSinglePolaroid: false, // true only for Cover B (1 warm-lit miniature Polaroid blended into tree)
   uiHidden: false,
   paused: false,
   gestureExpanded: false, // false = tree, true = 360 nebula explosion
@@ -229,7 +230,8 @@ const polaroidTextures = [];
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
 const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4);
-const COLOR_CARD_CRISP = new THREE.Color(0xf0eae0); // crisp warm-ivory tone: vivid Hakimi & Polaroid frame, zero glare!
+const COLOR_CARD_CRISP = new THREE.Color(0xf0eae0); // crisp warm-ivory tone for Mode 2 360° Polaroid Galaxy
+const COLOR_CARD_WARM_TREE = new THREE.Color(0xc2a782); // warm candlelit paper tint seamlessly merged into golden pine glow!
 const COLOR_CARD_DIM = new THREE.Color(0x7c746c);
 const CARD_W = 1.14;
 const CARD_H = 1.385; // exact 1024/1244 Polaroid ratio
@@ -318,21 +320,19 @@ function createPolaroidCardMesh(spec, idx) {
 
   // 5 widely-spaced hanging Polaroid slots around 360° pine boughs ->
   // At ANY front viewing angle (including hero rotY = 0.32), EXACTLY 2 enlarged crisp Polaroids gleam on the front face!
-  const TILT_6_DEG = THREE.MathUtils.degToRad(6);
   const HANG_SLOTS = {
-    0: { angle: 2.38, h: 0.56, tilt: -TILT_6_DEG }, // upper-left front (-6 deg, box-peek Hakimi!)
-    2: { angle: 1.36, h: 0.40, tilt: TILT_6_DEG },  // mid-right front (+6 deg, cozy blanket Hakimi!)
-    1: { angle: 3.58, h: 0.48, tilt: -TILT_6_DEG }, // rear-left (star-trophy Hakimi!)
-    7: { angle: 4.76, h: 0.38, tilt: TILT_6_DEG },  // back (lucky-wink Hakimi!)
-    8: { angle: 5.86, h: 0.52, tilt: -TILT_6_DEG }, // rear-right (crafting-joy Hakimi!)
+    2: { angle: 1.50, h: 0.35, tilt: THREE.MathUtils.degToRad(6.5) },  // hero warm-blended miniature Polaroid (lower-mid right pine bough!)
+    0: { angle: 2.38, h: 0.56, tilt: -THREE.MathUtils.degToRad(5) }, // upper-left (Mode 2)
+    1: { angle: 3.58, h: 0.48, tilt: -THREE.MathUtils.degToRad(5) },
+    7: { angle: 4.76, h: 0.38, tilt: THREE.MathUtils.degToRad(5) },
+    8: { angle: 5.86, h: 0.52, tilt: -THREE.MathUtils.degToRad(5) },
   };
   const slot = HANG_SLOTS[idx];
   const isTreeOrnament = Boolean(slot);
   const treeAngle = slot ? slot.angle : (idx / polaroidSpecs.length) * Math.PI * 2 + 0.4;
   const treeH = slot ? slot.h : 0.18 + (idx % 4) * 0.15;
-  // Positioned cleanly proud of outer boughs so foreground particles NEVER occlude the Polaroids!
-  const baseEnvH = Math.pow(1 - treeH, 0.82) * 2.92 + Math.pow(1 - treeH, 2.7) * 0.52;
-  const treeR = Math.max(0.55, baseEnvH * 1.12) + 0.44;
+  const baseEnvH = Math.pow(1 - treeH, 0.78) * 3.38 + Math.pow(1 - treeH, 2.4) * 0.74;
+  const treeR = Math.max(0.55, baseEnvH * 1.02) + 0.24;
 
   const row = idx % 3; // 0: upper arc, 1: hero middle arc, 2: lower arc
   const col = Math.floor(idx / 3); // 0..3 around the ring
@@ -1110,22 +1110,23 @@ function renderFrame(dt) {
   const pulse = 2.50 + Math.sin(t * 2.1) * 0.18;
   topper.glowSprite.scale.set(pulse, pulse, 1);
 
-  // Tight restrained cinema bloom (ZERO milky haze, ZERO star/firework boxes!)
+  // Dreamy photographic optical halation in Mode 1 (Jinji × 硅基拾光 glow!) while keeping Polaroids & Globe razor sharp!
   const polaroidsActive = state.mode === 'gesture' || state.morphNebula > 0.03;
-  bloomPass.threshold = polaroidsActive ? 1.45 : state.mode === 'globe' ? 1.15 : 1.05;
+  bloomPass.threshold = polaroidsActive ? 1.42 : state.mode === 'globe' ? 1.15 : 0.66;
   bloomPass.strength = polaroidsActive
     ? (state.focusedPolaroid >= 0 ? 0.14 : 0.18)
-    : state.mode === 'globe' ? 0.20 : 0.22;
-  bloomPass.radius = 0.30;
+    : state.mode === 'globe' ? 0.20 : 0.52;
+  bloomPass.radius = polaroidsActive ? 0.30 : 0.68;
 
-  // Polaroid animation (Mode 1 nestled hanging tree ornaments + Mode 2 360° Polaroid Galaxy!)
+  // Mode 1 is now a pure minimalist dark-night light-art tree (zero distracting white Polaroid patches!);
+  // Mode 2 showcases all 12 hanging & 360° Polaroids; `coverSinglePolaroid` shows 1 delicate warm-lit miniature Polaroid.
   const isGesture = state.mode === 'gesture';
-  const isTreePolaroids = state.mode === 'nebula' && state.morphGlobe < 0.05;
-  const showCards = isGesture ? 1.0 : (isTreePolaroids ? 1.0 : 0.0);
+  const isSingleCoverCard = state.mode === 'nebula' && state.coverSinglePolaroid && state.morphGlobe < 0.05;
+  const showCards = isGesture ? 1.0 : (isSingleCoverCard ? 1.0 : 0.0);
   const focusActive = isGesture && state.focusedPolaroid >= 0;
   const isPortraitView = window.innerHeight > window.innerWidth * 1.05;
 
-  polaroidGroup.visible = isGesture || isTreePolaroids || state.morphNebula > 0.05;
+  polaroidGroup.visible = isGesture || isSingleCoverCard || state.morphNebula > 0.05;
   if (polaroidGroup.visible) {
     const invWorldQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -totalRot, 0));
     const focusDist = 4.6;
@@ -1204,38 +1205,40 @@ function renderFrame(dt) {
 
         // Compute world-space Z so when hanging on the tree, ONLY the 2 crisp opaque front-facing Polaroids show!
         tmpWorld.copy(baseTarget).applyAxisAngle(new THREE.Vector3(0, 1, 0), totalRot);
-        const frontArcVis = ud.isTreeOrnament
+        const allowCard = isSingleCoverCard ? (i === 2) : ud.isTreeOrnament;
+        const frontArcVis = allowCard
           ? THREE.MathUtils.smoothstep(tmpWorld.z, 1.05, 1.48)
           : 0.0;
         const onTreeMode = state.morphNebula < 0.25;
-        // 1.8x larger hanging Polaroids (0.98 vs old 0.56!) so they pop unmistakably even at 225px thumbnail scale!
-        const treeScale = isTreePolaroids ? 0.98 : 0.72;
+        // Delicate jewelry-sized miniature Polaroid when blended into Cover B (0.54 scale — poetic, zero patch feel!)
+        const treeScale = isSingleCoverCard ? 0.54 : 0.72;
         const baseS = state.morphNebula > 0.2 ? (focusActive ? 0.84 : 1.08) : treeScale;
         card.scale.lerp(new THREE.Vector3(baseS, baseS, baseS), lRate);
 
         const targetOp = showCards * (onTreeMode
-          ? frontArcVis * 1.0 * treeVis
+          ? frontArcVis * (isSingleCoverCard ? 0.94 : 1.0) * treeVis
           : (focusActive ? 0.86 : 1.0));
         card.visible = targetOp > 0.03;
 
-        // ZERO foreground particle occlusion on the 2 front-hanging Polaroids!
-        const frontPinned = onTreeMode && frontArcVis > 0.80;
-        card.renderOrder = onTreeMode ? 12 : 1;
-        ud.shadowMesh.renderOrder = onTreeMode ? 10 : 0;
-        ud.rimMesh.renderOrder = onTreeMode ? 11 : 0;
-        ud.twineGroup.renderOrder = onTreeMode ? 11 : 0;
-        ud.face.renderOrder = onTreeMode ? 12 : 1;
+        const frontPinned = onTreeMode && !isSingleCoverCard && frontArcVis > 0.80;
+        card.renderOrder = onTreeMode ? (isSingleCoverCard ? 5 : 12) : 1;
+        ud.shadowMesh.renderOrder = onTreeMode ? (isSingleCoverCard ? 4 : 10) : 0;
+        ud.rimMesh.renderOrder = onTreeMode ? (isSingleCoverCard ? 5 : 11) : 0;
+        ud.twineGroup.renderOrder = onTreeMode ? (isSingleCoverCard ? 5 : 11) : 0;
+        ud.face.renderOrder = onTreeMode ? (isSingleCoverCard ? 5 : 12) : 1;
+        // For single blended cover card, depthTest=true lets delicate foreground golden bokeh kiss its edges naturally!
         ud.faceMat.depthTest = !frontPinned;
         ud.shadowMat.depthTest = !frontPinned;
         ud.rimMat.depthTest = !frontPinned;
         ud.twineMat.depthTest = !frontPinned;
         ud.claspMat.depthTest = !frontPinned;
-        ud.faceMat.depthWrite = !frontPinned && targetOp > 0.55;
-        ud.faceMat.color.lerp(focusActive ? COLOR_CARD_DIM : COLOR_CARD_CRISP, lRate);
+        ud.faceMat.depthWrite = targetOp > 0.55;
+        const targetCardColor = focusActive ? COLOR_CARD_DIM : (isSingleCoverCard ? COLOR_CARD_WARM_TREE : COLOR_CARD_CRISP);
+        ud.faceMat.color.lerp(targetCardColor, lRate);
         ud.faceMat.opacity = THREE.MathUtils.lerp(ud.faceMat.opacity, targetOp, lRate);
-        ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, onTreeMode ? targetOp * 0.42 : 0.0, lRate);
-        ud.shadowMat.opacity = THREE.MathUtils.lerp(ud.shadowMat.opacity, onTreeMode ? targetOp * 0.92 : 0.0, lRate);
-        const twineOp = onTreeMode ? targetOp * 0.92 : 0.0;
+        ud.rimMat.opacity = THREE.MathUtils.lerp(ud.rimMat.opacity, onTreeMode ? targetOp * (isSingleCoverCard ? 0.68 : 0.42) : 0.0, lRate);
+        ud.shadowMat.opacity = THREE.MathUtils.lerp(ud.shadowMat.opacity, onTreeMode ? targetOp * 0.86 : 0.0, lRate);
+        const twineOp = onTreeMode ? targetOp * 0.85 : 0.0;
         ud.twineMat.opacity = THREE.MathUtils.lerp(ud.twineMat.opacity, twineOp, lRate);
         ud.claspMat.opacity = THREE.MathUtils.lerp(ud.claspMat.opacity, twineOp, lRate);
         ud.twineGroup.visible = ud.twineMat.opacity > 0.03;
@@ -1261,10 +1264,9 @@ function renderFrame(dt) {
   snowLandscape.mat.uniforms.uTime.value = t;
   snowLandscape.mat.uniforms.uOpacity.value = landscapeVis;
 
-  const fwVis = Math.max(0, 1 - state.morphGlobe * 1.6) * (1.0 - state.morphNebula * 0.72);
-  fireworks.points.visible = fwVis > 0.03;
-  fireworks.mat.uniforms.uTime.value = t;
-  fireworks.mat.uniforms.uOpacity.value = 0.94 * fwVis;
+  // Rigid symmetrical dandelion fireworks disabled in v2.3 minimalist luxury mode (pure starry bokeh winter night!)
+  fireworks.points.visible = false;
+  fireworks.mat.uniforms.uOpacity.value = 0.0;
 
   floor.mat.uniforms.uTime.value = t;
   floor.mat.uniforms.uGlobeMode.value = state.mode === 'globe' ? 1.0 : 0.0;
@@ -1303,6 +1305,7 @@ window.__HAKIMI_TREE__ = {
   setMode(mode) { setMode(mode); },
   setTheme(themeId) { applyTheme(themeId); },
   setCatEars(on) { setCatEars(on); },
+  setCoverSinglePolaroid(on) { state.coverSinglePolaroid = Boolean(on); },
   setUiHidden(hidden) { setUiHidden(hidden); },
   setGestureExpanded(expanded) {
     setGestureExpanded(expanded);

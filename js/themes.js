@@ -1,60 +1,59 @@
 /**
- * Curated cinema-grade winter palettes for Hakimi Xmas Tree v2.2.
- * Calibrated for deep midnight obsidian-navy ground (#040814 -> #091326, ZERO muddy grey haze),
- * sculpted emerald pine-tier negative space, bright continuous warm-gold spiral ribbon,
- * and luminous champagne-gold fireworks.
+ * Curated cinema-grade winter palettes for Hakimi Xmas Tree v2.3.
+ * Calibrated for Jinji-class velvety spruce-teal night atmosphere, lush warm-lit fir pine,
+ * ultra-fine warm-gold fairy spiral streams, and seamless midnight obsidian-teal reflection floor.
  */
 export const THEMES = {
   emerald: {
     id: 'emerald',
-    label: '烟花祖母绿夜',
-    labelEn: 'Emerald Fireworks',
-    swatch: 'linear-gradient(135deg, #0a4d34 0%, #1da86a 45%, #ffd56b 100%)',
-    // Deep sapphire-obsidian starry night sky (ultra-clean velvet contrast)
-    bgTop: '#01030a',
-    bgMid: '#030816',
-    bgHorizon: '#060e20',
-    auroraA: '#0f6a52',
-    auroraB: '#1d4882',
-    // Deep midnight obsidian-navy reflective winter floor (#040814 -> #091326, ZERO brown/grey fog!)
-    snowBase: '#040814',
-    snowHighlight: '#091326',
-    snowShadow: '#02040a',
-    snowBounce: '#ffbe48',
-    snowBounceAccent: '#0d5e3d',
+    label: '暗夜暖奢松',
+    labelEn: 'Velvet Spruce Gold',
+    swatch: 'linear-gradient(135deg, #083b2c 0%, #1d7a56 48%, #ffd278 100%)',
+    // Deep velvet spruce-teal midnight night sky (Jinji-class warm atmospheric dark-teal glow!)
+    bgTop: '#01060b',
+    bgMid: '#04141b',
+    bgHorizon: '#09222b',
+    auroraA: '#0f4d44',
+    auroraB: '#163854',
+    // Seamless dark obsidian-teal floor with whisper warm-gold stardust reflection
+    snowBase: '#030c12',
+    snowHighlight: '#071820',
+    snowShadow: '#010509',
+    snowBounce: '#ffc258',
+    snowBounceAccent: '#146e4e',
     // Mode 4 Snow Globe mirror floor
     floorGlow: '#6b4f24',
     floorAccent: '#f6d892',
     globeFloorGlow: '#1b4a8c',
     globeFloorAccent: '#ffd888',
-    // Sculpted 3D emerald pine: velvet dark recesses -> rich jewel emerald -> crisp sunlit tips
-    coreInner: '#010a06',
-    coreMid: '#031a10',
-    coreGlow: '#093823',
-    needlesInner: '#021a0f',
-    needlesMid: '#0c683f',
-    needlesTip: '#28c980',
-    frostTint: '#9ef5ce',
-    // Rich warm 24k gold + deep ruby crimson + warm ivory + sapphire diamond micro-bulbs
-    garlandWarm: '#ffc842',
-    garlandIce: '#fff1c4',
-    garlandAccent: '#f5243b',
-    garlandBonus: '#5cd0ff',
-    // Rich luminous 24k warm-gold 3D spiral light ribbon (golden, never stark white!)
-    ribbonA: '#ffaa24',
-    ribbonB: '#ffe99c',
-    // Sleek warm-gold starlight topper & cat-ear crown
-    starCore: '#fff9e0',
-    starHalo: '#ffc04a',
+    // Rich organic Norwegian spruce pine: deep dark forest -> velvety pine -> warm sunlit fir (ZERO pastel mint!)
+    coreInner: '#010905',
+    coreMid: '#031b10',
+    coreGlow: '#0a3620',
+    needlesInner: '#02170d',
+    needlesMid: '#0c4c2e',
+    needlesTip: '#21784a',
+    frostTint: '#7db57c',
+    // Cohesive warm candlelight palette: 24k amber-gold + creamy champagne + rich deep ruby + hearth peach-gold
+    garlandWarm: '#ffc856',
+    garlandIce: '#fff1cc',
+    garlandAccent: '#d92638',
+    garlandBonus: '#ffaa46',
+    // Whisper-fine silky warm-gold 3D spiral light stream
+    ribbonA: '#ffae30',
+    ribbonB: '#fff0c2',
+    // Delicate hand-drawn warm-gold wire starlight topper
+    starCore: '#fff6d8',
+    starHalo: '#ffb94a',
     catAccent: '#ffbadb',
-    // Vivid champagne-gold & rose-champagne fireworks (1.6x brighter, zero square bloom blocks!)
-    fwPrimary: '#ffe17a',
+    // Subtle distant champagne spark motes (non-intrusive)
+    fwPrimary: '#ffe18a',
     fwSecondary: '#ffd296',
-    fwTertiary: '#8ce0ff',
-    // Deep ruby, satin 24k gold & warm pearl ornaments
-    ornamentColors: ['#d9162c', '#f5c23e', '#e5243a', '#e0a634', '#faebc2', '#be1224'],
-    snowTint: '#cfe6ff',
-    bokehWarm: '#ffd272',
+    fwTertiary: '#9ed8ff',
+    // Refined deep crimson ruby, satin antique gold & warm champagne pearl ornaments
+    ornamentColors: ['#b51526', '#dba138', '#c62032', '#e8c474', '#9a1020', '#eed8b0'],
+    snowTint: '#d6eee8',
+    bokehWarm: '#ffcf74',
     globeGlow: '#ffcf7d',
     globeRing: '#d5a858',
     globePine: '#1d6952',
@@ -68,8 +67,8 @@ export const THEMES = {
       '--accent-soft': 'rgba(243, 207, 122, 0.22)',
       '--accent-border': 'rgba(243, 207, 122, 0.56)',
       '--accent-glow': 'rgba(243, 207, 122, 0.36)',
-      '--bg-base': '#030812',
-      '--glass': 'rgba(8, 19, 32, 0.56)',
+      '--bg-base': '#02070c',
+      '--glass': 'rgba(6, 18, 26, 0.56)',
       '--glass-border': 'rgba(218, 238, 244, 0.17)',
       '--text-main': '#f4f8fa',
       '--text-dim': '#b9ced8',

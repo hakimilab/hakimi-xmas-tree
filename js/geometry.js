@@ -28,35 +28,35 @@ function mulberry32(seed) {
 }
 
 /**
- * Botanical Evergreen Tiered Silhouette Profile (v2.2):
- * Sculptural 9-tier stepped pine boughs with crisp dark velvet negative space tucked under each bough!
+ * Botanical Evergreen Tiered Silhouette Profile (v2.3 — Jinji × 硅基拾光 Lush Fir Art):
+ * Wide, majestically flaring 13-tier natural spruce pine with soft billowing drooping boughs!
  */
-export const TREE_TIERS = 9;
+export const TREE_TIERS = 13;
 
 export function treeOuterRadius(h) {
-  const baseEnvelope = Math.pow(1 - h, 0.82) * 2.92 + Math.pow(1 - h, 2.7) * 0.52;
-  // Pronounced botanical spruce tier step (wide drooping hem -> deeply pinched recess beneath upper bough!)
+  // Wider, lushly billowing fir base (feels grounded, romantic & full — NEVER a skinny spiked cone!)
+  const baseEnvelope = Math.pow(1 - h, 0.78) * 3.38 + Math.pow(1 - h, 2.4) * 0.74;
   const tierPos = h * TREE_TIERS;
-  const fracInTier = tierPos - Math.floor(tierPos); // 0 = wide drooping bottom hem, 1 = pinched top of tier
-  const tierFlare = 1.15 - 0.45 * Math.pow(fracInTier, 0.82);
+  const fracInTier = tierPos - Math.floor(tierPos);
+  const tierFlare = 1.12 - 0.34 * Math.pow(fracInTier, 0.86);
   return Math.max(0.06, baseEnvelope * tierFlare);
 }
 
-export const TREE_BASE_Y = -2.92;
-export const TREE_HEIGHT = 7.15; // crown around +4.23 (generous star breathing room at top of 3:4 portrait!)
+export const TREE_BASE_Y = -3.12;
+export const TREE_HEIGHT = 7.42; // crown around +4.30
 export const TREE_TOP_Y = TREE_BASE_Y + TREE_HEIGHT;
 
 /**
- * Builds TWO perfectly separated Cinema Masterpiece particle clouds (EXACTLY 60,000 particles total!):
- * 1) `foliageGeometry` (48,400 Normal-blended sculpted 9-tier pine boughs with dark velvet negative space!)
- * 2) `sparkleGeometry` (11,600 Additive jewel fairy lights, bright continuous golden spiral beads,
- *    restrained stardust bokeh, and Mode 4 snow globe snowflakes!)
+ * Builds TWO perfectly separated Cinema Light-Art particle clouds (EXACTLY 60,000 particles total!):
+ * 1) `foliageGeometry` (46,000 soft feathered velvety pine foliage tufts across 13 lush tiers!)
+ * 2) `sparkleGeometry` (14,000 warm candlelight fairy bulbs, hugging double-spiral light streams,
+ *    dreamy winter stardust & Mode 4 snow globe snowflakes!)
  */
 export function buildHeroParticleData(theme) {
   const rand = mulberry32(20261225);
 
-  const FOLIAGE_COUNT = 48400;
-  const FAIRY_COUNT = 8000;
+  const FOLIAGE_COUNT = 46000;
+  const FAIRY_COUNT = 10400;
   const HALO_COUNT = 1600;
   const GLOBE_SWIRL_COUNT = 2000;
   const SPARKLE_TOTAL = FAIRY_COUNT + HALO_COUNT + GLOBE_SWIRL_COUNT;
@@ -83,71 +83,69 @@ export function buildHeroParticleData(theme) {
   }
 
   for (let i = 0; i < FOLIAGE_COUNT; i += 1) {
-    // Area-weighted vertical distribution across 9 distinct sculpted pine bough tiers with dark negative space!
+    // Area-weighted distribution across 13 lush billowing natural fir pine tiers!
     const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.992);
     const tier = Math.min(TREE_TIERS - 1, Math.floor(uArea * TREE_TIERS));
     const tierBottomH = tier / TREE_TIERS;
     const tierHeightFrac = 1.0 / TREE_TIERS;
-    // Concentrate sprigs into sculpted drooping frond shelves (0..0.74) leaving crisp velvet negative-space gap under each upper tier!
-    const localU = Math.pow(rand(), 1.55) * 0.78;
-    const h = Math.min(0.992, tierBottomH + localU * tierHeightFrac);
+    const localU = Math.pow(rand(), 1.38) * 0.86;
+    const h = Math.min(0.993, tierBottomH + localU * tierHeightFrac);
 
-    // Distinct radiating feathery pine bough arms per tier (clear sculpted layered emerald tiers!)
-    const boughCount = Math.max(6, Math.round(13 - tier * 0.72));
+    // Radiating lush evergreen boughs per tier (gentle organic wave silhouette like a real Norwegian spruce!)
+    const boughCount = Math.max(6, Math.round(16 - tier * 0.65));
     const boughIndex = Math.floor(rand() * boughCount);
-    const tierTwist = tier * 2.399963; // golden-angle twist so boughs stagger organically!
+    const tierTwist = tier * 2.399963;
     const boughCenterAngle = (boughIndex / boughCount) * Math.PI * 2 + tierTwist;
 
-    // Balanced inner pine body (18%) + sculpted protruding bough fronds with velvet dark tier recesses!
-    const isInnerFiller = i < FOLIAGE_COUNT * 0.18;
-    const alongArm = isInnerFiller ? (0.08 + Math.pow(rand(), 0.70) * 0.60) : Math.pow(rand(), 0.52);
-    const armHalfSpread = ((Math.PI * 2) / boughCount) * (isInnerFiller ? 0.48 : (0.44 - 0.20 * alongArm));
+    // Plush dark velvety inner volume (26%) + full organic drooping evergreen boughs!
+    const isInnerFiller = i < FOLIAGE_COUNT * 0.26;
+    const alongArm = isInnerFiller ? (0.06 + Math.pow(rand(), 0.65) * 0.64) : Math.pow(rand(), 0.54);
+    const armHalfSpread = ((Math.PI * 2) / boughCount) * (isInnerFiller ? 0.54 : (0.50 - 0.18 * alongArm));
     const angle = boughCenterAngle + (rand() - 0.5) * 2.0 * armHalfSpread;
 
-    // Protruding spiky botanical bough profile (tightly cohesive above obsidian floor!)
-    const tipSpike = 1.0 + 0.19 * Math.pow(alongArm, 1.65) * (0.65 + 0.35 * Math.sin(boughIndex * 3.7 + tier));
+    const tipSpike = 1.0 + 0.15 * Math.pow(alongArm, 1.5) * (0.65 + 0.35 * Math.sin(boughIndex * 3.7 + tier));
     const rOuter = treeOuterRadius(h);
-    const r = rOuter * (isInnerFiller ? alongArm : (0.28 + alongArm * 0.74)) * tipSpike;
+    const r = rOuter * (isInnerFiller ? alongArm : (0.24 + alongArm * 0.78)) * tipSpike;
 
-    // Sculptural bough droop with clean bottom hem above the midnight obsidian floor (ZERO loose dust below tree!)
-    const bottomClean = Math.min(1.0, h / 0.10);
-    const droop = Math.pow(alongArm, 1.85) * (0.26 + (1 - h) * 0.34) * (0.20 + 0.80 * bottomClean);
-    const tipCurl = Math.pow(Math.max(0, alongArm - 0.80), 2) * 0.45;
-    const subTwigY = (rand() - 0.5) * (0.12 + (1 - h) * 0.11) * (1.1 - alongArm * 0.48);
+    // Soft natural snow-laden fir bough droop cleanly tucked above the obsidian floor!
+    const bottomClean = Math.min(1.0, h / 0.08);
+    const droop = Math.pow(alongArm, 1.8) * (0.28 + (1 - h) * 0.38) * (0.25 + 0.75 * bottomClean);
+    const tipCurl = Math.pow(Math.max(0, alongArm - 0.80), 2) * 0.42;
+    const subTwigY = (rand() - 0.5) * (0.14 + (1 - h) * 0.14) * (1.1 - alongArm * 0.42);
     const rawY = TREE_BASE_Y + h * TREE_HEIGHT - droop + tipCurl + subTwigY;
-    const y = Math.max(TREE_BASE_Y + 0.08 + (rand() - 0.5) * 0.05, rawY);
-    const rFinal = h < 0.05 ? r * (0.88 + 0.12 * (h / 0.05)) : r;
+    const y = Math.max(TREE_BASE_Y + 0.05 + (rand() - 0.5) * 0.06, rawY);
+    const rFinal = h < 0.04 ? r * (0.90 + 0.10 * (h / 0.04)) : r;
 
     fPosTree[i * 3] = Math.cos(angle) * rFinal;
     fPosTree[i * 3 + 1] = y;
     fPosTree[i * 3 + 2] = Math.sin(angle) * rFinal;
     fillNebula(fPosNeb, i, 0.98);
 
-    // Bold 3D pine-tier ambient occlusion: deep dark-emerald recesses vs bright sunlit drooping branch rims!
-    const isUnderShadow = isInnerFiller || localU > 0.48 || subTwigY < -0.012;
-    const isTopFrost = !isInnerFiller && !isUnderShadow && subTwigY > 0.018 && alongArm > 0.54 && localU < 0.38 && rand() > 0.48;
-    const isOuterTip = !isInnerFiller && !isUnderShadow && alongArm > 0.72 && rand() > 0.32;
+    const isUnderShadow = isInnerFiller || localU > 0.54 || subTwigY < -0.015;
+    const isTopFrost = !isInnerFiller && !isUnderShadow && subTwigY > 0.020 && alongArm > 0.56 && localU < 0.42 && rand() > 0.50;
+    const isOuterTip = !isInnerFiller && !isUnderShadow && alongArm > 0.72 && rand() > 0.35;
     if (isInnerFiller) {
       fRoleFlags[i] = 0.03 + alongArm * 0.12;
-      fShades[i] = 0.08;
+      fShades[i] = 0.10;
     } else if (isUnderShadow) {
-      fRoleFlags[i] = 0.06 + alongArm * 0.18;
-      fShades[i] = 0.18 + alongArm * 0.18;
+      fRoleFlags[i] = 0.08 + alongArm * 0.18;
+      fShades[i] = 0.22 + alongArm * 0.18;
     } else if (isTopFrost) {
       fRoleFlags[i] = 0.85;
-      fShades[i] = 0.98;
+      fShades[i] = 0.96;
     } else if (isOuterTip) {
       fRoleFlags[i] = 0.65;
-      fShades[i] = 0.90;
+      fShades[i] = 0.88;
     } else {
       const grad = Math.min(1, Math.max(0, (alongArm - 0.15) / 0.85));
       fRoleFlags[i] = grad * 0.55;
-      fShades[i] = 0.38 + grad * 0.48;
+      fShades[i] = 0.40 + grad * 0.45;
     }
 
+    // Soft lush dark inner clouds + fine feathery outer pine needles (ZERO mint polka dots around skirt!)
     fSizes[i] = isInnerFiller
-      ? (0.26 + rand() * 0.22) * (0.90 + (1 - h) * 0.24)
-      : (0.175 + rand() * 0.185) * (0.88 + (1 - alongArm) * 0.34) * (0.90 + (1 - h) * 0.22);
+      ? (0.38 + rand() * 0.28) * (0.92 + (1 - h) * 0.24)
+      : (0.145 + rand() * 0.145) * (0.92 + (1 - alongArm) * 0.42) * (0.86 + (1 - h) * 0.18);
     fPhases[i] = rand();
   }
 
@@ -185,9 +183,9 @@ export function buildHeroParticleData(theme) {
 
   let idx = 0;
 
-  // 2A) 8,000 Sparkling jewel fairy lights + Sleek Intimate Warm-Gold 3D Spiral Light Garland!
-  const GARLAND_TURNS = 5.4;
-  const GARLAND_SHARE = 3600;
+  // 2A) 10,400 Warm Incandescent Fairy Micro-Bulbs + Delicate Hugging Double-Spiral Fairy Streams!
+  const GARLAND_TURNS = 7.2;
+  const GARLAND_SHARE = 5200;
   for (let i = 0; i < FAIRY_COUNT; i += 1) {
     let h;
     let angle;
@@ -196,31 +194,32 @@ export function buildHeroParticleData(theme) {
     const isSpiralGarland = i < GARLAND_SHARE;
 
     if (isSpiralGarland) {
-      // Dedicated sparkling warm-gold 3D spiral garland hugging the sculpted emerald boughs intimately!
-      const isEcho = i >= GARLAND_SHARE * 0.74;
+      // Hugging warm-gold double-spiral fairy streams draped right along the fir boughs (NEVER floating outside!)
+      const isEcho = i >= GARLAND_SHARE * 0.64;
       const frac = isEcho
-        ? (i - GARLAND_SHARE * 0.74) / (GARLAND_SHARE * 0.26)
-        : i / (GARLAND_SHARE * 0.74);
-      h = 0.05 + frac * 0.89;
-      const phaseOffset = isEcho ? 0.95 : 0.35;
+        ? (i - GARLAND_SHARE * 0.64) / (GARLAND_SHARE * 0.36)
+        : i / (GARLAND_SHARE * 0.64);
+      h = 0.04 + frac * 0.86; // terminates cleanly inside upper fir tip (ZERO stray squiggle under star!)
+      const phaseOffset = isEcho ? 2.45 : 0.35;
       const baseAngle = phaseOffset + frac * Math.PI * 2 * GARLAND_TURNS;
-      angle = baseAngle + (rand() - 0.5) * 0.055;
-      const sag = Math.sin(baseAngle * 2.0) * 0.055;
-      const baseEnv = Math.pow(1 - h, 0.82) * 2.92 + Math.pow(1 - h, 2.7) * 0.52;
-      r = Math.max(0.10, baseEnv * (isEcho ? 0.99 : 1.03)) + 0.05 + (rand() - 0.5) * 0.05;
-      y = Math.max(TREE_BASE_Y + 0.14, TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.04 + (rand() - 0.5) * 0.04);
+      angle = baseAngle + (rand() - 0.5) * 0.07;
+      const sag = Math.abs(Math.sin(baseAngle * 2.5)) * (0.09 + (1 - h) * 0.07);
+      const baseEnv = Math.pow(1 - h, 0.78) * 3.38 + Math.pow(1 - h, 2.4) * 0.74;
+      const topTaper = 1.0 - Math.pow(Math.max(0, (frac - 0.82) / 0.18), 2.0) * 0.55;
+      r = Math.max(0.06, baseEnv * (isEcho ? 0.94 : 0.985) * topTaper) + (rand() - 0.5) * 0.07;
+      y = Math.max(TREE_BASE_Y + 0.12, TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.06 + (rand() - 0.5) * 0.05);
     } else {
-      // Densely nestled fairy lights tucked across EVERY tier & outer bough sprig!
-      const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.975);
-      h = 0.04 + uArea * 0.92;
+      // Thousands of warm fairy micro-lights nestled organically throughout ALL 13 pine tiers!
+      const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.985);
+      h = 0.03 + uArea * 0.93;
       const tier = Math.min(TREE_TIERS - 1, Math.floor(h * TREE_TIERS));
-      const boughCount = Math.max(6, Math.round(13 - tier * 0.72));
+      const boughCount = Math.max(6, Math.round(16 - tier * 0.65));
       const boughIdx = Math.floor(rand() * boughCount);
-      angle = (boughIdx / boughCount) * Math.PI * 2 + tier * 2.399963 + (rand() - 0.5) * ((Math.PI * 2) / boughCount) * 0.78;
-      const radialFrac = 0.62 + Math.pow(rand(), 0.55) * 0.40;
+      angle = (boughIdx / boughCount) * Math.PI * 2 + tier * 2.399963 + (rand() - 0.5) * ((Math.PI * 2) / boughCount) * 0.82;
+      const radialFrac = 0.54 + Math.pow(rand(), 0.52) * 0.45;
       r = treeOuterRadius(h) * radialFrac;
-      const droop = Math.pow(Math.min(1, radialFrac), 1.8) * (0.24 + (1 - h) * 0.32);
-      y = Math.max(TREE_BASE_Y + 0.10, TREE_BASE_Y + h * TREE_HEIGHT - droop + (rand() - 0.5) * 0.10);
+      const droop = Math.pow(Math.min(1, radialFrac), 1.8) * (0.26 + (1 - h) * 0.36);
+      y = Math.max(TREE_BASE_Y + 0.06, TREE_BASE_Y + h * TREE_HEIGHT - droop + (rand() - 0.5) * 0.12);
     }
 
     sPosTree[idx * 3] = Math.cos(angle) * r;
@@ -230,22 +229,21 @@ export function buildHeroParticleData(theme) {
     fillGlobePos(idx, false);
 
     if (isSpiralGarland) {
-      // Sparkling warm-gold & champagne-white 3D spiral garland beads!
-      sRoleFlags[idx] = rand() < 0.72 ? 1.82 : 1.25;
-      sSizes[idx] = 0.145 + Math.pow(rand(), 1.25) * 0.21;
+      sRoleFlags[idx] = rand() < 0.74 ? 1.82 : 1.25;
+      sSizes[idx] = 0.095 + Math.pow(rand(), 1.45) * 0.185;
       sKinds[idx] = 1.8;
     } else {
       const pick = rand();
-      if (pick < 0.44) {
-        sRoleFlags[idx] = 1.0; // warm 24k gold
-      } else if (pick < 0.66) {
-        sRoleFlags[idx] = 1.25; // ivory pearl / blossom light
-      } else if (pick < 0.91) {
-        sRoleFlags[idx] = 1.50; // vibrant ruby crimson / champagne gold accent
+      if (pick < 0.50) {
+        sRoleFlags[idx] = 1.0; // warm 24k candle gold
+      } else if (pick < 0.74) {
+        sRoleFlags[idx] = 1.25; // creamy champagne starlight
+      } else if (pick < 0.90) {
+        sRoleFlags[idx] = 1.50; // deep ruby jewel light
       } else {
-        sRoleFlags[idx] = 1.75; // sapphire ice glint
+        sRoleFlags[idx] = 1.75; // warm amber hearth glow
       }
-      sSizes[idx] = 0.115 + Math.pow(rand(), 1.5) * 0.19;
+      sSizes[idx] = 0.085 + Math.pow(rand(), 1.6) * 0.175;
       sKinds[idx] = 1.0;
     }
     sPhases[idx] = rand();
@@ -395,22 +393,20 @@ export function recolorHeroParticles(heroData, theme) {
 }
 
 /**
- * Twin Continuous Warm-Gold 3D Spiral Light Ribbons sweeping cleanly around the sculpted pine tiers!
- * Smooth envelope path guarantees continuous glowing readability even at 225px thumbnail scale!
+ * Twin Whisper-Fine Gossamer Golden Light Filaments hugging the fir boughs gracefully (7.2 turns)!
+ * Never floats outside like a stiff spring — melts seamlessly into the 5,200 sparkling fairy-light beads!
  */
 export function buildSilkRibbons(theme) {
   const group = new THREE.Group();
   const materials = [];
 
   const configs = [
-    // Primary continuous sweeping 24k-gold light ribbon hugging the sculpted pine boughs cleanly!
-    { phase: 0.35, turns: 5.4, width: 0.102, radMul: 1.03, offset: 0.05, opacity: 0.88 },
-    // Delicate champagne-gold echo ribbon adding silky 3D depth
-    { phase: 0.95, turns: 5.4, width: 0.052, radMul: 0.99, offset: 0.03, opacity: 0.52 },
+    { phase: 0.35, turns: 7.2, width: 0.044, radMul: 0.985, offset: 0.012, opacity: 0.62 },
+    { phase: 2.45, turns: 7.2, width: 0.026, radMul: 0.945, offset: 0.008, opacity: 0.36 },
   ];
 
   for (const cfg of configs) {
-    const segs = 420;
+    const segs = 460;
     const positions = [];
     const normals = [];
     const uvs = [];
@@ -418,14 +414,15 @@ export function buildSilkRibbons(theme) {
 
     for (let i = 0; i <= segs; i += 1) {
       const t = i / segs;
-      const h = 0.05 + t * 0.89;
+      const h = 0.04 + t * 0.86; // tucks cleanly into upper fir tip with ZERO stray tail!
       const angle = cfg.phase + t * Math.PI * 2 * cfg.turns;
-      const sag = Math.sin(angle * 2.0) * 0.055;
-      const baseEnv = Math.pow(1 - h, 0.82) * 2.92 + Math.pow(1 - h, 2.7) * 0.52;
-      const r = Math.max(0.10, baseEnv * cfg.radMul) + cfg.offset;
-      const y = Math.max(TREE_BASE_Y + 0.14, TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.04);
+      const sag = Math.abs(Math.sin(angle * 2.5)) * (0.09 + (1 - h) * 0.07);
+      const baseEnv = Math.pow(1 - h, 0.78) * 3.38 + Math.pow(1 - h, 2.4) * 0.74;
+      const topTaper = 1.0 - Math.pow(Math.max(0, (t - 0.82) / 0.18), 2.0) * 0.55;
+      const r = Math.max(0.06, baseEnv * cfg.radMul * topTaper) + cfg.offset;
+      const y = Math.max(TREE_BASE_Y + 0.12, TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.06);
       const endTaper = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.45);
-      const halfW = cfg.width * (1 - t * 0.40) * endTaper;
+      const halfW = cfg.width * (1 - t * 0.35) * endTaper;
 
       const nx = Math.cos(angle);
       const nz = Math.sin(angle);
@@ -508,23 +505,23 @@ export function buildTreeCoreGlow(theme) {
 }
 
 /**
- * 140 Glossy jeweled glass baubles nestled deep & outer inside the drooping pine boughs.
+ * Refined Delicate Satin Glass Ornaments nestled softly inside the 13 fir tiers (NEVER chunky loud marbles!).
  */
 export function buildOrnamentsAndGifts(theme) {
   const rand = mulberry32(88425);
   const group = new THREE.Group();
 
-  const BAUBLE_COUNT = 148;
-  const baubleGeo = new THREE.SphereGeometry(0.114, 22, 16);
+  const BAUBLE_COUNT = 128;
+  const baubleGeo = new THREE.SphereGeometry(0.072, 20, 14);
   const baubleMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    roughness: 0.12,
-    metalness: 0.88,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.04,
-    envMapIntensity: 1.75,
-    emissive: 0x261408,
-    emissiveIntensity: 0.28,
+    roughness: 0.24,
+    metalness: 0.74,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.12,
+    envMapIntensity: 0.88,
+    emissive: 0x241206,
+    emissiveIntensity: 0.22,
   });
   const baubles = new THREE.InstancedMesh(baubleGeo, baubleMat, BAUBLE_COUNT);
   const dummy = new THREE.Object3D();
@@ -602,65 +599,70 @@ export function buildOrnamentsAndGifts(theme) {
 }
 
 /**
- * Sleek Luminous Wire-Neon Starlight Topper (airy fine warm-gold starlight, NOT a chunky thick icon!)
+ * Delicate Hand-Drawn Warm-Gold Wire Starlight Topper (Jinji-class airy slender golden filament star!)
  * + Crisp Glowing Pearl-Pink Cat-Ear Crown!
  */
 export function buildStarTopper(theme) {
   const group = new THREE.Group();
-  group.position.y = TREE_TOP_Y + 0.30;
+  group.position.y = TREE_TOP_Y + 0.36;
 
   const starMesh = new THREE.Group();
   group.add(starMesh);
 
-  // Outer sleek airy 5-point luminous neon-gold starlight wire loop (graceful slender proportions!)
-  const points = 5;
-  const outerPts = [];
-  for (let i = 0; i <= points * 2; i += 1) {
-    const idx = i % (points * 2);
-    const isOuter = idx % 2 === 0;
-    const r = isOuter ? 0.62 : 0.18;
-    const a = (idx / (points * 2)) * Math.PI * 2 + Math.PI / 2;
-    outerPts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0));
+  // Airy, slightly organic hand-drawn continuous 5-point golden wire star (ultra-delicate, ZERO center bullseye!)
+  const starTips = [
+    [0.0, 0.59, 0.0],
+    [0.38, -0.44, 0.015],
+    [-0.56, 0.16, -0.015],
+    [0.56, 0.17, 0.015],
+    [-0.36, -0.45, -0.015],
+  ];
+  const strokePts = [];
+  for (let i = 0; i < starTips.length; i += 1) {
+    const a = starTips[i];
+    const b = starTips[(i + 1) % starTips.length];
+    strokePts.push(new THREE.Vector3(a[0], a[1], a[2]));
+    strokePts.push(new THREE.Vector3(
+      (a[0] + b[0]) * 0.5 + (i % 2 === 0 ? 0.022 : -0.022),
+      (a[1] + b[1]) * 0.5 + 0.012,
+      (a[2] + b[2]) * 0.5,
+    ));
   }
-  const outerCurve = new THREE.CatmullRomCurve3(outerPts, true, 'catmullrom', 0.08);
+  const outerCurve = new THREE.CatmullRomCurve3(strokePts, true, 'catmullrom', 0.28);
   const wireMat = new THREE.MeshBasicMaterial({
     color: theme.starCore,
     transparent: true,
     opacity: 0.96,
   });
-  const outerWire = new THREE.Mesh(new THREE.TubeGeometry(outerCurve, 128, 0.024, 10, true), wireMat);
+  const outerWire = new THREE.Mesh(new THREE.TubeGeometry(outerCurve, 180, 0.0125, 8, true), wireMat);
   starMesh.add(outerWire);
 
-  // Delicate secondary golden ribbon-halo trace rotated slightly for hand-drawn neon-star artistry!
-  const haloPts = [];
-  for (let i = 0; i <= points * 2; i += 1) {
-    const idx = i % (points * 2);
-    const isOuter = idx % 2 === 0;
-    const r = isOuter ? 0.56 : 0.16;
-    const a = (idx / (points * 2)) * Math.PI * 2 + Math.PI / 2 + 0.05;
-    haloPts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, (isOuter ? 0.025 : -0.025)));
-  }
-  const haloCurve = new THREE.CatmullRomCurve3(haloPts, true, 'catmullrom', 0.18);
+  // Whisper-thin second warm-gold sketch echo slightly rotated for handcrafted fairy-wire artistry!
+  const echoPts = strokePts.map((v, idx) => {
+    const ang = 0.06;
+    const cs = Math.cos(ang);
+    const sn = Math.sin(ang);
+    const sc = 0.93 + (idx % 2) * 0.05;
+    return new THREE.Vector3((v.x * cs - v.y * sn) * sc, (v.x * sn + v.y * cs) * sc, v.z + 0.015);
+  });
+  const haloCurve = new THREE.CatmullRomCurve3(echoPts, true, 'catmullrom', 0.34);
   const haloWireMat = new THREE.MeshBasicMaterial({
     color: theme.starHalo,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.58,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
-  starMesh.add(new THREE.Mesh(new THREE.TubeGeometry(haloCurve, 128, 0.014, 8, true), haloWireMat));
+  starMesh.add(new THREE.Mesh(new THREE.TubeGeometry(haloCurve, 160, 0.0075, 8, true), haloWireMat));
 
-  // Sleek sparkling faceted crystal heart core at the center of the starlight!
+  // Keep starMat strictly for catCrown bell (pure open airy center inside the golden wire star!)
   const starMat = new THREE.MeshStandardMaterial({
     color: theme.starCore,
     emissive: theme.starHalo,
-    emissiveIntensity: 1.15,
-    metalness: 0.82,
-    roughness: 0.12,
+    emissiveIntensity: 1.05,
+    metalness: 0.72,
+    roughness: 0.16,
   });
-  const crystalCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.145, 0), starMat);
-  crystalCore.scale.set(0.85, 1.12, 0.62);
-  starMesh.add(crystalCore);
 
   // Purely circular feathered 512x512 optical starlight flare fading strictly to alpha=0 by r <= 0.45 (ZERO quad box!)
   const glowCanvas = document.createElement('canvas');
@@ -1018,8 +1020,8 @@ export function buildSkyDome(theme) {
 
 export function buildAmbientSnow(theme) {
   const rand = mulberry32(55118);
-  const CRISP_COUNT = 1300;
-  const BOKEH_COUNT = 120; // Trimmed ~65% so night sky stays crisp, dark, and jewel-like!
+  const CRISP_COUNT = 1500;
+  const BOKEH_COUNT = 260; // Lush warm-gold & soft winter-teal depth-of-field bokeh orbs (Jinji winter night magic!)
   const COUNT = CRISP_COUNT + BOKEH_COUNT;
 
   const pos = new Float32Array(COUNT * 3);
