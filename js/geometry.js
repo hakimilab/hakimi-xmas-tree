@@ -183,9 +183,9 @@ export function buildHeroParticleData(theme) {
 
   let idx = 0;
 
-  // 2A) 10,400 Warm Incandescent Fairy Micro-Bulbs + Delicate Hugging Double-Spiral Fairy Streams!
-  const GARLAND_TURNS = 7.2;
-  const GARLAND_SHARE = 5200;
+  // 2A) 10,400 Sparkling Jewel Fairy Bulbs + SINGLE Dynamic Bottom-Left -> Top-Right Ascending Spiral (5.2 turns, ZERO horizontal lampshade lines!)
+  const GARLAND_TURNS = 5.2;
+  const GARLAND_SHARE = 4400;
   for (let i = 0; i < FAIRY_COUNT; i += 1) {
     let h;
     let angle;
@@ -194,29 +194,25 @@ export function buildHeroParticleData(theme) {
     const isSpiralGarland = i < GARLAND_SHARE;
 
     if (isSpiralGarland) {
-      // Hugging warm-gold double-spiral fairy streams draped right along the fir boughs (NEVER floating outside!)
-      const isEcho = i >= GARLAND_SHARE * 0.64;
-      const frac = isEcho
-        ? (i - GARLAND_SHARE * 0.64) / (GARLAND_SHARE * 0.36)
-        : i / (GARLAND_SHARE * 0.64);
-      h = 0.04 + frac * 0.86; // terminates cleanly inside upper fir tip (ZERO stray squiggle under star!)
-      const phaseOffset = isEcho ? 2.45 : 0.35;
-      const baseAngle = phaseOffset + frac * Math.PI * 2 * GARLAND_TURNS;
-      angle = baseAngle + (rand() - 0.5) * 0.07;
-      const sag = Math.abs(Math.sin(baseAngle * 2.5)) * (0.09 + (1 - h) * 0.07);
+      // Dynamic ascending diagonal helix sweeping bottom-left -> top-right (5.2 turns, ends cleanly at h=0.84 -> ZERO top knot!)
+      const frac = i / GARLAND_SHARE;
+      h = 0.04 + frac * 0.80;
+      const baseAngle = 3.25 - frac * Math.PI * 2 * GARLAND_TURNS;
+      angle = baseAngle + (rand() - 0.5) * 0.06;
       const baseEnv = Math.pow(1 - h, 0.78) * 3.38 + Math.pow(1 - h, 2.4) * 0.74;
-      const topTaper = 1.0 - Math.pow(Math.max(0, (frac - 0.82) / 0.18), 2.0) * 0.55;
-      r = Math.max(0.06, baseEnv * (isEcho ? 0.94 : 0.985) * topTaper) + (rand() - 0.5) * 0.07;
-      y = Math.max(TREE_BASE_Y + 0.12, TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.06 + (rand() - 0.5) * 0.05);
+      r = Math.max(0.12, baseEnv * 0.995) + (rand() - 0.5) * 0.065;
+      // Couture ascending diagonal tilt (lifts right side & drops left side -> dramatic ~17 deg Jinji/硅基拾光 upward flow!)
+      const diagonalLift = Math.cos(baseAngle - 0.32) * (0.36 * (1 - h * 0.38));
+      y = Math.max(TREE_BASE_Y + 0.08, TREE_BASE_Y + h * TREE_HEIGHT + diagonalLift + (rand() - 0.5) * 0.05);
     } else {
-      // Thousands of warm fairy micro-lights nestled organically throughout ALL 13 pine tiers!
+      // 6,000 vibrant warm-gold, ruby & pearl highlight lights scattered richly across ALL 13 emerald tiers!
       const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.985);
       h = 0.03 + uArea * 0.93;
       const tier = Math.min(TREE_TIERS - 1, Math.floor(h * TREE_TIERS));
       const boughCount = Math.max(6, Math.round(16 - tier * 0.65));
       const boughIdx = Math.floor(rand() * boughCount);
       angle = (boughIdx / boughCount) * Math.PI * 2 + tier * 2.399963 + (rand() - 0.5) * ((Math.PI * 2) / boughCount) * 0.82;
-      const radialFrac = 0.54 + Math.pow(rand(), 0.52) * 0.45;
+      const radialFrac = 0.56 + Math.pow(rand(), 0.50) * 0.45;
       r = treeOuterRadius(h) * radialFrac;
       const droop = Math.pow(Math.min(1, radialFrac), 1.8) * (0.26 + (1 - h) * 0.36);
       y = Math.max(TREE_BASE_Y + 0.06, TREE_BASE_Y + h * TREE_HEIGHT - droop + (rand() - 0.5) * 0.12);
@@ -229,21 +225,21 @@ export function buildHeroParticleData(theme) {
     fillGlobePos(idx, false);
 
     if (isSpiralGarland) {
-      sRoleFlags[idx] = rand() < 0.74 ? 1.82 : 1.25;
-      sSizes[idx] = 0.095 + Math.pow(rand(), 1.45) * 0.185;
+      sRoleFlags[idx] = rand() < 0.72 ? 1.82 : 1.25;
+      sSizes[idx] = 0.105 + Math.pow(rand(), 1.35) * 0.21;
       sKinds[idx] = 1.8;
     } else {
       const pick = rand();
-      if (pick < 0.50) {
-        sRoleFlags[idx] = 1.0; // warm 24k candle gold
-      } else if (pick < 0.74) {
-        sRoleFlags[idx] = 1.25; // creamy champagne starlight
+      if (pick < 0.46) {
+        sRoleFlags[idx] = 1.0; // bright warm 24k gold
+      } else if (pick < 0.72) {
+        sRoleFlags[idx] = 1.25; // bright pearl-ivory sparkle highlight
       } else if (pick < 0.90) {
-        sRoleFlags[idx] = 1.50; // deep ruby jewel light
+        sRoleFlags[idx] = 1.50; // jewel ruby crimson highlight
       } else {
-        sRoleFlags[idx] = 1.75; // warm amber hearth glow
+        sRoleFlags[idx] = 1.75; // warm amber starlight
       }
-      sSizes[idx] = 0.085 + Math.pow(rand(), 1.6) * 0.175;
+      sSizes[idx] = 0.095 + Math.pow(rand(), 1.5) * 0.195;
       sKinds[idx] = 1.0;
     }
     sPhases[idx] = rand();
@@ -393,16 +389,16 @@ export function recolorHeroParticles(heroData, theme) {
 }
 
 /**
- * Twin Whisper-Fine Gossamer Golden Light Filaments hugging the fir boughs gracefully (7.2 turns)!
- * Never floats outside like a stiff spring — melts seamlessly into the 5,200 sparkling fairy-light beads!
+ * Single Dynamic Ascending Diagonal Warm-Gold Spiral Light Ribbon (5.2 sweeping turns, ZERO flat horizontal rings, ZERO top-tip knot!)
+ * Front-facing diagonal sweep gleams warmly while back wrap dims smoothly into the lush emerald pine!
  */
 export function buildSilkRibbons(theme) {
   const group = new THREE.Group();
   const materials = [];
 
   const configs = [
-    { phase: 0.35, turns: 7.2, width: 0.044, radMul: 0.985, offset: 0.012, opacity: 0.62 },
-    { phase: 2.45, turns: 7.2, width: 0.026, radMul: 0.945, offset: 0.008, opacity: 0.36 },
+    // ONE clean ascending diagonal golden helix sweeping bottom-left -> top-right (5.2 turns, pure upward momentum!)
+    { phase: 3.25, turns: 5.2, width: 0.072, radMul: 0.995, offset: 0.02, opacity: 0.86 },
   ];
 
   for (const cfg of configs) {
@@ -414,15 +410,14 @@ export function buildSilkRibbons(theme) {
 
     for (let i = 0; i <= segs; i += 1) {
       const t = i / segs;
-      const h = 0.04 + t * 0.86; // tucks cleanly into upper fir tip with ZERO stray tail!
-      const angle = cfg.phase + t * Math.PI * 2 * cfg.turns;
-      const sag = Math.abs(Math.sin(angle * 2.5)) * (0.09 + (1 - h) * 0.07);
+      const h = 0.04 + t * 0.80; // clean graceful upward helix ending cleanly at h=0.84 (ZERO squiggle under star!)
+      const angle = cfg.phase - t * Math.PI * 2 * cfg.turns;
       const baseEnv = Math.pow(1 - h, 0.78) * 3.38 + Math.pow(1 - h, 2.4) * 0.74;
-      const topTaper = 1.0 - Math.pow(Math.max(0, (t - 0.82) / 0.18), 2.0) * 0.55;
-      const r = Math.max(0.06, baseEnv * cfg.radMul * topTaper) + cfg.offset;
-      const y = Math.max(TREE_BASE_Y + 0.12, TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.06);
-      const endTaper = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.45);
-      const halfW = cfg.width * (1 - t * 0.35) * endTaper;
+      const r = Math.max(0.12, baseEnv * cfg.radMul) + cfg.offset;
+      const diagonalLift = Math.cos(angle - 0.32) * (0.36 * (1 - h * 0.38));
+      const y = Math.max(TREE_BASE_Y + 0.08, TREE_BASE_Y + h * TREE_HEIGHT + diagonalLift);
+      const endTaper = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.50);
+      const halfW = cfg.width * (1 - t * 0.42) * endTaper;
 
       const nx = Math.cos(angle);
       const nz = Math.sin(angle);
@@ -511,17 +506,18 @@ export function buildOrnamentsAndGifts(theme) {
   const rand = mulberry32(88425);
   const group = new THREE.Group();
 
-  const BAUBLE_COUNT = 128;
-  const baubleGeo = new THREE.SphereGeometry(0.072, 20, 14);
+  // Refined glossy ruby, 24k gold & warm pearl jewel ornaments catching bright winter highlights!
+  const BAUBLE_COUNT = 136;
+  const baubleGeo = new THREE.SphereGeometry(0.078, 20, 14);
   const baubleMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    roughness: 0.24,
-    metalness: 0.74,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.12,
-    envMapIntensity: 0.88,
-    emissive: 0x241206,
-    emissiveIntensity: 0.22,
+    roughness: 0.18,
+    metalness: 0.80,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 1.15,
+    emissive: 0x281208,
+    emissiveIntensity: 0.28,
   });
   const baubles = new THREE.InstancedMesh(baubleGeo, baubleMat, BAUBLE_COUNT);
   const dummy = new THREE.Object3D();

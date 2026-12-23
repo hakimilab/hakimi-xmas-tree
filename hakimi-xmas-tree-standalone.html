@@ -941,49 +941,49 @@ const THEMES = {
     label: '暗夜暖奢松',
     labelEn: 'Velvet Spruce Gold',
     swatch: 'linear-gradient(135deg, #083b2c 0%, #1d7a56 48%, #ffd278 100%)',
-    // Deep velvet spruce-teal midnight night sky (Jinji-class warm atmospheric dark-teal glow!)
-    bgTop: '#01060b',
-    bgMid: '#04141b',
-    bgHorizon: '#09222b',
-    auroraA: '#0f4d44',
-    auroraB: '#163854',
-    // Seamless dark obsidian-teal floor with whisper warm-gold stardust reflection
-    snowBase: '#030c12',
-    snowHighlight: '#071820',
+    // Deep velvet spruce-teal midnight night sky (Jinji-class lush emerald-night atmosphere!)
+    bgTop: '#01070c',
+    bgMid: '#04161e',
+    bgHorizon: '#08222c',
+    auroraA: '#0f5c4e',
+    auroraB: '#163f5c',
+    // Pure dark midnight spruce-obsidian floor (ZERO brown/grey/purple mud!)
+    snowBase: '#020b10',
+    snowHighlight: '#04161e',
     snowShadow: '#010509',
-    snowBounce: '#ffc258',
-    snowBounceAccent: '#146e4e',
+    snowBounce: '#ffd068',
+    snowBounceAccent: '#127a52',
     // Mode 4 Snow Globe mirror floor
     floorGlow: '#6b4f24',
     floorAccent: '#f6d892',
     globeFloorGlow: '#1b4a8c',
     globeFloorAccent: '#ffd888',
-    // Rich organic Norwegian spruce pine: deep dark forest -> velvety pine -> warm sunlit fir (ZERO pastel mint!)
-    coreInner: '#010905',
-    coreMid: '#031b10',
-    coreGlow: '#0a3620',
-    needlesInner: '#02170d',
-    needlesMid: '#0c4c2e',
-    needlesTip: '#21784a',
-    frostTint: '#7db57c',
-    // Cohesive warm candlelight palette: 24k amber-gold + creamy champagne + rich deep ruby + hearth peach-gold
-    garlandWarm: '#ffc856',
-    garlandIce: '#fff1cc',
-    garlandAccent: '#d92638',
-    garlandBonus: '#ffaa46',
-    // Whisper-fine silky warm-gold 3D spiral light stream
-    ribbonA: '#ffae30',
-    ribbonB: '#fff0c2',
+    // Vibrant Jewel Christmas Emerald Pine (lush emerald green, NEVER olive-khaki!)
+    coreInner: '#01120a',
+    coreMid: '#052e1a',
+    coreGlow: '#0e5230',
+    needlesInner: '#042916',
+    needlesMid: '#127844',
+    needlesTip: '#28c470',
+    frostTint: '#94f5c2',
+    // Sparkling warm 24k gold + creamy ivory + vibrant ruby + emerald-gold highlights
+    garlandWarm: '#ffd25c',
+    garlandIce: '#fff6d8',
+    garlandAccent: '#f02438',
+    garlandBonus: '#ffbe4a',
+    // Sweeping diagonal warm-gold 3D spiral light ribbon
+    ribbonA: '#ffb838',
+    ribbonB: '#fff4cc',
     // Delicate hand-drawn warm-gold wire starlight topper
-    starCore: '#fff6d8',
-    starHalo: '#ffb94a',
+    starCore: '#fff8de',
+    starHalo: '#ffc252',
     catAccent: '#ffbadb',
-    // Subtle distant champagne spark motes (non-intrusive)
+    // Subtle distant champagne spark motes
     fwPrimary: '#ffe18a',
     fwSecondary: '#ffd296',
     fwTertiary: '#9ed8ff',
-    // Refined deep crimson ruby, satin antique gold & warm champagne pearl ornaments
-    ornamentColors: ['#b51526', '#dba138', '#c62032', '#e8c474', '#9a1020', '#eed8b0'],
+    // Bright jewel ruby crimson, gleaming 24k gold & pearl ornaments popping against lush emerald pine!
+    ornamentColors: ['#e0182c', '#f2bd3a', '#eb263c', '#f5d478', '#c81224', '#fff0d2'],
     snowTint: '#d6eee8',
     bokehWarm: '#ffcf74',
     globeGlow: '#ffcf7d',
@@ -1195,24 +1195,23 @@ const FOLIAGE_VERTEX = /* glsl */ `
     vec4 mvPosition = modelViewMatrix * vec4(morphed, 1.0);
     float dist = max(1.5, -mvPosition.z);
 
-    // Soft 3D cylindrical directional shading + velvety dark pine inner volume
+    // Pure vibrant emerald pine directional shading (ZERO muddy khaki-yellow bounce!)
     vec3 worldNorm = normalize(normalMatrix * normalize(vec3(treePos.x, 0.45, treePos.z) + vec3(0.0001)));
     float keyLit = clamp(dot(worldNorm, normalize(vec3(-0.30, 0.54, 0.78))) * 0.5 + 0.5, 0.0, 1.0);
-    float depthShadow = mix(0.28, 1.16, pow(keyLit, 1.25));
-    float boughAO = mix(0.26, 1.20, pow(aShade, 1.1));
+    float depthShadow = mix(0.34, 1.24, pow(keyLit, 1.15));
+    float boughAO = mix(0.32, 1.26, pow(aShade, 1.05));
     float shimmer = 0.96 + 0.08 * sin(t * 1.4 + aPhase * 22.0 + treePos.y * 0.8);
 
-    // Soft warm-gold candlelight bounce onto outer fir needles so the tree glows organically!
-    vec3 warmBounce = vec3(0.22, 0.14, 0.03) * pow(aShade, 1.85) * keyLit;
-    vec3 col = (aColor * depthShadow * boughAO * shimmer + warmBounce) * uBrightnessBoost;
+    // Crisp cool-emerald sunlit rim glint on outer pine tips (keeps pine rich jewel green!)
+    vec3 emeraldRim = vec3(0.03, 0.14, 0.08) * pow(aShade, 1.9) * keyLit;
+    vec3 col = (aColor * depthShadow * boughAO * shimmer + emeraldRim) * uBrightnessBoost;
 
     float vis = 1.0 - smoothstep(0.0, 0.42, uMorphGlobe);
     float nebThin = 1.0;
     if (uMorphNebula > 0.08 && fract(aPhase * 23.7) > 0.22) {
       nebThin = 1.0 - smoothstep(0.08, 0.72, uMorphNebula);
     }
-    // Deep soft inner clouds + fine feathery outer fir needles (ZERO pale polka dots!)
-    float alpha = mix(mix(0.56, 0.72, aShade), 0.36, uMorphNebula) * vis * nebThin;
+    float alpha = mix(mix(0.62, 0.84, aShade), 0.36, uMorphNebula) * vis * nebThin;
 
     float ptSize = aSize * uPixelRatio * uSizeScale * (186.0 / dist);
     gl_PointSize = clamp(ptSize, 0.0, 34.0 * uPixelRatio);
@@ -1312,20 +1311,22 @@ const PARTICLE_VERTEX = /* glsl */ `
     vec3 col = aColor;
 
     if (aKind < 1.4) {
-      // Kind 1: Warm incandescent fairy micro-bulbs nestled deep & outer inside lush fir boughs!
-      float spark = pow(max(0.0, sin(t * (2.0 + fract(aPhase * 7.1) * 2.2) + aPhase * 37.0)), 2.2);
-      kindSize *= (1.08 + 0.42 * spark);
-      col *= (1.06 + spark * 0.68);
-      float treeDepth = mix(0.20, 1.0, frontFace);
-      alpha = mix(0.94 * treeDepth, 0.72, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
+      // Kind 1: Bright twinkling warm-gold, ivory & ruby highlights nestled across lush emerald boughs!
+      float spark = pow(max(0.0, sin(t * (2.0 + fract(aPhase * 7.1) * 2.2) + aPhase * 37.0)), 2.0);
+      kindSize *= (1.16 + 0.46 * spark);
+      col *= (1.16 + spark * 0.74);
+      float treeDepth = mix(0.18, 1.0, frontFace);
+      alpha = mix(0.96 * treeDepth, 0.72, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
     } else if (aKind < 1.95) {
-      // Kind 1.8: Delicate Hugging Warm-Gold Spiral Fairy Stream (front shines warmly, back dims cleanly for 3D depth!)
-      float flow = 0.80 + 0.20 * sin(treePos.y * 2.6 - t * 2.0 + aPhase * 12.0);
-      float spark = pow(max(0.0, sin(t * 2.4 + aPhase * 42.0)), 2.8);
-      kindSize *= (1.08 + 0.44 * spark);
-      col *= (1.12 + spark * 0.62) * flow;
-      float wrapDepth = mix(0.05, 1.0, smoothstep(-0.18, 0.48, viewNorm.z));
-      alpha = mix(0.94 * wrapDepth, 0.62, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
+      // Kind 1.8: Ascending Diagonal Warm-Gold Spiral Fairy Stream (bright front climb, deeply dimmed behind tree!)
+      float flow = 0.84 + 0.16 * sin(treePos.y * 2.4 - t * 2.0 + aPhase * 12.0);
+      float spark = pow(max(0.0, sin(t * 2.4 + aPhase * 42.0)), 2.5);
+      kindSize *= (1.14 + 0.46 * spark);
+      col *= (1.18 + spark * 0.66) * flow;
+      float wrapDepth = mix(0.03, 1.0, smoothstep(-0.08, 0.48, viewNorm.z));
+      // Smoothly feather out right before top tree apex (ZERO golden knot under star!)
+      float topFade = 1.0 - smoothstep(2.95, 3.65, treePos.y);
+      alpha = mix(0.96 * wrapDepth * topFade, 0.62, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
     } else if (aKind < 2.5) {
       // Kind 2: Dreamy golden winter stardust & soft skirt shimmer
       kindSize *= (0.92 + 0.28 * twinkle);
@@ -1582,40 +1583,34 @@ const SNOW_SLOPE_FRAGMENT = /* glsl */ `
 
     float distCenter = length(vWorldPos.xz);
 
-    // Velvet midnight obsidian-navy floor (#040814 -> #091326) — ZERO brown/grey fog!
+    // Pure velvet midnight spruce-obsidian floor — ZERO brown/grey fog!
     float frontLift = smoothstep(-3.0, 8.0, vWorldPos.z);
-    vec3 floorCol = mix(uSnowShadow, uSnowBase, smoothstep(0.15, 0.88, ndl * 0.55 + frontLift * 0.45));
-    floorCol = mix(floorCol, uSnowHighlight, smoothstep(0.55, 0.98, ndl * 0.55 + frontLift * 0.40) * 0.38);
+    vec3 floorCol = mix(uSnowShadow, uSnowBase, smoothstep(0.18, 0.90, ndl * 0.50 + frontLift * 0.40));
+    floorCol = mix(floorCol, uSnowHighlight, smoothstep(0.62, 0.98, ndl * 0.50 + frontLift * 0.35) * 0.28);
 
-    // Subtle grounded contact shadow tucked directly beneath the trunk core
-    float treeShadow = 1.0 - exp(-distCenter * distCenter * 0.42) * 0.45;
-    floorCol *= treeShadow;
+    // Subtle deep emerald shadow reflection under the tree (ZERO orange-brown wash!)
+    floorCol += uBounceAccent * exp(-distCenter * distCenter * 0.22) * 0.028;
 
-    // Restrained warm-gold candlelight reflection strictly tucked under the emerald skirt (NEVER turns floor brown!)
-    float warmPool = exp(-pow(distCenter - 1.65, 2.0) * 0.58) * 0.032 + exp(-distCenter * distCenter * 0.34) * 0.022;
-    floorCol += uBounce * warmPool;
-    floorCol += uBounceAccent * exp(-distCenter * distCenter * 0.28) * 0.024;
-
-    // Crisp pinpoint warm-gold candlelight glints directly under the tree!
-    vec2 cellCoord = vWorldPos.xz * 6.2;
+    // Ultra-crisp pinpoint warm-gold & emerald stardust glints scattered delicately under the dark pine skirt
+    vec2 cellCoord = vWorldPos.xz * 6.5;
     vec2 cell = floor(cellCoord);
     vec2 local = fract(cellCoord) - 0.5;
     float h = hash21(cell);
     vec2 jit = (vec2(hash21(cell + 3.1), hash21(cell + 8.7)) - 0.5) * 0.55;
     float d = length(local - jit);
-    float glint = step(0.922, h) * exp(-d * d * 76.0);
+    float glint = step(0.932, h) * exp(-d * d * 88.0);
     float blink = 0.42 + 0.58 * (sin(uTime * 2.4 + h * 62.0) * 0.5 + 0.5);
-    float glintFade = exp(-distCenter * 0.28);
-    floorCol += mix(uBounce, vec3(1.0, 0.94, 0.72), 0.40) * glint * blink * glintFade * 0.65;
+    float glintFade = exp(-distCenter * 0.32);
+    floorCol += mix(uBounce, vec3(1.0, 0.96, 0.80), 0.45) * glint * blink * glintFade * 0.52;
 
-    // Seamless blend into deep obsidian midnight sky at edges and horizon
-    float backFog = smoothstep(1.4, 9.5, -vWorldPos.z);
-    float sideFog = smoothstep(7.0, 16.5, abs(vWorldPos.x));
-    float fogAmt = clamp(max(backFog * 0.94, sideFog * 0.88), 0.0, 1.0);
+    // Seamless blend into deep spruce-obsidian night at edges and horizon
+    float backFog = smoothstep(1.2, 8.8, -vWorldPos.z);
+    float sideFog = smoothstep(6.5, 15.0, abs(vWorldPos.x));
+    float fogAmt = clamp(max(backFog * 0.95, sideFog * 0.90), 0.0, 1.0);
     floorCol = mix(floorCol, uHorizonSky, fogAmt * 0.96);
 
-    float crestFade = 1.0 - smoothstep(4.2, 10.0, -vWorldPos.z);
-    float radFade = 1.0 - smoothstep(12.5, 19.5, distCenter);
+    float crestFade = 1.0 - smoothstep(4.0, 9.5, -vWorldPos.z);
+    float radFade = 1.0 - smoothstep(11.5, 18.0, distCenter);
 
     gl_FragColor = vec4(floorCol, clamp(crestFade * radFade, 0.0, 1.0) * uOpacity);
   }
@@ -1647,25 +1642,25 @@ const RIBBON_FRAGMENT = /* glsl */ `
   varying vec3 vViewPos;
 
   void main() {
-    // Whisper-fine silky warm-gold thread hugging the tree (NO thick white-hot neon tube!)
-    float ends = smoothstep(0.0, 0.08, vUv.x) * (1.0 - smoothstep(0.90, 1.0, vUv.x));
+    // Single fluid diagonal ascending warm-gold spiral ribbon (cleanly fades BEFORE top apex — ZERO knot!)
+    float ends = smoothstep(0.0, 0.08, vUv.x) * (1.0 - smoothstep(0.76, 0.98, vUv.x));
     float distCenter = abs(vUv.y - 0.5) * 2.0;
-    float coreWire = exp(-distCenter * distCenter * 15.0);
-    float softHalo = pow(max(0.0, 1.0 - distCenter), 2.1);
+    float coreWire = exp(-distCenter * distCenter * 12.0);
+    float softHalo = pow(max(0.0, 1.0 - distCenter), 1.9);
 
     vec3 N = normalize(vNormalView);
     vec3 V = normalize(vViewPos);
     float ndv = dot(N, V);
-    // Clean 3D front-wrapping spiral glow (back wrap whispers at 0.05 so lines NEVER read as flat wireframe!)
-    float frontMask = smoothstep(-0.18, 0.48, ndv);
+    // Strong front-to-back depth contrast: front sweeps diagonally bright, back dims smoothly to 0.03!
+    float frontMask = smoothstep(-0.06, 0.48, ndv);
     float edgeSoft = smoothstep(0.04, 0.30, abs(ndv));
 
-    float flow = 0.78 + 0.22 * sin(vUv.x * 26.0 - uTime * 1.6);
-    float sparkle = pow(max(0.0, sin(vUv.x * 76.0 - uTime * 2.6)), 8.0) * frontMask;
+    float flow = 0.84 + 0.16 * sin(vUv.x * 20.0 - uTime * 1.6);
+    float sparkle = pow(max(0.0, sin(vUv.x * 64.0 - uTime * 2.6)), 7.0) * frontMask;
 
-    vec3 col = mix(uColorA, uColorB, 0.24 + 0.46 * coreWire) * (1.04 + 0.22 * coreWire) + uColorB * sparkle * 0.48;
-    float shape = clamp(coreWire * 0.82 + softHalo * 0.48, 0.0, 1.0);
-    float alpha = ends * shape * (0.05 + 0.95 * frontMask) * (0.28 + 0.72 * edgeSoft) * flow * uOpacity;
+    vec3 col = mix(uColorA, uColorB, 0.28 + 0.50 * coreWire) * (1.12 + 0.24 * coreWire) + uColorB * sparkle * 0.52;
+    float shape = clamp(coreWire * 0.86 + softHalo * 0.50, 0.0, 1.0);
+    float alpha = ends * shape * (0.03 + 0.97 * frontMask) * (0.30 + 0.70 * edgeSoft) * flow * uOpacity;
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -2907,9 +2902,9 @@ function buildHeroParticleData(theme) {
 
   let idx = 0;
 
-  // 2A) 10,400 Warm Incandescent Fairy Micro-Bulbs + Delicate Hugging Double-Spiral Fairy Streams!
-  const GARLAND_TURNS = 7.2;
-  const GARLAND_SHARE = 5200;
+  // 2A) 10,400 Sparkling Jewel Fairy Bulbs + SINGLE Dynamic Bottom-Left -> Top-Right Ascending Spiral (5.2 turns, ZERO horizontal lampshade lines!)
+  const GARLAND_TURNS = 5.2;
+  const GARLAND_SHARE = 4400;
   for (let i = 0; i < FAIRY_COUNT; i += 1) {
     let h;
     let angle;
@@ -2918,29 +2913,25 @@ function buildHeroParticleData(theme) {
     const isSpiralGarland = i < GARLAND_SHARE;
 
     if (isSpiralGarland) {
-      // Hugging warm-gold double-spiral fairy streams draped right along the fir boughs (NEVER floating outside!)
-      const isEcho = i >= GARLAND_SHARE * 0.64;
-      const frac = isEcho
-        ? (i - GARLAND_SHARE * 0.64) / (GARLAND_SHARE * 0.36)
-        : i / (GARLAND_SHARE * 0.64);
-      h = 0.04 + frac * 0.86; // terminates cleanly inside upper fir tip (ZERO stray squiggle under star!)
-      const phaseOffset = isEcho ? 2.45 : 0.35;
-      const baseAngle = phaseOffset + frac * Math.PI * 2 * GARLAND_TURNS;
-      angle = baseAngle + (rand() - 0.5) * 0.07;
-      const sag = Math.abs(Math.sin(baseAngle * 2.5)) * (0.09 + (1 - h) * 0.07);
+      // Dynamic ascending diagonal helix sweeping bottom-left -> top-right (5.2 turns, ends cleanly at h=0.84 -> ZERO top knot!)
+      const frac = i / GARLAND_SHARE;
+      h = 0.04 + frac * 0.80;
+      const baseAngle = 3.25 - frac * Math.PI * 2 * GARLAND_TURNS;
+      angle = baseAngle + (rand() - 0.5) * 0.06;
       const baseEnv = Math.pow(1 - h, 0.78) * 3.38 + Math.pow(1 - h, 2.4) * 0.74;
-      const topTaper = 1.0 - Math.pow(Math.max(0, (frac - 0.82) / 0.18), 2.0) * 0.55;
-      r = Math.max(0.06, baseEnv * (isEcho ? 0.94 : 0.985) * topTaper) + (rand() - 0.5) * 0.07;
-      y = Math.max(TREE_BASE_Y + 0.12, TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.06 + (rand() - 0.5) * 0.05);
+      r = Math.max(0.12, baseEnv * 0.995) + (rand() - 0.5) * 0.065;
+      // Couture ascending diagonal tilt (lifts right side & drops left side -> dramatic ~17 deg Jinji/硅基拾光 upward flow!)
+      const diagonalLift = Math.cos(baseAngle - 0.32) * (0.36 * (1 - h * 0.38));
+      y = Math.max(TREE_BASE_Y + 0.08, TREE_BASE_Y + h * TREE_HEIGHT + diagonalLift + (rand() - 0.5) * 0.05);
     } else {
-      // Thousands of warm fairy micro-lights nestled organically throughout ALL 13 pine tiers!
+      // 6,000 vibrant warm-gold, ruby & pearl highlight lights scattered richly across ALL 13 emerald tiers!
       const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.985);
       h = 0.03 + uArea * 0.93;
       const tier = Math.min(TREE_TIERS - 1, Math.floor(h * TREE_TIERS));
       const boughCount = Math.max(6, Math.round(16 - tier * 0.65));
       const boughIdx = Math.floor(rand() * boughCount);
       angle = (boughIdx / boughCount) * Math.PI * 2 + tier * 2.399963 + (rand() - 0.5) * ((Math.PI * 2) / boughCount) * 0.82;
-      const radialFrac = 0.54 + Math.pow(rand(), 0.52) * 0.45;
+      const radialFrac = 0.56 + Math.pow(rand(), 0.50) * 0.45;
       r = treeOuterRadius(h) * radialFrac;
       const droop = Math.pow(Math.min(1, radialFrac), 1.8) * (0.26 + (1 - h) * 0.36);
       y = Math.max(TREE_BASE_Y + 0.06, TREE_BASE_Y + h * TREE_HEIGHT - droop + (rand() - 0.5) * 0.12);
@@ -2953,21 +2944,21 @@ function buildHeroParticleData(theme) {
     fillGlobePos(idx, false);
 
     if (isSpiralGarland) {
-      sRoleFlags[idx] = rand() < 0.74 ? 1.82 : 1.25;
-      sSizes[idx] = 0.095 + Math.pow(rand(), 1.45) * 0.185;
+      sRoleFlags[idx] = rand() < 0.72 ? 1.82 : 1.25;
+      sSizes[idx] = 0.105 + Math.pow(rand(), 1.35) * 0.21;
       sKinds[idx] = 1.8;
     } else {
       const pick = rand();
-      if (pick < 0.50) {
-        sRoleFlags[idx] = 1.0; // warm 24k candle gold
-      } else if (pick < 0.74) {
-        sRoleFlags[idx] = 1.25; // creamy champagne starlight
+      if (pick < 0.46) {
+        sRoleFlags[idx] = 1.0; // bright warm 24k gold
+      } else if (pick < 0.72) {
+        sRoleFlags[idx] = 1.25; // bright pearl-ivory sparkle highlight
       } else if (pick < 0.90) {
-        sRoleFlags[idx] = 1.50; // deep ruby jewel light
+        sRoleFlags[idx] = 1.50; // jewel ruby crimson highlight
       } else {
-        sRoleFlags[idx] = 1.75; // warm amber hearth glow
+        sRoleFlags[idx] = 1.75; // warm amber starlight
       }
-      sSizes[idx] = 0.085 + Math.pow(rand(), 1.6) * 0.175;
+      sSizes[idx] = 0.095 + Math.pow(rand(), 1.5) * 0.195;
       sKinds[idx] = 1.0;
     }
     sPhases[idx] = rand();
@@ -3117,16 +3108,16 @@ function recolorHeroParticles(heroData, theme) {
 }
 
 /**
- * Twin Whisper-Fine Gossamer Golden Light Filaments hugging the fir boughs gracefully (7.2 turns)!
- * Never floats outside like a stiff spring — melts seamlessly into the 5,200 sparkling fairy-light beads!
+ * Single Dynamic Ascending Diagonal Warm-Gold Spiral Light Ribbon (5.2 sweeping turns, ZERO flat horizontal rings, ZERO top-tip knot!)
+ * Front-facing diagonal sweep gleams warmly while back wrap dims smoothly into the lush emerald pine!
  */
 function buildSilkRibbons(theme) {
   const group = new THREE.Group();
   const materials = [];
 
   const configs = [
-    { phase: 0.35, turns: 7.2, width: 0.044, radMul: 0.985, offset: 0.012, opacity: 0.62 },
-    { phase: 2.45, turns: 7.2, width: 0.026, radMul: 0.945, offset: 0.008, opacity: 0.36 },
+    // ONE clean ascending diagonal golden helix sweeping bottom-left -> top-right (5.2 turns, pure upward momentum!)
+    { phase: 3.25, turns: 5.2, width: 0.072, radMul: 0.995, offset: 0.02, opacity: 0.86 },
   ];
 
   for (const cfg of configs) {
@@ -3138,15 +3129,14 @@ function buildSilkRibbons(theme) {
 
     for (let i = 0; i <= segs; i += 1) {
       const t = i / segs;
-      const h = 0.04 + t * 0.86; // tucks cleanly into upper fir tip with ZERO stray tail!
-      const angle = cfg.phase + t * Math.PI * 2 * cfg.turns;
-      const sag = Math.abs(Math.sin(angle * 2.5)) * (0.09 + (1 - h) * 0.07);
+      const h = 0.04 + t * 0.80; // clean graceful upward helix ending cleanly at h=0.84 (ZERO squiggle under star!)
+      const angle = cfg.phase - t * Math.PI * 2 * cfg.turns;
       const baseEnv = Math.pow(1 - h, 0.78) * 3.38 + Math.pow(1 - h, 2.4) * 0.74;
-      const topTaper = 1.0 - Math.pow(Math.max(0, (t - 0.82) / 0.18), 2.0) * 0.55;
-      const r = Math.max(0.06, baseEnv * cfg.radMul * topTaper) + cfg.offset;
-      const y = Math.max(TREE_BASE_Y + 0.12, TREE_BASE_Y + h * TREE_HEIGHT - sag - 0.06);
-      const endTaper = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.45);
-      const halfW = cfg.width * (1 - t * 0.35) * endTaper;
+      const r = Math.max(0.12, baseEnv * cfg.radMul) + cfg.offset;
+      const diagonalLift = Math.cos(angle - 0.32) * (0.36 * (1 - h * 0.38));
+      const y = Math.max(TREE_BASE_Y + 0.08, TREE_BASE_Y + h * TREE_HEIGHT + diagonalLift);
+      const endTaper = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.50);
+      const halfW = cfg.width * (1 - t * 0.42) * endTaper;
 
       const nx = Math.cos(angle);
       const nz = Math.sin(angle);
@@ -3235,17 +3225,18 @@ function buildOrnamentsAndGifts(theme) {
   const rand = mulberry32(88425);
   const group = new THREE.Group();
 
-  const BAUBLE_COUNT = 128;
-  const baubleGeo = new THREE.SphereGeometry(0.072, 20, 14);
+  // Refined glossy ruby, 24k gold & warm pearl jewel ornaments catching bright winter highlights!
+  const BAUBLE_COUNT = 136;
+  const baubleGeo = new THREE.SphereGeometry(0.078, 20, 14);
   const baubleMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    roughness: 0.24,
-    metalness: 0.74,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.12,
-    envMapIntensity: 0.88,
-    emissive: 0x241206,
-    emissiveIntensity: 0.22,
+    roughness: 0.18,
+    metalness: 0.80,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 1.15,
+    emissive: 0x281208,
+    emissiveIntensity: 0.28,
   });
   const baubles = new THREE.InstancedMesh(baubleGeo, baubleMat, BAUBLE_COUNT);
   const dummy = new THREE.Object3D();
@@ -6022,7 +6013,7 @@ function applyTheme(themeId) {
   treeCore.mat.uniforms.uColorInner.value.set(theme.coreInner || theme.needlesInner);
   treeCore.mat.uniforms.uColorMid.value.set(theme.coreMid || theme.needlesMid);
   treeCore.mat.uniforms.uColorGlow.value.set(theme.coreGlow || theme.needlesTip);
-  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 0.94 : themeId === 'champagne' ? 1.06 : 1.18;
+  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 1.02 : themeId === 'champagne' ? 1.12 : 1.36;
   ornaments.updateTheme(theme);
   topper.updateTheme(theme);
   snowLandscape.updateTheme(theme);

@@ -9,49 +9,49 @@ export const THEMES = {
     label: '暗夜暖奢松',
     labelEn: 'Velvet Spruce Gold',
     swatch: 'linear-gradient(135deg, #083b2c 0%, #1d7a56 48%, #ffd278 100%)',
-    // Deep velvet spruce-teal midnight night sky (Jinji-class warm atmospheric dark-teal glow!)
-    bgTop: '#01060b',
-    bgMid: '#04141b',
-    bgHorizon: '#09222b',
-    auroraA: '#0f4d44',
-    auroraB: '#163854',
-    // Seamless dark obsidian-teal floor with whisper warm-gold stardust reflection
-    snowBase: '#030c12',
-    snowHighlight: '#071820',
+    // Deep velvet spruce-teal midnight night sky (Jinji-class lush emerald-night atmosphere!)
+    bgTop: '#01070c',
+    bgMid: '#04161e',
+    bgHorizon: '#08222c',
+    auroraA: '#0f5c4e',
+    auroraB: '#163f5c',
+    // Pure dark midnight spruce-obsidian floor (ZERO brown/grey/purple mud!)
+    snowBase: '#020b10',
+    snowHighlight: '#04161e',
     snowShadow: '#010509',
-    snowBounce: '#ffc258',
-    snowBounceAccent: '#146e4e',
+    snowBounce: '#ffd068',
+    snowBounceAccent: '#127a52',
     // Mode 4 Snow Globe mirror floor
     floorGlow: '#6b4f24',
     floorAccent: '#f6d892',
     globeFloorGlow: '#1b4a8c',
     globeFloorAccent: '#ffd888',
-    // Rich organic Norwegian spruce pine: deep dark forest -> velvety pine -> warm sunlit fir (ZERO pastel mint!)
-    coreInner: '#010905',
-    coreMid: '#031b10',
-    coreGlow: '#0a3620',
-    needlesInner: '#02170d',
-    needlesMid: '#0c4c2e',
-    needlesTip: '#21784a',
-    frostTint: '#7db57c',
-    // Cohesive warm candlelight palette: 24k amber-gold + creamy champagne + rich deep ruby + hearth peach-gold
-    garlandWarm: '#ffc856',
-    garlandIce: '#fff1cc',
-    garlandAccent: '#d92638',
-    garlandBonus: '#ffaa46',
-    // Whisper-fine silky warm-gold 3D spiral light stream
-    ribbonA: '#ffae30',
-    ribbonB: '#fff0c2',
+    // Vibrant Jewel Christmas Emerald Pine (lush emerald green, NEVER olive-khaki!)
+    coreInner: '#01120a',
+    coreMid: '#052e1a',
+    coreGlow: '#0e5230',
+    needlesInner: '#042916',
+    needlesMid: '#127844',
+    needlesTip: '#28c470',
+    frostTint: '#94f5c2',
+    // Sparkling warm 24k gold + creamy ivory + vibrant ruby + emerald-gold highlights
+    garlandWarm: '#ffd25c',
+    garlandIce: '#fff6d8',
+    garlandAccent: '#f02438',
+    garlandBonus: '#ffbe4a',
+    // Sweeping diagonal warm-gold 3D spiral light ribbon
+    ribbonA: '#ffb838',
+    ribbonB: '#fff4cc',
     // Delicate hand-drawn warm-gold wire starlight topper
-    starCore: '#fff6d8',
-    starHalo: '#ffb94a',
+    starCore: '#fff8de',
+    starHalo: '#ffc252',
     catAccent: '#ffbadb',
-    // Subtle distant champagne spark motes (non-intrusive)
+    // Subtle distant champagne spark motes
     fwPrimary: '#ffe18a',
     fwSecondary: '#ffd296',
     fwTertiary: '#9ed8ff',
-    // Refined deep crimson ruby, satin antique gold & warm champagne pearl ornaments
-    ornamentColors: ['#b51526', '#dba138', '#c62032', '#e8c474', '#9a1020', '#eed8b0'],
+    // Bright jewel ruby crimson, gleaming 24k gold & pearl ornaments popping against lush emerald pine!
+    ornamentColors: ['#e0182c', '#f2bd3a', '#eb263c', '#f5d478', '#c81224', '#fff0d2'],
     snowTint: '#d6eee8',
     bokehWarm: '#ffcf74',
     globeGlow: '#ffcf7d',

@@ -541,7 +541,7 @@ function applyTheme(themeId) {
   treeCore.mat.uniforms.uColorInner.value.set(theme.coreInner || theme.needlesInner);
   treeCore.mat.uniforms.uColorMid.value.set(theme.coreMid || theme.needlesMid);
   treeCore.mat.uniforms.uColorGlow.value.set(theme.coreGlow || theme.needlesTip);
-  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 0.94 : themeId === 'champagne' ? 1.06 : 1.18;
+  foliageMat.uniforms.uBrightnessBoost.value = themeId === 'hakimi' ? 1.02 : themeId === 'champagne' ? 1.12 : 1.36;
   ornaments.updateTheme(theme);
   topper.updateTheme(theme);
   snowLandscape.updateTheme(theme);
