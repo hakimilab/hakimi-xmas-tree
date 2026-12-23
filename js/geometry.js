@@ -82,39 +82,84 @@ export function buildHeroParticleData(theme) {
     arr[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
   }
 
+  const APEX_PLUME_START = FOLIAGE_COUNT - 800;
+  const SKIRT_APRON_START = APEX_PLUME_START - 2200;
+
   for (let i = 0; i < FOLIAGE_COUNT; i += 1) {
-    // Area-weighted distribution across 13 lush billowing natural fir pine tiers!
-    const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.992);
-    const tier = Math.min(TREE_TIERS - 1, Math.floor(uArea * TREE_TIERS));
-    const tierBottomH = tier / TREE_TIERS;
-    const tierHeightFrac = 1.0 / TREE_TIERS;
-    const localU = Math.pow(rand(), 1.38) * 0.86;
-    const h = Math.min(0.993, tierBottomH + localU * tierHeightFrac);
+    let h;
+    let angle;
+    let rFinal;
+    let y;
+    let isInnerFiller = false;
+    let alongArm = 0.5;
+    let localU = 0.3;
+    let subTwigY = 0;
 
-    // Radiating lush evergreen boughs per tier (gentle organic wave silhouette like a real Norwegian spruce!)
-    const boughCount = Math.max(6, Math.round(16 - tier * 0.65));
-    const boughIndex = Math.floor(rand() * boughCount);
-    const tierTwist = tier * 2.399963;
-    const boughCenterAngle = (boughIndex / boughCount) * Math.PI * 2 + tierTwist;
+    if (i >= APEX_PLUME_START) {
+      // Plush apical crown leader plume reaching seamlessly right up into the base of the top star (ZERO dark stem gap!)
+      const uTop = rand();
+      h = 0.85 + Math.pow(uTop, 0.76) * 0.145; // 0.85..0.995
+      angle = rand() * Math.PI * 2;
+      const apexTaper = Math.max(0.02, 1.0 - (h - 0.85) / 0.155);
+      const rEnv = treeOuterRadius(h) * (0.30 + 0.72 * Math.pow(rand(), 0.55));
+      rFinal = Math.min(rEnv, 0.04 + apexTaper * 0.72);
+      const gentleDroop = Math.pow(apexTaper, 1.6) * 0.08 * rand();
+      subTwigY = (rand() - 0.5) * 0.08;
+      y = TREE_BASE_Y + h * TREE_HEIGHT - gentleDroop + subTwigY;
+      alongArm = 0.58 + rand() * 0.42;
+      localU = rand() * 0.45;
+    } else if (i >= SKIRT_APRON_START) {
+      // Seamless 360° plush lower skirt apron filling any wedge gap/center notch at the very bottom silhouette!
+      h = 0.006 + Math.pow(rand(), 1.15) * 0.105;
+      angle = rand() * Math.PI * 2;
+      alongArm = 0.36 + Math.pow(rand(), 0.58) * 0.66;
+      const gentleScallop = 1.0 + 0.045 * Math.sin(angle * 9.0 + 0.8) + 0.025 * Math.cos(angle * 5.0);
+      rFinal = treeOuterRadius(h) * (0.28 + alongArm * 0.74) * gentleScallop;
+      const bottomClean = Math.min(1.0, h / 0.08);
+      const droop = Math.pow(alongArm, 1.8) * (0.20 + (1 - h) * 0.24) * (0.28 + 0.72 * bottomClean);
+      subTwigY = (rand() - 0.5) * 0.16;
+      const rawY = TREE_BASE_Y + h * TREE_HEIGHT - droop + subTwigY;
+      y = Math.max(TREE_BASE_Y + 0.04 + (rand() - 0.5) * 0.06, rawY);
+      localU = rand() * 0.58;
+    } else {
+      // Area-weighted distribution across 13 lush billowing natural fir pine tiers!
+      const uArea = 1.0 - Math.sqrt(1.0 - rand() * 0.992);
+      const tier = Math.min(TREE_TIERS - 1, Math.floor(uArea * TREE_TIERS));
+      const tierBottomH = tier / TREE_TIERS;
+      const tierHeightFrac = 1.0 / TREE_TIERS;
+      localU = Math.pow(rand(), 1.38) * 0.86;
+      h = Math.min(0.993, tierBottomH + localU * tierHeightFrac);
 
-    // Plush dark velvety inner volume (26%) + full organic drooping evergreen boughs!
-    const isInnerFiller = i < FOLIAGE_COUNT * 0.26;
-    const alongArm = isInnerFiller ? (0.06 + Math.pow(rand(), 0.65) * 0.64) : Math.pow(rand(), 0.54);
-    const armHalfSpread = ((Math.PI * 2) / boughCount) * (isInnerFiller ? 0.54 : (0.50 - 0.18 * alongArm));
-    const angle = boughCenterAngle + (rand() - 0.5) * 2.0 * armHalfSpread;
+      // Radiating lush evergreen boughs per tier (gentle organic wave silhouette like a real Norwegian spruce!)
+      const boughCount = Math.max(6, Math.round(16 - tier * 0.65));
+      const boughIndex = Math.floor(rand() * boughCount);
+      const tierTwist = tier * 2.399963;
+      const boughCenterAngle = (boughIndex / boughCount) * Math.PI * 2 + tierTwist;
 
-    const tipSpike = 1.0 + 0.15 * Math.pow(alongArm, 1.5) * (0.65 + 0.35 * Math.sin(boughIndex * 3.7 + tier));
-    const rOuter = treeOuterRadius(h);
-    const r = rOuter * (isInnerFiller ? alongArm : (0.24 + alongArm * 0.78)) * tipSpike;
+      // Plush dark velvety inner volume (26%) + full organic drooping evergreen boughs!
+      isInnerFiller = i < SKIRT_APRON_START * 0.26;
+      alongArm = isInnerFiller ? (0.06 + Math.pow(rand(), 0.65) * 0.64) : Math.pow(rand(), 0.54);
+      // Keep bottom 2 tiers softly overlapping across 360° so no wedge notch ever appears in the lower skirt!
+      const bottomSoftness = Math.max(0, 1.0 - h / 0.16);
+      const tipNarrow = 0.18 * (1.0 - 0.72 * bottomSoftness);
+      const armHalfSpread = ((Math.PI * 2) / boughCount) * (isInnerFiller ? 0.54 : (0.50 - tipNarrow * alongArm));
+      angle = boughCenterAngle + (rand() - 0.5) * 2.0 * armHalfSpread;
 
-    // Soft natural snow-laden fir bough droop cleanly tucked above the obsidian floor!
-    const bottomClean = Math.min(1.0, h / 0.08);
-    const droop = Math.pow(alongArm, 1.8) * (0.28 + (1 - h) * 0.38) * (0.25 + 0.75 * bottomClean);
-    const tipCurl = Math.pow(Math.max(0, alongArm - 0.80), 2) * 0.42;
-    const subTwigY = (rand() - 0.5) * (0.14 + (1 - h) * 0.14) * (1.1 - alongArm * 0.42);
-    const rawY = TREE_BASE_Y + h * TREE_HEIGHT - droop + tipCurl + subTwigY;
-    const y = Math.max(TREE_BASE_Y + 0.05 + (rand() - 0.5) * 0.06, rawY);
-    const rFinal = h < 0.04 ? r * (0.90 + 0.10 * (h / 0.04)) : r;
+      const spikeAmp = 0.15 * (1.0 - 0.55 * bottomSoftness);
+      const tipSpike = 1.0 + spikeAmp * Math.pow(alongArm, 1.5) * (0.65 + 0.35 * Math.sin(boughIndex * 3.7 + tier));
+      const rOuter = treeOuterRadius(h);
+      const r = rOuter * (isInnerFiller ? alongArm : (0.24 + alongArm * 0.78)) * tipSpike;
+
+      // Soft natural snow-laden fir bough droop cleanly tucked above the obsidian floor & lifting gently at crown apex!
+      const bottomClean = Math.min(1.0, h / 0.08);
+      const apexLift = Math.max(0.18, 1.0 - Math.max(0, (h - 0.80) / 0.20) * 0.82);
+      const droop = Math.pow(alongArm, 1.8) * (0.28 + (1 - h) * 0.38) * (0.25 + 0.75 * bottomClean) * apexLift;
+      const tipCurl = Math.pow(Math.max(0, alongArm - 0.80), 2) * 0.42;
+      subTwigY = (rand() - 0.5) * (0.14 + (1 - h) * 0.14) * (1.1 - alongArm * 0.42);
+      const rawY = TREE_BASE_Y + h * TREE_HEIGHT - droop + tipCurl + subTwigY;
+      y = Math.max(TREE_BASE_Y + 0.05 + (rand() - 0.5) * 0.06, rawY);
+      rFinal = h < 0.04 ? r * (0.94 + 0.06 * (h / 0.04)) : r;
+    }
 
     fPosTree[i * 3] = Math.cos(angle) * rFinal;
     fPosTree[i * 3 + 1] = y;
@@ -476,7 +521,7 @@ export function buildTreeCoreGlow(theme) {
   for (let i = 0; i <= segsY; i += 1) {
     const h = i / segsY;
     const r = Math.max(0.02, treeOuterRadius(h) * 0.48);
-    const y = TREE_BASE_Y + h * TREE_HEIGHT + 0.12 * (1 - h);
+    const y = TREE_BASE_Y + h * (TREE_HEIGHT * 0.95) + 0.10 * (1 - h);
     profile.push(new THREE.Vector2(r, y));
   }
   const geo = new THREE.LatheGeometry(profile, 32);
@@ -600,7 +645,8 @@ export function buildOrnamentsAndGifts(theme) {
  */
 export function buildStarTopper(theme) {
   const group = new THREE.Group();
-  group.position.y = TREE_TOP_Y + 0.36;
+  // Tucked ~29px closer onto the glowing apical crown tip (ZERO bare dark stem gap, crisp open wireframe!)
+  group.position.y = TREE_TOP_Y + 0.13;
 
   const starMesh = new THREE.Group();
   group.add(starMesh);

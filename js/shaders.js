@@ -166,12 +166,12 @@ export const PARTICLE_VERTEX = /* glsl */ `
       float treeDepth = mix(0.18, 1.0, frontFace);
       alpha = mix(0.96 * treeDepth, 0.72, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
     } else if (aKind < 1.95) {
-      // Kind 1.8: Ascending Diagonal Warm-Gold Spiral Fairy Stream (bright front climb, deeply dimmed behind tree!)
+      // Kind 1.8: Continuous 3D Ascending Diagonal Warm-Gold Spiral Fairy Stream (gleaming front + subtle 0.21 back wrap!)
       float flow = 0.84 + 0.16 * sin(treePos.y * 2.4 - t * 2.0 + aPhase * 12.0);
       float spark = pow(max(0.0, sin(t * 2.4 + aPhase * 42.0)), 2.5);
       kindSize *= (1.14 + 0.46 * spark);
       col *= (1.18 + spark * 0.66) * flow;
-      float wrapDepth = mix(0.03, 1.0, smoothstep(-0.08, 0.48, viewNorm.z));
+      float wrapDepth = mix(0.20, 1.0, smoothstep(-0.18, 0.46, viewNorm.z));
       // Smoothly feather out right before top tree apex (ZERO golden knot under star!)
       float topFade = 1.0 - smoothstep(2.95, 3.65, treePos.y);
       alpha = mix(0.96 * wrapDepth * topFade, 0.62, uMorphNebula) * (1.0 - smoothstep(0.0, 0.45, uMorphGlobe));
@@ -499,16 +499,16 @@ export const RIBBON_FRAGMENT = /* glsl */ `
     vec3 N = normalize(vNormalView);
     vec3 V = normalize(vViewPos);
     float ndv = dot(N, V);
-    // Strong front-to-back depth contrast: front sweeps diagonally bright, back dims smoothly to 0.03!
-    float frontMask = smoothstep(-0.06, 0.48, ndv);
-    float edgeSoft = smoothstep(0.04, 0.30, abs(ndv));
+    // Continuous 3D luminous spiral ribbon: gleaming front sweep + subtle 0.21 back-side wrap glow!
+    float frontMask = smoothstep(-0.18, 0.46, ndv);
+    float edgeSoft = smoothstep(0.0, 0.22, abs(ndv));
 
     float flow = 0.84 + 0.16 * sin(vUv.x * 20.0 - uTime * 1.6);
     float sparkle = pow(max(0.0, sin(vUv.x * 64.0 - uTime * 2.6)), 7.0) * frontMask;
 
     vec3 col = mix(uColorA, uColorB, 0.28 + 0.50 * coreWire) * (1.12 + 0.24 * coreWire) + uColorB * sparkle * 0.52;
     float shape = clamp(coreWire * 0.86 + softHalo * 0.50, 0.0, 1.0);
-    float alpha = ends * shape * (0.03 + 0.97 * frontMask) * (0.30 + 0.70 * edgeSoft) * flow * uOpacity;
+    float alpha = ends * shape * (0.21 + 0.79 * frontMask) * (0.58 + 0.42 * edgeSoft) * flow * uOpacity;
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -548,7 +548,7 @@ export const TREE_CORE_FRAGMENT = /* glsl */ `
     col += uColorGlow * exp(-pow(vUv.y - 0.48, 2.0) * 3.5) * pow(ndv, 1.8) * 0.22;
 
     float edgeFeather = pow(smoothstep(0.18, 0.85, ndv), 1.6);
-    float vFade = smoothstep(0.04, 0.20, vUv.y) * (1.0 - smoothstep(0.84, 1.0, vUv.y));
+    float vFade = smoothstep(0.04, 0.20, vUv.y) * (1.0 - smoothstep(0.78, 0.94, vUv.y));
     gl_FragColor = vec4(col, edgeFeather * vFade * uOpacity);
   }
 `;
